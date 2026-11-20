@@ -4,6 +4,7 @@ import { PasswordInput } from '../../components/PasswordInput'
 import { useToast } from '../../components/toast-context'
 import { useAuth } from '../../hooks/use-auth'
 import { getApiError } from '../../services/api'
+import { emailPattern, emailPatternHint } from '../../utils/validation'
 import type { Role } from '../../types/api'
 
 export function RegisterForm() {
@@ -48,7 +49,15 @@ export function RegisterForm() {
       </label>
       <label>
         Email
-        <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <input
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          pattern={emailPattern}
+          title={emailPatternHint}
+          maxLength={255}
+          required
+        />
       </label>
       <label>
         Telephone

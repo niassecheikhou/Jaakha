@@ -10,7 +10,8 @@ public record AdminCreateUserRequest(
         @Size(min = 5, message = "Le nom complet doit contenir au moins 5 caracteres.") String fullName,
 
         @NotBlank(message = "L'email est obligatoire.")
-        @Email(message = "L'email doit etre valide, par exemple nom@gmail.com.") String email,
+        @Email(regexp = ValidationPatterns.EMAIL, message = ValidationPatterns.EMAIL_MESSAGE)
+        @Size(max = 255, message = "L'email ne peut pas depasser 255 caracteres.") String email,
 
         @NotBlank(message = "Le numero de telephone est obligatoire.")
         @Pattern(

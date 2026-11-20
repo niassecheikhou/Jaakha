@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useToast } from '../../components/toast-context'
 import { getApiError } from '../../services/api'
 import type { AdminCreateUserPayload, Role, User } from '../../types/api'
+import { isValidEmail } from '../../utils/validation'
 
 type CsvImportFailure = {
   message: string
@@ -112,8 +113,8 @@ function validateImportedUser(payload: {
   if (payload.fullName.length < 5) {
     errors.push('nom complet trop court (5 caracteres minimum)')
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
-    errors.push('email invalide')
+  if (!isValidEmail(payload.email)) {
+    errors.push('email invalide (format attendu: nom@domaine.com)')
   }
   if (!/^\+221(70|71|76|77|78)[0-9]{7}$/.test(payload.phone)) {
     errors.push('telephone invalide (format attendu: +22177XXXXXXX)')

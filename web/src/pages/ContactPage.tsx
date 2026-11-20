@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useToast } from '../components/toast-context'
 import { contactCards } from '../features/contact/contact-cards'
 import { contactApi, getApiError } from '../services/api'
+import { emailPattern, emailPatternHint } from '../utils/validation'
 
 export function ContactPage() {
   const toast = useToast()
@@ -72,7 +73,7 @@ export function ContactPage() {
           </div>
           <div className="contact-form-grid">
             <input name="name" placeholder="Votre nom" required />
-            <input name="email" placeholder="Votre courriel" required type="email" />
+            <input name="email" placeholder="Votre courriel" required type="email" pattern={emailPattern} title={emailPatternHint} maxLength={255} />
             <input name="phone" placeholder="Mobile" />
             <input name="company" placeholder="Entreprise" />
           </div>

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 public record ContactMessageRequest(
         @NotBlank @Size(max = 160) String name,
-        @NotBlank @Email @Size(max = 255) String email,
+        @NotBlank @Email(regexp = ValidationPatterns.EMAIL, message = ValidationPatterns.EMAIL_MESSAGE) @Size(max = 255) String email,
         @Size(max = 40) String phone,
         @Size(max = 160) String company,
         @NotBlank @Size(max = 2000) String message

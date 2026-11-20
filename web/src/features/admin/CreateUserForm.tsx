@@ -3,6 +3,7 @@ import { FormError } from '../../components/FormError'
 import { PasswordInput } from '../../components/PasswordInput'
 import { useToast } from '../../components/toast-context'
 import { getApiError } from '../../services/api'
+import { emailPattern, emailPatternHint } from '../../utils/validation'
 import type { AdminCreateUserPayload, Role, User } from '../../types/api'
 import { displayRole } from './admin-utils'
 
@@ -52,7 +53,15 @@ export function CreateUserForm({
       </label>
       <label>
         Email
-        <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+        <input
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          pattern={emailPattern}
+          title={emailPatternHint}
+          maxLength={255}
+          required
+        />
       </label>
       <label>
         Telephone

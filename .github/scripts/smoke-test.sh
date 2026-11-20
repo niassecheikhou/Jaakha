@@ -46,6 +46,9 @@ REGISTER_BODY=$(cat <<JSON
 {"fullName":"Test Fumee CI","email":"ci-$SUFFIX@jaankha.test","phone":"$PHONE","password":"Ci-Test1!","role":"EMPLOYEUR"}
 JSON
 )
+check "inscription avec email sans extension (nom@gm) -> 400" 400 \
+  "$(status -X POST "$WEB_URL/api/auth/register" -H 'Content-Type: application/json' \
+    -d "{\"fullName\":\"Test Email\",\"email\":\"ffffffff@gm\",\"phone\":\"$PHONE\",\"password\":\"Ci-Test1!\",\"role\":\"EMPLOYEUR\"}")"
 REGISTER_RESPONSE=$(curl -s -w '\n%{http_code}' -X POST "$WEB_URL/api/auth/register" \
   -H 'Content-Type: application/json' -d "$REGISTER_BODY")
 check "inscription /api/auth/register" 201 "$(tail -n1 <<<"$REGISTER_RESPONSE")"
