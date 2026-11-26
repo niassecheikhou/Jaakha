@@ -893,6 +893,65 @@ textarea:focus {
   letter-spacing: 1px;
 }
 
+.account-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.account-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary-dark);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.account-tabs button:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.account-tabs button.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.account-tabs button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.account-tab-count {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.07);
+  font-size: 12px;
+  text-align: center;
+}
+
+.account-tabs button.active .account-tab-count {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+@media (max-width: 640px) {
+  .account-tabs button {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+}
+
 .workspace-nav {
   display: grid;
   gap: 8px;
