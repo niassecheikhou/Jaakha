@@ -12,7 +12,6 @@ type WorkspaceShellProps<T extends string> = {
   title: string
   eyebrow: string
   userName: string
-  userContact?: string
   items: WorkspaceNavItem<T>[]
   activeItem: T
   children: ReactNode
@@ -23,7 +22,6 @@ export function WorkspaceShell<T extends string>({
   title,
   eyebrow,
   userName,
-  userContact,
   items,
   activeItem,
   children,
@@ -35,7 +33,6 @@ export function WorkspaceShell<T extends string>({
         <div className="workspace-user-card">
           <UserAvatar name={userName} />
           <strong>{userName}</strong>
-          {userContact && <span>{userContact}</span>}
         </div>
         <nav className="workspace-nav">
           {items.map((item) => (

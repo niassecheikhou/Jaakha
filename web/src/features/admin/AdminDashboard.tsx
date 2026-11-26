@@ -208,7 +208,6 @@ export function AdminDashboard() {
       eyebrow="Back office"
       items={adminItems}
       title="Pilotage Jaankha"
-      userContact={user?.email || user?.phone || undefined}
       userName={user?.fullName || 'Administrateur'}
       onSelect={setActiveMenu}
     >

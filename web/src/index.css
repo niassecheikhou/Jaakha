@@ -854,42 +854,31 @@ textarea:focus {
 }
 
 .workspace-user-card {
-  display: grid;
-  gap: 10px;
-  min-height: 132px;
-  align-content: center;
-  padding: 24px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  text-align: center;
 }
 
 .workspace-user-card strong {
   min-width: 0;
   overflow-wrap: anywhere;
   color: var(--primary-dark);
-  font-size: 22px;
+  font-size: 17px;
   line-height: 1.12;
   font-weight: 950;
 }
 
-.workspace-user-card span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--primary-dark);
-  font-size: 14px;
-  line-height: 1.35;
-  font-weight: 750;
-}
-
 /* Avatar de l'utilisateur connecte (photo de profil ou initiales). */
 .workspace-user-card .user-avatar {
-  justify-self: center;
-  width: 84px;
-  height: 84px;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 3px solid var(--surface);
+  border: 2px solid var(--surface);
   box-shadow: 0 0 0 2px var(--primary);
   object-fit: cover;
 }
@@ -899,7 +888,7 @@ textarea:focus {
   place-items: center;
   background: var(--primary);
   color: #ffffff;
-  font-size: 28px;
+  font-size: 17px;
   font-weight: 900;
   letter-spacing: 1px;
 }
@@ -4486,16 +4475,11 @@ textarea:focus {
   }
 
   .workspace-user-card {
-    min-height: 104px;
-    padding: 18px;
+    padding: 10px 12px;
   }
 
   .workspace-user-card strong {
-    font-size: 20px;
-  }
-
-  .workspace-user-card span {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .workspace-nav {
