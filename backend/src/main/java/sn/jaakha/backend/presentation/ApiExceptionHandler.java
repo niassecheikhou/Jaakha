@@ -42,6 +42,15 @@ public class ApiExceptionHandler {
         ));
     }
 
+    @ExceptionHandler(TooManyAttemptsException.class)
+    ResponseEntity<ApiErrorResponse> handleTooManyAttempts(TooManyAttemptsException exception) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(new ApiErrorResponse(
+                HttpStatus.TOO_MANY_REQUESTS.value(),
+                exception.getMessage(),
+                Map.of()
+        ));
+    }
+
     @ExceptionHandler(ForbiddenException.class)
     ResponseEntity<ApiErrorResponse> handleForbidden(ForbiddenException exception) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErrorResponse(

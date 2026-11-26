@@ -24,6 +24,9 @@ public class AuditLogService {
     // Codes d'action (libelles en francais cote web).
     public static final String LOGIN = "CONNEXION";
     public static final String REGISTER = "INSCRIPTION";
+    public static final String LOGIN_FAILED = "CONNEXION_ECHOUEE";
+    public static final String ACCOUNT_LOCKED = "COMPTE_VERROUILLE";
+    public static final String LOGOUT = "DECONNEXION";
     public static final String ACCOUNT_CREATED = "COMPTE_CREE";
     public static final String ACCOUNT_VALIDATED = "COMPTE_VALIDE";
     public static final String ACCOUNT_INVALIDATED = "COMPTE_INVALIDE";
@@ -39,7 +42,7 @@ public class AuditLogService {
     public static final String REVIEW_CREATED = "AVIS_PUBLIE";
 
     private static final Set<String> ACTIONS = Set.of(
-            LOGIN, REGISTER, ACCOUNT_CREATED, ACCOUNT_VALIDATED, ACCOUNT_INVALIDATED, ACCOUNT_ARCHIVED,
+            LOGIN, REGISTER, LOGIN_FAILED, ACCOUNT_LOCKED, LOGOUT, ACCOUNT_CREATED, ACCOUNT_VALIDATED, ACCOUNT_INVALIDATED, ACCOUNT_ARCHIVED,
             ACCOUNT_RESTORED, PROFILE_UPDATED, PROFILE_PHOTO_UPDATED, IDENTITY_UPLOADED,
             PROVIDER_PROFILE_UPDATED, PROVIDER_STATUS_CHANGED, BOOKING_CREATED, BOOKING_STATUS_CHANGED, REVIEW_CREATED
     );

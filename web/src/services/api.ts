@@ -5,6 +5,10 @@ import {
   storeAuth,
 } from '../utils/auth-storage'
 import { api } from './costante'
+import { isBackgroundRequest, SESSION_EXPIRED_EVENT } from '../utils/activity'
+
+// Formulaires d'authentification : un 401 y signifie "identifiants refuses", pas "session expiree".
+const AUTH_FORM_URL = /\/auth\/(login|register|logout|forgot-password|reset-password)$/
 import type {
   AccountProfile,
   AccountProfilePayload,
@@ -42,6 +46,11 @@ api.interceptors.request.use((config) => {
   const token = getStoredToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
+    // Sans interaction recente, la requete est un rafraichissement automatique : elle ne doit pas
+    // prolonger la session (deconnexion apres 30 minutes d'inactivite).
+    if (isBackgroundRequest()) {
+      config.headers['X-Background-Refresh'] = 'true'
+    }
   }
   return config
 })
@@ -49,7 +58,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiError>) => {
-    if (error.response?.status === 401) {
+    // Session refusee par le serveur (expiree, inactive ou supprimee) : deconnexion de l'interface.
+    // La connexion elle-meme (mauvais mot de passe) n'est pas concernee.
+    const hadSession = Boolean(error.config?.headers?.Authorization)
+    if (error.response?.status === 401 && hadSession && !AUTH_FORM_URL.test(error.config?.url ?? '')) {
+      clearStoredAuth()
+      window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: error.response.data?.message }))
+    } else if (error.response?.status === 401 && hadSession) {
       clearStoredAuth()
     }
     return Promise.reject(error)
@@ -111,6 +126,14 @@ export const authApi = {
   async me() {
     const { data } = await api.get<User>('/auth/me')
     return data
+  },
+  // Supprime la session cote serveur (erreurs ignorees : la session locale est effacee de toute facon).
+  async logout() {
+    try {
+      await api.post('/auth/logout')
+    } catch {
+      // Session deja expiree ou serveur injoignable.
+    }
   },
   async forgotPassword(payload: ForgotPasswordPayload) {
     const { data } = await api.post<MessageResponse>('/auth/forgot-password', payload)

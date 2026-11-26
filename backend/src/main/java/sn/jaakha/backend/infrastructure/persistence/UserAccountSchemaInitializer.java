@@ -59,6 +59,11 @@ public class UserAccountSchemaInitializer {
             );
             // Administrateur ayant cree le compte (null pour une inscription libre ou le compte initial).
             jdbcTemplate.execute("alter table app_user add column if not exists created_by uuid");
+            // Verrouillage apres plusieurs tentatives de connexion echouees.
+            jdbcTemplate.execute("alter table app_user add column if not exists failed_login_attempts integer not null default 0");
+            jdbcTemplate.execute("alter table app_user add column if not exists locked_until timestamp");
+            // Derniere activite de la session : deconnexion automatique apres une periode d'inactivite.
+            jdbcTemplate.execute("alter table session_token add column if not exists last_activity_at timestamp");
             jdbcTemplate.execute("""
                     create table if not exists booking (
                         id uuid primary key,
