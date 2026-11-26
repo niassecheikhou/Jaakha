@@ -4994,3 +4994,25 @@ textarea:focus {
     font-size: 30px;
   }
 }
+
+/* Ecran affiche a la place d'une page blanche en cas d'erreur de rendu. */
+.app-error-screen {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  margin: 80px auto;
+  padding: 24px 16px;
+  color: var(--primary-dark);
+}
+
+.app-error-screen pre {
+  overflow-x: auto;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.app-error-screen .button {
+  justify-self: start;
+}
