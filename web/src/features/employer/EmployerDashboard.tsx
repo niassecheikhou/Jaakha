@@ -77,7 +77,6 @@ export function EmployerDashboard() {
       eyebrow="Employeur"
       items={employerItems}
       title={activeTitle}
-      userContact={user?.email || user?.phone || undefined}
       userName={user?.fullName || 'Employeur'}
       onSelect={setActiveMenu}
     >

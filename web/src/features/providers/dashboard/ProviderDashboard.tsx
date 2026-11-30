@@ -55,7 +55,6 @@ export function ProviderDashboard() {
       eyebrow="Prestataire"
       items={providerItems}
       title={activeMenu === 'requests' ? 'Demandes recues' : 'Mon profil'}
-      userContact={user?.email || user?.phone || undefined}
       userName={user?.fullName || 'Prestataire'}
       onSelect={setActiveMenu}
     >

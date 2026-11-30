@@ -294,12 +294,12 @@ button {
 
 .footer-brand-block {
   display: grid;
-  gap: 30px;
+  gap: 18px;
   align-content: start;
 }
 
 .footer-logo {
-  width: min(250px, 100%);
+  width: min(120px, 100%);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -854,42 +854,31 @@ textarea:focus {
 }
 
 .workspace-user-card {
-  display: grid;
-  gap: 10px;
-  min-height: 132px;
-  align-content: center;
-  padding: 24px 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  text-align: center;
 }
 
 .workspace-user-card strong {
   min-width: 0;
   overflow-wrap: anywhere;
   color: var(--primary-dark);
-  font-size: 22px;
+  font-size: 17px;
   line-height: 1.12;
   font-weight: 950;
 }
 
-.workspace-user-card span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--primary-dark);
-  font-size: 14px;
-  line-height: 1.35;
-  font-weight: 750;
-}
-
 /* Avatar de l'utilisateur connecte (photo de profil ou initiales). */
 .workspace-user-card .user-avatar {
-  justify-self: center;
-  width: 84px;
-  height: 84px;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 3px solid var(--surface);
+  border: 2px solid var(--surface);
   box-shadow: 0 0 0 2px var(--primary);
   object-fit: cover;
 }
@@ -899,9 +888,68 @@ textarea:focus {
   place-items: center;
   background: var(--primary);
   color: #ffffff;
-  font-size: 28px;
+  font-size: 17px;
   font-weight: 900;
   letter-spacing: 1px;
+}
+
+.account-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.account-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary-dark);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.account-tabs button:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.account-tabs button.active {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.account-tabs button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.account-tab-count {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.07);
+  font-size: 12px;
+  text-align: center;
+}
+
+.account-tabs button.active .account-tab-count {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+@media (max-width: 640px) {
+  .account-tabs button {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
 }
 
 .workspace-nav {
@@ -1499,6 +1547,28 @@ textarea:focus {
   grid-column: 1 / -1;
 }
 
+.admin-create-form .span-2 {
+  grid-column: span 2;
+}
+
+.checkbox-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 700;
+}
+
+.checkbox-row input {
+  width: auto;
+  min-height: 0;
+}
+
+@media (max-width: 860px) {
+  .admin-create-form .span-2 {
+    grid-column: 1 / -1;
+  }
+}
+
 .admin-import-panel {
   display: grid;
   gap: 14px;
@@ -1847,6 +1917,16 @@ textarea:focus {
   background: #dff7ed;
 }
 
+.role-admin {
+  color: #7a4b00;
+  background: #fff1d6;
+}
+
+.role-super_admin {
+  color: #5b1f8a;
+  background: #f1e6fb;
+}
+
 @media (max-width: 860px) {
   .admin-table-wrapper {
     overflow-x: auto;
@@ -2089,6 +2169,36 @@ textarea:focus {
   border: 1px solid var(--line);
   border-radius: 8px;
   box-shadow: 0 10px 24px rgba(33, 46, 83, 0.04);
+}
+
+.audit-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 14px 0;
+}
+
+.audit-filters label,
+.audit-reference-date {
+  display: grid;
+  gap: 4px;
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.audit-summary {
+  margin: 0 0 10px;
+  color: var(--muted, #5b6475);
+}
+
+.audit-date {
+  white-space: nowrap;
+}
+
+.audit-role {
+  margin-left: 6px;
 }
 
 .period-filter-label {
@@ -4320,12 +4430,12 @@ textarea:focus {
   }
 
   .footer-logo {
-    width: 170px;
+    width: 96px;
   }
 
   .footer-logo img {
-    width: 170px;
-    height: 170px;
+    width: 96px;
+    height: 96px;
   }
 
   .footer-brand-block p,
@@ -4424,16 +4534,11 @@ textarea:focus {
   }
 
   .workspace-user-card {
-    min-height: 104px;
-    padding: 18px;
+    padding: 10px 12px;
   }
 
   .workspace-user-card strong {
-    font-size: 20px;
-  }
-
-  .workspace-user-card span {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   .workspace-nav {
@@ -4888,4 +4993,26 @@ textarea:focus {
     height: 58px;
     font-size: 30px;
   }
+}
+
+/* Ecran affiche a la place d'une page blanche en cas d'erreur de rendu. */
+.app-error-screen {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  margin: 80px auto;
+  padding: 24px 16px;
+  color: var(--primary-dark);
+}
+
+.app-error-screen pre {
+  overflow-x: auto;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+
+.app-error-screen .button {
+  justify-self: start;
 }

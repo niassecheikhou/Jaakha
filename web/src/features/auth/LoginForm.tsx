@@ -5,6 +5,7 @@ import { PasswordInput } from '../../components/PasswordInput'
 import { useToast } from '../../components/toast-context'
 import { useAuth } from '../../hooks/use-auth'
 import { getApiError } from '../../services/api'
+import { takeAuthNotice } from '../../utils/activity'
 
 export function LoginForm() {
   const { login } = useAuth()
@@ -13,6 +14,8 @@ export function LoginForm() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState({ message: '', fields: {} })
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // Message laisse par une deconnexion automatique (inactivite, session expiree).
+  const [notice] = useState(() => takeAuthNotice())
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -32,6 +35,7 @@ export function LoginForm() {
 
   return (
     <form className="form-panel" onSubmit={handleSubmit}>
+      {notice && !error.message && <div className="notice"><strong>Session terminee</strong><span>{notice}</span></div>}
       <FormError message={error.message} fields={error.fields} />
       <label>
         Email ou telephone
