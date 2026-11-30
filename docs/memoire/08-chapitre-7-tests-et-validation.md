@@ -23,7 +23,7 @@ et l'audit des dépendances (`npm audit`).
 Ces trois niveaux sont exécutés **automatiquement sur chaque demande de fusion** par le pipeline
 d'intégration continue ; la fusion est impossible tant qu'ils ne sont pas tous au vert.
 
-*Figure 17 : Pipeline d'intégration continue*
+*Figure 22 : Pipeline d'intégration continue*
 
 ```mermaid
 flowchart LR
@@ -49,12 +49,17 @@ flowchart LR
 | `BookingServiceTest` | 6 | Saut de statut refusé ; réservation annulée non réactivable ; mission terminée non annulable ; réservation d'un autre utilisateur introuvable |
 | `ProviderServiceTest` | 5 | Profil prestataire réservé au rôle `PRESTATAIRE` ; photo publique issue de l'upload |
 | `AccountProfileServiceTest` | 3 | La photo reste après l'enregistrement du dossier ; remplacer le verso conserve le recto et supprime l'ancien fichier |
-| `AdminServiceTest` | 3 | Validation refusée sans recto ou sans verso ; acceptée avec les deux |
+| `AdminServiceTest` | 16 | Validation refusée sur dossier incomplet ; création des administrateurs réservée au super administrateur ; comptes protégés ; périmètre de chaque administrateur ; réservation pour un employeur |
+| `SessionSecurityFlowTest` | 4 | Blocage après 3 échecs ; session fermée après 30 minutes ; rafraîchissement automatique sans effet sur la session ; déconnexion (scénarios HTTP) |
+| `SuperAdminBootstrapTest` | 2 | Création du super administrateur initial et promotion d'un ancien compte |
+| `SuperAdminFlowTest` | 1 | Parcours HTTP complet : création d'un administrateur, dossier, validation, périmètre, historique |
+| `AdminBookingFlowTest` | 1 | Parcours HTTP : réservation créée et validée par un administrateur |
+| `AdminScopeRepositoryTest` | 1 | Requêtes limitées aux comptes et réservations d'un administrateur (H2) |
 | `ProviderControllerTest` | 2 | Dépôt de photo refusé sans authentification ou sans le bon rôle, avant toute écriture |
 | `UserAccountSchemaInitializerTest` | 2 | Refus de créer un administrateur sans mot de passe |
 | `UserAccountRepositoryTest` | 1 | Date d'inscription exposée (test d'intégration sur H2) |
 | `BackendApplicationTests` | 1 | Démarrage complet du contexte applicatif |
-| **Total** | **53** | Tous au vert sur la branche principale |
+| **Total** | **75** | Tous au vert sur la branche principale |
 
 Un lot supplémentaire de 14 tests (`EmailValidationTest`) vérifie le refus des adresses email incomplètes
 (par exemple `nom@gm`) sur l'inscription, la création de compte par l'administrateur et le formulaire de
@@ -105,15 +110,18 @@ Chaque besoin fonctionnel est rattaché au moyen qui le vérifie.
 | BF09, BF10 | Réservation et cycle de vie | `BookingStatusPolicyTest`, `BookingServiceTest` |
 | BF11 | Avis | Contrainte d'unicité en base et contrôle du statut *Terminée* |
 | BF12 | Notifications | Démonstration manuelle |
-| BF13, BF14 | Création, validation et archivage des comptes | `AdminServiceTest`, démonstration manuelle (import CSV) |
+| BF13, BF14, BF18, BF19 | Création, validation et archivage des comptes, administrateurs compris | `AdminServiceTest`, `SuperAdminFlowTest`, démonstration manuelle (import CSV) |
 | BF15 | Validation des profils prestataires | Démonstration manuelle |
 | BF16 | Indicateurs par période | Vérification du calcul des périodes et démonstration manuelle |
 | BF17 | Messages de contact | Démonstration manuelle (envoi et export) |
+| BF20 | Réservation par l'administration | `AdminServiceTest`, `AdminBookingFlowTest` |
+| BF21 | Historique des actions | `SuperAdminFlowTest`, démonstration manuelle des filtres |
+| BF22 | Déconnexion, inactivité et blocage (BNF11) | `SessionSecurityFlowTest`, démonstration du blocage (figure 21) |
 
 ## 7.4 Résultats obtenus et corrections apportées
 
-Les tests, l'audit de sécurité et les essais de l'application ont révélé plusieurs anomalies, toutes
-corrigées et couvertes, pour la plupart, par un test qui empêche leur retour.
+Les tests, l'audit de sécurité et les essais de l'application ont révélé plusieurs anomalies, corrigées et
+couvertes, pour la plupart, par un test qui empêche leur retour.
 
 *Tableau 18 : Anomalies détectées et corrections apportées*
 
@@ -132,7 +140,9 @@ corrigées et couvertes, pour la plupart, par un test qui empêche leur retour.
 | La pièce d'identité remplaçait la photo de profil | Serveur de développement servant une version périmée d'un module | Redémarrage du serveur de développement | Test de fumée dédié |
 | Barre de défilement horizontale sur la gestion des réservations | Largeur minimale fixe du tableau | Largeur adaptative, défilement limité aux petits écrans | Vérification visuelle |
 | Texte et icônes superposés sur les cartes du tableau de bord | Cartes plus étroites depuis l'affichage sur une ligne | Mise en page resserrée | Captures automatisées dans Chrome à trois largeurs |
-| Compte créé avec l'email `ffffffff@gm` | Le contrôle standard accepte une adresse sans extension | Règle commune stricte au serveur et au client | `EmailValidationTest`, test de fumée |
+| Compte créé avec l'email `ffffffff@gm` | Le contrôle standard accepte une adresse sans extension | Règle commune stricte au serveur et au client (branche en attente de fusion) | `EmailValidationTest`, test de fumée |
+| Rôle administrateur absent du formulaire de création | Rôle conservé dans le navigateur, devenu périmé après la promotion du compte | Compte relu auprès de l'API au chargement (`/api/auth/me`) | Vérification manuelle |
+| Page blanche signalée après une mise à jour de l'interface | Non reproduite ; aucune protection contre une erreur d'affichage | Écran d'erreur avec message et rechargement | `AppErrorBoundary` |
 
 ## Conclusion du chapitre
 

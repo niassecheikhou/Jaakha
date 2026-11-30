@@ -65,7 +65,7 @@ se justifie par :
 
 Le dépôt témoigne concrètement de cette organisation : chaque fonctionnalité ou correction possède sa
 branche (`feat/photo-profil-tous`, `feat/cni-recto-verso`, `feat/admin-menu-actions`,
-`feat/dashboard-filtre-periode`, `fix/validation-email`…) et sept demandes de fusion ont été intégrées sur la
+`feat/dashboard-filtre-periode`, `feat/super-admin`…) et onze demandes de fusion ont été intégrées sur la
 branche principale.
 
 ## 3.3 Organisation du travail
@@ -101,6 +101,9 @@ L'historique Git permet de reconstituer les principaux jalons du projet.
 | 19 novembre 2026 | Qualité et sécurité | Audit de sécurité et corrections, pipeline CI/CD obligatoire avant fusion (PR n° 1 à 3) |
 | 19 novembre 2026 | Dossier des utilisateurs | Photo de profil pour tous, pièce d'identité recto et verso (PR n° 4 et 5) |
 | 20 novembre 2026 | Administration | Menu d'actions, filtres par période du tableau de bord (PR n° 6 et 7) |
+| 26 novembre 2026 | Mémoire | Première version complète du mémoire (PR n° 8 et 9) |
+| 26 novembre 2026 | Super administrateur | Rôle `SUPER_ADMIN`, périmètre des administrateurs, historique des actions, réservation par l'administration (PR n° 10) |
+| 30 novembre 2026 | Sécurité des sessions et interface | Déconnexion après inactivité, blocage des connexions, onglets de gestion des comptes (PR n° 11) |
 
 *Figure 1 : Chronologie du projet*
 
@@ -121,6 +124,8 @@ gantt
     section Évolutions
     Photo de profil et CNI recto/verso    :d1, 2026-11-19, 1d
     Administration et tableau de bord     :d2, 2026-11-19, 2d
+    Super administrateur et historique    :d3, 2026-11-26, 1d
+    Sessions, blocage et interface        :d4, 2026-11-26, 4d
 ```
 
 > Note : la phase d'analyse et de conception a précédé le premier commit ; sa durée est représentée à titre

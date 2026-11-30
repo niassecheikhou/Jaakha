@@ -26,15 +26,17 @@ automatiquement lors de la mise en page finale (Word : *Références > Table des
 
 ## Conventions de rédaction
 
-- Tout le contenu technique est tiré du code réel du dépôt (branche `main` au 20 novembre 2026).
+- Tout le contenu technique est tiré du code réel du dépôt (branche `main` au 30 novembre 2026).
   Aucune fonctionnalité non implémentée n'est présentée comme réalisée ; les limites sont signalées.
 - `[Espace réservé : ...]` signale un contenu que l'auteur ajoutera lui-même dans le document final
-  (remerciements, dédicace, préambule, logo de l'école, captures d'écran).
+  (préambule, logo de l'école, capture de l'hébergement).
 - Les diagrammes sont écrits en **Mermaid** dans les chapitres et **exportés en images PNG** dans
-  [`figures/`](figures/) (figures 1 à 10, 17 et 18), à insérer dans le document final comme le demande le
-  canevas (« fournir les captures »). Après toute modification d'un diagramme, réexporter l'image
+  [`figures/`](figures/) (figures 1 à 10, 22 et 23). Après toute modification d'un diagramme, réexporter l'image
   (https://mermaid.live ou l'extension Mermaid de VS Code).
-- Les figures 11 à 16 et 19 sont des captures d'écran de l'application à réaliser par l'étudiant.
+- Les figures 11 à 21, 24 et 25 à 34 sont des captures d'écran (`![titre](figures/…png)`), réalisées sur une
+  installation de démonstration avec des données fictives (figure 24 : page publique de GitHub Actions).
+- Le document Word est généré à partir de ces fichiers : `node docs/memoire/build-docx.js`. **Une modification faite
+  seulement dans Word est perdue à la génération suivante : la reporter dans le fichier Markdown.**
 - Numérotation : *Tableau n* et *Figure n* continues sur tout le mémoire.
 
 ## Informations du projet
@@ -46,7 +48,6 @@ automatiquement lors de la mise en page finale (Word : *Références > Table des
 
 ## Espaces réservés à remplir par l'auteur
 
-- Remerciements, dédicace et préambule (pages liminaires).
+- Préambule (pages liminaires).
 - Logo de l'Ecole 221 (page de garde).
-- Captures d'écran : figures 11 à 16 (chapitre 6), figure 19 et captures de déploiement (chapitre 8),
-  annexes 1 et 5.
+- Capture de l'espace client LWS et de l'application en ligne (chapitre 8).

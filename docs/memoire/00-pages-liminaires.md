@@ -32,7 +32,19 @@ Mémoire de fin de cycle pour l'obtention de la **Licence en Génie Logiciel**
 
 > Maximum une page.
 
-[Espace réservé : remerciements, à rédiger par l'auteur.]
+Avant toute chose, je rends grâce à Allah, Le Tout-Puissant, pour m'avoir accordé la santé, la force, la patience et la persévérance nécessaires à la réalisation de ce travail. Je Lui exprime toute ma gratitude pour m'avoir guidé et accompagné tout au long de ce parcours.
+
+J'adresse mes sincères remerciements à mon encadreur, Monsieur Wane, pour sa disponibilité, ses orientations, ses conseils avisés et son accompagnement tout au long de l'élaboration de ce mémoire. Son encadrement et ses observations ont contribué à l'amélioration de la qualité de ce travail.
+
+Je tiens également à exprimer ma reconnaissance à l'ensemble du corps enseignant et du personnel administratif de l'École 221, pour la qualité de l'enseignement dispensé, leur engagement et les connaissances transmises tout au long de ma formation.
+
+Mes remerciements les plus sincères vont également à Monsieur Baye Niass, pour ses encouragements, son soutien moral et ses précieux conseils, qui ont constitué une véritable source de motivation tout au long de mon parcours.
+
+J'exprime par ailleurs ma gratitude à toute l'équipe de Simplon Solutions, pour leur disponibilité, leurs conseils constructifs et les différents retours formulés dans le cadre de la conception et du développement du projet JAANKHA. Leurs contributions, leurs observations et leur partage d'expérience ont été particulièrement précieux dans l'évolution de ce projet.
+
+Enfin, je remercie toutes les personnes qui, de près ou de loin, ont contribué à la réalisation de ce mémoire, que ce soit par leur soutien, leurs encouragements, leurs conseils ou leur collaboration.
+
+À toutes et à tous, j'adresse mes sincères remerciements et témoigne ma profonde reconnaissance.
 
 ---
 
@@ -40,7 +52,13 @@ Mémoire de fin de cycle pour l'obtention de la **Licence en Génie Logiciel**
 
 > Maximum une page, texte personnel.
 
-[Espace réservé : dédicace, à rédiger par l'auteur.]
+Je dédie ce mémoire, tout d’abord, à mes chers parents, pour leur amour inconditionnel, leurs nombreux sacrifices, leurs encouragements et leur soutien indéfectible tout au long de mon parcours. Leur présence et leurs valeurs ont toujours été une source de motivation et de persévérance.
+
+Je le dédie également à ma famille, à mes proches et à toutes les personnes qui, de près ou de loin, m’ont encouragé à croire en mes capacités, à poursuivre mes ambitions et à ne jamais renoncer à mes rêves, malgré les difficultés rencontrées.
+
+Enfin, j’adresse une dédicace particulière à Monsieur Diafar Gueye, chef de projet à Simplon Africa, pour ses précieux conseils, sa compréhension et son accompagnement. Je lui témoigne toute ma reconnaissance pour m’avoir constamment encouragé à poursuivre mes études et pour m’avoir accordé une dérogation me permettant de quitter le travail à 17 h au lieu de 18 h, afin de pouvoir assister à mes cours. Ce geste, qui témoigne de son soutien à mon évolution personnelle et professionnelle, a grandement contribué à la poursuite de mon parcours académique.
+
+À toutes ces personnes, j’exprime ma profonde gratitude.
 
 ---
 
@@ -78,6 +96,7 @@ Mémoire de fin de cycle pour l'obtention de la **Licence en Génie Logiciel**
 | Tableau 18 | Anomalies détectées et corrections apportées | 7 |
 | Tableau 19 | Variables d'environnement de la solution | 8 |
 | Tableau 20 | Procédure de sauvegarde et de restauration | 8 |
+| Tableau 21 | Contenu du modèle d'import CSV | Annexe 5 |
 
 ---
 
@@ -101,9 +120,24 @@ Mémoire de fin de cycle pour l'obtention de la **Licence en Génie Logiciel**
 | Figure 14 | Recherche de prestataires | 6 |
 | Figure 15 | Tableau de bord administrateur avec filtre par période | 6 |
 | Figure 16 | Gestion des réservations et menu d'actions | 6 |
-| Figure 17 | Pipeline d'intégration continue | 7 |
-| Figure 18 | Architecture de déploiement conteneurisée | 8 |
-| Figure 19 | Exécution du pipeline sur GitHub Actions | 8 |
+| Figure 17 | Gestion des comptes par onglets | 6 |
+| Figure 18 | Compte administrateur en attente de validation | 6 |
+| Figure 19 | Réservation créée par un administrateur | 6 |
+| Figure 20 | Historique des actions | 6 |
+| Figure 21 | Blocage du compte après trois mots de passe incorrects | 6 |
+| Figure 22 | Pipeline d'intégration continue | 7 |
+| Figure 23 | Architecture de déploiement conteneurisée | 8 |
+| Figure 24 | Exécution du pipeline sur GitHub Actions | 8 |
+| Figure 25 | Page de connexion | Annexe 1 |
+| Figure 26 | Demande de réinitialisation du mot de passe | Annexe 1 |
+| Figure 27 | Détail d'un prestataire et avis | Annexe 1 |
+| Figure 28 | Espace employeur | Annexe 1 |
+| Figure 29 | Espace prestataire et notifications | Annexe 1 |
+| Figure 30 | Fiche d'un compte avec la pièce d'identité | Annexe 1 |
+| Figure 31 | Création de comptes et import CSV | Annexe 1 |
+| Figure 32 | Profils prestataires à vérifier | Annexe 1 |
+| Figure 33 | Messages de contact | Annexe 1 |
+| Figure 34 | Affichage mobile (accueil et recherche) | Annexe 1 |
 
 ---
 
@@ -159,7 +193,9 @@ tant que les tests ne sont pas au vert.
 La confiance est construite par des mécanismes concrets : vérification des dossiers par un administrateur
 (photo, pièce d'identité recto et verso, informations du tuteur pour les prestataires), stockage privé des
 pièces d'identité, cycle de vie contrôlé des réservations, avis réservés aux missions terminées, et contrôle
-des rôles à chaque requête. La solution est validée par 53 tests automatisés et des tests de fumée exécutés
+des rôles à chaque requête. Un super administrateur crée et supervise les administrateurs, qui ne gèrent chacun
+que leurs propres comptes, et un historique trace les actions ; les sessions inactives sont fermées et les
+comptes bloqués après trois mots de passe incorrects. La solution est validée par 75 tests automatisés et des tests de fumée exécutés
 sur la pile complète à chaque demande de fusion.
 
 **Mots clés :** mise en relation, services domestiques, confiance numérique, vérification d'identité,
@@ -185,7 +221,9 @@ tests pass.
 Trust is built through concrete mechanisms: profile verification by an administrator (photo, front and back
 of the national identity card, guardian details for providers), private storage of identity documents, a
 controlled booking life cycle, reviews restricted to completed missions, and role checks on every request.
-The solution is validated by 53 automated tests and by smoke tests run against the full stack on every pull
+A super administrator creates and supervises administrators, each of whom manages only their own accounts, and
+an activity log records user actions; idle sessions are closed and accounts are locked after three wrong
+passwords. The solution is validated by 75 automated tests and by smoke tests run against the full stack on every pull
 request.
 
 **Keywords:** matchmaking platform, domestic services, digital trust, identity verification, web application.

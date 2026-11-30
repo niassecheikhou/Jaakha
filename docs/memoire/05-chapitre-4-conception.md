@@ -23,7 +23,8 @@ flowchart LR
     V([Visiteur]) -- "consulte, recherche,<br/>s'inscrit, contacte" --> S
     E([Employeur]) -- "dossier, réservations,<br/>avis" --> S
     P([Prestataire]) -- "dossier, compétences,<br/>missions" --> S
-    A([Administrateur]) -- "validation, pilotage,<br/>indicateurs" --> S
+    A([Administrateur]) -- "comptes créés,<br/>validation, réservations" --> S
+    SA([Super administrateur]) -- "administrateurs, historique,<br/>messages, indicateurs" --> S
     S[["Plateforme JAANKHA"]]
     S -- "notifications, statuts" --> E
     S -- "demandes reçues" --> P
@@ -40,6 +41,7 @@ flowchart LR
     Employeur([Employeur])
     Prestataire([Prestataire])
     Admin([Administrateur])
+    Super(["Super administrateur<br/>(hérite de l'administrateur)"])
 
     subgraph JAANKHA["Système JAANKHA"]
         UC1([Rechercher un prestataire])
@@ -59,12 +61,16 @@ flowchart LR
         UC15([Créer des comptes / importer un CSV])
         UC16([Consulter les indicateurs par période])
         UC17([Consulter et exporter les messages])
+        UC18([Réserver pour un employeur])
+        UC19([Gérer les comptes administrateurs])
+        UC20([Consulter l'historique des actions])
     end
 
     Visiteur --- UC1 & UC2 & UC3 & UC4
     Employeur --- UC5 & UC6 & UC7 & UC8 & UC9 & UC11 & UC1
-    Prestataire --- UC5 & UC6 & UC10 & UC11
-    Admin --- UC5 & UC12 & UC13 & UC14 & UC15 & UC16 & UC17
+    Prestataire ---- UC5 & UC6 & UC10 & UC11
+    Admin ---- UC5 & UC6 & UC12 & UC13 & UC14 & UC15 & UC16 & UC18
+    Super ---- UC17 & UC19 & UC20
     UC7 -. "«include» être connecté<br/>et compte prestataire validé" .-> UC5
 ```
 
@@ -72,7 +78,8 @@ flowchart LR
 
 Le diagramme de classes représente les principales entités du domaine et leurs relations. Il reflète le
 schéma réel : une partie du modèle est gérée par JPA (`AccountProfile`, `ProviderProfile`), l'autre par
-requêtes SQL via JdbcTemplate (`AppUser`, `Booking`, `Review`, `Notification`…).
+requêtes SQL via JdbcTemplate (`AppUser`, `Booking`, `Review`, `Notification`, `AuditLog`…). L'attribut `createdBy`
+d'`AppUser` désigne le compte d'administration qui l'a créé.
 
 *Figure 4 : Diagramme de classes*
 
@@ -88,6 +95,9 @@ classDiagram
         +boolean emailVerified
         +boolean active
         +boolean archived
+        +UUID createdBy
+        -int failedLoginAttempts
+        -Instant lockedUntil
         +Instant createdAt
     }
     class Role {
@@ -95,6 +105,7 @@ classDiagram
         EMPLOYEUR
         PRESTATAIRE
         ADMIN
+        SUPER_ADMIN
     }
     class AccountProfile {
         +UUID id
@@ -104,6 +115,7 @@ classDiagram
         -String identityPhotoBackUrl
         +String bio
         +String zone
+        +String address
         +BigDecimal monthlyRate
         +Integer experienceYears
         +String skills
@@ -173,6 +185,19 @@ classDiagram
         +UUID id
         -String token
         +Instant expiresAt
+        +Instant lastActivityAt
+    }
+    class AuditLog {
+        +UUID id
+        +UUID actorId
+        +String actorName
+        +String actorRole
+        +String action
+        +String targetType
+        +String targetId
+        +String targetLabel
+        +String details
+        +Instant createdAt
     }
     class PasswordResetToken {
         +UUID id
@@ -203,12 +228,14 @@ classDiagram
     Booking "0..1" -- "0..*" Notification : concerne
     AppUser "1" -- "0..*" SessionToken : s'authentifie avec
     AppUser "1" -- "0..*" PasswordResetToken : réinitialise avec
+    AppUser "0..1" -- "0..*" AuditLog : effectue
 ```
 
 ### 4.1.4 Diagrammes de séquence
 
 **Inscription et connexion.** Le serveur ne délivre pas de jeton JWT : il génère un jeton de session opaque,
-stocké en base avec une date d'expiration, que le client renvoie dans l'en-tête `Authorization`.
+stocké en base avec une date d'expiration et l'heure de la dernière activité, que le client renvoie dans l'en-tête
+`Authorization`. La connexion compte les échecs et bloque le compte ; chaque requête vérifie l'inactivité.
 
 *Figure 5 : Diagramme de séquence — inscription et connexion*
 
@@ -237,10 +264,31 @@ sequenceDiagram
         W->>W: Mémorise la session, redirige vers l'espace du rôle
     end
 
+    Note over U,DB: Connexion
+    W->>C: POST /api/auth/login
+    C->>S: login(identifiant, mot de passe)
+    S->>DB: Compte bloqué (locked_until) ?
+    alt compte bloqué ou 3e échec
+        S->>DB: Au 3e échec : locked_until = maintenant + 30 min
+        S-->>W: 429 « Ton compte est bloqué »
+    else mot de passe incorrect
+        S->>DB: failed_login_attempts + 1
+        S-->>W: 401 « Il te reste N tentatives »
+    else succès
+        S->>DB: Compteur remis à zéro, INSERT session_token
+        S-->>W: 200 { token, user }
+    end
+
     Note over U,DB: Requêtes suivantes
     W->>C: GET /api/... avec « Authorization: Bearer <jeton> »
     C->>DB: Jeton valide, non expiré, compte non archivé ?
-    DB-->>C: Utilisateur et rôle
+    DB-->>C: Utilisateur, rôle, dernière activité
+    alt plus de 30 min sans action
+        C->>DB: DELETE session_token
+        C-->>W: 401, retour à la page de connexion
+    else session active
+        C->>DB: Mise à jour de last_activity_at (sauf rafraîchissement automatique)
+    end
 ```
 
 **Dépôt de la pièce d'identité.** Les deux faces peuvent être envoyées ensemble ou séparément. Les deux
@@ -346,6 +394,8 @@ erDiagram
     BOOKING |o--o{ NOTIFICATION : "concerne"
     APP_USER ||--o{ SESSION_TOKEN : "ouvre"
     APP_USER ||--o{ PASSWORD_RESET_TOKEN : "demande"
+    APP_USER |o--o{ APP_USER : "crée"
+    APP_USER |o--o{ AUDIT_LOG : "effectue"
 
     APP_USER {
         uuid id PK
@@ -356,6 +406,16 @@ erDiagram
         string role
         boolean active
         boolean archived
+        uuid created_by FK
+        int failed_login_attempts
+        timestamp locked_until
+    }
+    AUDIT_LOG {
+        uuid id PK
+        uuid actor_id FK
+        string action
+        string target_label
+        timestamp created_at
     }
     ACCOUNT_PROFILE {
         uuid id PK
@@ -398,16 +458,17 @@ une table dédiée (`provider_skill`).
 
 | Table | Colonnes principales | Remarques |
 |---|---|---|
-| `app_user` | **id**, full_name, email (unique), phone (unique), password_hash, role, email_verified, active, archived, created_at, updated_at | Comptes des trois rôles |
-| `session_token` | **id**, token (unique), *user_id*, expires_at, created_at | Sessions ; durée de vie de 720 heures par défaut |
+| `app_user` | **id**, full_name, email (unique), phone (unique), password_hash, role, email_verified, active, archived, *created_by*, failed_login_attempts, locked_until, created_at, updated_at | Comptes des quatre rôles ; `created_by` désigne l'administrateur qui a créé le compte (vide pour une inscription libre) |
+| `session_token` | **id**, token (unique), *user_id*, expires_at, last_activity_at, created_at | Sessions ; durée de vie maximale de 720 heures par défaut, fermeture après 30 minutes sans action |
 | `password_reset_token` | **id**, *user_id*, token_hash (unique), expires_at, used_at, created_at | Le jeton est stocké haché (SHA-256), durée de vie de 30 minutes, usage unique |
-| `account_profile` | **id**, owner_key (unique, = identifiant de l'utilisateur), photo_url, identity_photo_url (recto), identity_photo_back_url (verso), bio, zone, monthly_rate, experience_years, skills, guardian_full_name, guardian_phone, created_at, updated_at | Dossier de l'utilisateur, géré par JPA |
+| `account_profile` | **id**, owner_key (unique, = identifiant de l'utilisateur), photo_url, identity_photo_url (recto), identity_photo_back_url (verso), bio, zone, address, monthly_rate, experience_years, skills, guardian_full_name, guardian_phone, created_at, updated_at | Dossier de l'utilisateur, géré par JPA |
 | `provider_profile` | **id**, owner_key (unique), *user_id* (unique), full_name, photo_url, bio, zone, hourly_rate, experience_years, status, average_rating, review_count, created_at, updated_at | Profil public du prestataire ; `hourly_rate` contient le tarif **mensuel** |
 | `provider_skill` | *provider_id*, skill | Compétences d'un prestataire |
 | `booking` | **id**, status, service_date, start_time, duration_hours, address, instructions, *employer_id*, *provider_id*, created_at, updated_at | Réservations |
 | `review` | **id**, *booking_id* (unique), rating, comment, *employer_id*, *provider_id*, created_at | Un seul avis par réservation |
 | `notification` | **id**, type, title, message, *booking_id*, *recipient_id*, read, created_at | Notifications internes |
 | `contact_message` | **id**, name, email, phone, company, message, created_at | Messages du formulaire de contact |
+| `audit_log` | **id**, *actor_id*, actor_name, actor_role, action, target_type, target_id, target_label, details, created_at | Historique des actions ; le nom et le rôle de l'auteur sont copiés au moment de l'action |
 
 Légende : **gras** = clé primaire (UUID), *italique* = clé étrangère logique.
 
@@ -438,9 +499,9 @@ flowchart TB
     subgraph Serveur["API Spring Boot (Java 21)"]
         direction TB
         PRES["Présentation<br/>AuthController, AccountProfileController, ProviderController,<br/>BookingController, ReviewController, NotificationController,<br/>AdminController, ContactController, ApiExceptionHandler"]
-        APP["Application<br/>AuthService, CurrentUserService, AccountProfileService, ProviderService,<br/>BookingService, BookingStatusPolicy, ReviewService, NotificationService,<br/>AdminService, MailService, DTO"]
+        APP["Application<br/>AuthService, CurrentUserService, AccountProfileService, ProviderService,<br/>BookingService, BookingStatusPolicy, ReviewService, NotificationService,<br/>AdminService, AuditLogService, MailService, Roles, DTO"]
         DOM["Domaine<br/>AccountProfile, ProviderProfile, ProviderStatus, IdentityDocumentSide,<br/>dépôts JPA"]
-        INFRA["Infrastructure<br/>UserAccountRepository, BookingRepository, ReviewRepository…<br/>SecurityConfig, StorageService"]
+        INFRA["Infrastructure<br/>UserAccountRepository, BookingRepository, ReviewRepository,<br/>AuditLogRepository… SecurityConfig, StorageService"]
         PRES --> APP --> DOM
         APP --> INFRA
     end
@@ -463,7 +524,9 @@ flowchart TB
 | Méthode et chemin | Rôle requis | Description |
 |---|---|---|
 | `POST /api/auth/register` | Public | Inscription (employeur ou prestataire) |
-| `POST /api/auth/login` | Public | Connexion par email ou téléphone |
+| `POST /api/auth/login` | Public | Connexion par email ou téléphone (429 si le compte est bloqué) |
+| `GET /api/auth/me` | Connecté | Compte de la session (rôle et validation à jour) |
+| `POST /api/auth/logout` | Public (jeton) | Déconnexion : suppression de la session |
 | `POST /api/auth/forgot-password` | Public | Demande de lien de réinitialisation |
 | `POST /api/auth/reset-password` | Public (jeton) | Choix d'un nouveau mot de passe |
 | `GET`, `PUT /api/account/me` | Connecté | Lecture et mise à jour du dossier |
@@ -479,12 +542,13 @@ flowchart TB
 | `POST /api/reviews` | Employeur | Avis sur une réservation terminée |
 | `GET /api/notifications`, `PATCH /{id}/read` | Connecté | Notifications |
 | `POST /api/contact/messages` | Public | Message de contact |
-| `GET`, `POST /api/admin/users` | Administrateur | Liste et création de comptes |
-| `PATCH /api/admin/users/{id}/active`, `/archive` | Administrateur | Validation et archivage d'un compte |
-| `GET /api/admin/users/{id}/identity-photo[/back]` | Administrateur | Lecture de la pièce d'identité d'un utilisateur |
-| `GET /api/admin/providers`, `PATCH /{id}/status` | Administrateur | Validation des profils prestataires |
-| `GET /api/admin/bookings`, `PATCH /{id}/status` | Administrateur | Pilotage des réservations |
-| `GET /api/admin/contact-messages[/export]` | Administrateur | Messages de contact et export CSV ou Excel |
+| `GET`, `POST /api/admin/users` | Administration | Liste des comptes du périmètre et création (rôle `ADMIN` : super administrateur) |
+| `PATCH /api/admin/users/{id}/active`, `/archive` | Administration | Validation et archivage d'un compte |
+| `GET /api/admin/users/{id}/identity-photo[/back]` | Administration | Lecture de la pièce d'identité d'un utilisateur du périmètre |
+| `GET /api/admin/providers`, `PATCH /{id}/status` | Administration | Validation des profils prestataires |
+| `GET`, `POST /api/admin/bookings`, `PATCH /{id}/status` | Administration | Pilotage des réservations du périmètre, création pour un employeur |
+| `GET /api/admin/audit-logs` | Super administrateur | Historique des actions, avec filtres |
+| `GET /api/admin/contact-messages[/export]` | Super administrateur | Messages de contact et export CSV ou Excel |
 
 ## 4.4 Justification des choix techniques et technologiques
 
@@ -508,13 +572,20 @@ flowchart TB
 **Pourquoi un jeton de session plutôt qu'un JWT ?** Un JWT est autonome et ne peut pas être révoqué avant
 son expiration sans mécanisme supplémentaire. Le jeton opaque stocké en base permet, au contraire, de
 fermer toutes les sessions d'un utilisateur instantanément : c'est ce que fait la réinitialisation du mot de
-passe, qui supprime toutes les sessions du compte. Pour une plateforme où un compte peut devoir être
+passe, qui supprime toutes les sessions du compte. Il permet aussi de fermer une session inactive et de rendre la
+déconnexion effective côté serveur. Pour une plateforme où un compte peut devoir être
 suspendu rapidement, ce choix privilégie le contrôle.
 
 **Pourquoi stocker les pièces d'identité séparément ?** Les photos de profil sont publiques et servies
 directement. Les pièces d'identité sont des données sensibles : elles sont stockées dans un dossier distinct,
 jamais exposé par le serveur web, et ne sont lisibles qu'à travers des routes qui vérifient l'identité du
 demandeur.
+
+**Pourquoi un rafraîchissement périodique plutôt que des WebSockets ?** Quand le super administrateur valide un
+compte administrateur, le tableau de bord de ce dernier s'affiche sans recharger la page. L'interface interroge
+l'API à intervalle court (5 à 30 secondes selon l'écran) avec TanStack Query. Cette solution n'ajoute aucun composant
+serveur et suffit à ces volumes ; ces requêtes automatiques portent l'en-tête `X-Background-Refresh` en l'absence
+d'action récente, pour ne pas prolonger la session.
 
 ## Conclusion du chapitre
 

@@ -14,7 +14,47 @@
 
 ## Annexe 1 : Captures d'écran de l'application
 
-[Espace réservé : captures complémentaires (connexion, mot de passe oublié, détail d'un prestataire, espace employeur, notifications, fiche d'un compte avec la CNI, import CSV, messages de contact, affichage mobile)]
+Captures réalisées le 30 novembre 2026 sur l'installation de démonstration ; les données affichées sont fictives.
+
+![Page de connexion](figures/figure-25-connexion.png)
+
+*Figure 25 : Page de connexion*
+
+![Demande de réinitialisation du mot de passe](figures/figure-26-mot-de-passe-oublie.png)
+
+*Figure 26 : Demande de réinitialisation du mot de passe*
+
+![Détail d'un prestataire et avis](figures/figure-27-detail-prestataire.png)
+
+*Figure 27 : Détail d'un prestataire et avis*
+
+![Espace employeur](figures/figure-28-espace-employeur.png)
+
+*Figure 28 : Espace employeur*
+
+![Espace prestataire et notifications](figures/figure-29-espace-prestataire.png)
+
+*Figure 29 : Espace prestataire et notifications*
+
+![Fiche d'un compte avec la pièce d'identité](figures/figure-30-fiche-compte.png)
+
+*Figure 30 : Fiche d'un compte avec la pièce d'identité*
+
+![Création de comptes et import CSV](figures/figure-31-creation-import.png)
+
+*Figure 31 : Création de comptes et import CSV*
+
+![Profils prestataires à vérifier](figures/figure-32-profils-a-verifier.png)
+
+*Figure 32 : Profils prestataires à vérifier*
+
+![Messages de contact](figures/figure-33-messages-contact.png)
+
+*Figure 33 : Messages de contact*
+
+![Affichage mobile (accueil et recherche)](figures/figure-34-affichage-mobile.png)
+
+*Figure 34 : Affichage mobile (accueil et recherche)*
 
 ---
 
@@ -89,10 +129,15 @@ Extrait du fichier `web/nginx.conf.template` :
 
 ## Annexe 5 : Modèle de fichier d'import CSV des comptes
 
-Le fichier modèle est téléchargeable depuis l'espace administrateur (`web/public/modele-import-comptes.csv`).
+Le fichier modèle est téléchargeable depuis l'espace d'administration (`web/public/modele-import-comptes.csv`).
 Colonnes attendues : nom complet, email, téléphone, mot de passe par défaut, rôle (`employeur` ou
 `prestataire`). Chaque ligne est validée avant l'envoi (format de l'email, téléphone sénégalais, complexité du
 mot de passe, rôle) et les erreurs sont signalées ligne par ligne. Les comptes créés reçoivent un email
 contenant un lien pour choisir leur mot de passe.
 
-[Espace réservé : capture du fichier modèle ouvert dans un tableur.]
+*Tableau 21 : Contenu du modèle d'import CSV*
+
+| nom complet | email | telephone | mot de passe par defaut | role |
+|---|---|---|---|---|
+| Aminata Diop | aminata.diop@example.com | +221771234567 | Jaankha@2026 | prestataire |
+| Mamadou Ndiaye | mamadou.ndiaye@example.com | +221781234567 | Jaankha@2026 | employeur |

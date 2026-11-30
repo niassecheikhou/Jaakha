@@ -11,7 +11,7 @@ La solution est entièrement **conteneurisée** : chaque composant s'exécute da
 Docker Compose orchestre l'ensemble. Le serveur cible n'a donc besoin que de Docker ; aucune installation de
 Java, de Node.js ou de PostgreSQL n'est nécessaire sur la machine hôte.
 
-*Figure 18 : Architecture de déploiement conteneurisée*
+*Figure 23 : Architecture de déploiement conteneurisée*
 
 ```mermaid
 flowchart LR
@@ -56,10 +56,12 @@ La configuration passe exclusivement par des **variables d'environnement**, déc
 | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | Connexion du backend à la base |
 | `BACKEND_PORT`, `WEB_PORT` | Ports exposés (8080 et 8081 par défaut) |
 | `CORS_ALLOWED_ORIGIN_PATTERNS` | Origines autorisées à appeler l'API directement |
-| `AUTH_TOKEN_TTL_HOURS`, `RESET_TOKEN_TTL_MINUTES` | Durée de vie des sessions (720 h) et des liens de réinitialisation (30 min) |
+| `AUTH_TOKEN_TTL_HOURS`, `RESET_TOKEN_TTL_MINUTES` | Durée de vie maximale des sessions (720 h) et des liens de réinitialisation (30 min) |
+| `AUTH_IDLE_TIMEOUT_MINUTES` | Fermeture d'une session sans action (30 min) |
+| `AUTH_MAX_LOGIN_ATTEMPTS`, `AUTH_LOCKOUT_MINUTES` | Nombre d'échecs de connexion autorisés (3) et durée du blocage (30 min) |
 | `APP_FRONTEND_URL` | Adresse du site, utilisée dans les liens envoyés par email |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_AUTH`, `SMTP_STARTTLS`, `MAIL_FROM` | Envoi des emails |
-| `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD` | Compte administrateur initial (aucun mot de passe par défaut) |
+| `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD` | Compte super administrateur initial (aucun mot de passe par défaut) |
 | `UPLOAD_DIR`, `PRIVATE_UPLOAD_DIR` | Dossiers des fichiers publics et privés |
 | `WEB_API_BASE_URL` | Adresse de l'API compilée dans le frontend (`/api` par défaut) |
 
@@ -73,9 +75,10 @@ La base de données est initialisée automatiquement au premier démarrage du ba
 
 - les tables gérées par JPA (`account_profile`, `provider_profile`, `provider_skill`) sont créées ou mises à
   jour par Hibernate (`ddl-auto=update`) ;
-- les autres tables (`app_user`, `session_token`, `booking`, `review`, `notification`…) sont créées par le
+- les autres tables (`app_user`, `session_token`, `booking`, `review`, `notification`, `audit_log`…) sont créées par le
   composant `UserAccountSchemaInitializer`, de façon idempotente (`create table if not exists`) ;
-- le compte administrateur initial est créé à partir des variables `ADMIN_*` s'il n'existe pas encore.
+- le compte super administrateur initial est créé à partir des variables `ADMIN_*` s'il n'existe pas encore. Sur une
+  installation antérieure, l'ancien compte initial est promu s'il n'existe aucun super administrateur.
 
 Les étapes d'installation sur un serveur sont donc :
 
@@ -86,7 +89,15 @@ docker compose up --build -d --wait
 bash .github/scripts/smoke-test.sh http://localhost:8081 http://localhost:8080
 ```
 
-[Espace réservé : capture de la commande `docker compose up` et des conteneurs à l'état « healthy ».]
+Relevé de la commande `docker ps` sur l'installation locale, le 30 novembre 2026 (les trois conteneurs sont à l'état
+*healthy*) :
+
+```text
+NAMES              IMAGE                STATUS
+jaankha-web        jaakha-web           Up 2 hours (healthy)
+jaankha-backend    jaakha-backend       Up 2 hours (healthy)
+jaankha-postgres   postgres:17-alpine   Up 2 hours (healthy)
+```
 
 ## 8.3 Mise en production de l'application
 
@@ -101,7 +112,7 @@ La mise en production est automatisée par le workflow GitHub Actions `deploy.ym
 
 ### 8.3.1 Hébergement retenu : un VPS LWS
 
-L'application est hébergée sur l'offre **VPS M de l'hébergeur LWS** : 4 vCore, 8 Go de mémoire, 150 Go de
+L'hébergement retenu est l'offre **VPS M de l'hébergeur LWS** : 4 vCore, 8 Go de mémoire, 150 Go de
 stockage SSD NVMe et accès root (budget de 60 000 FCFA par an, voir chapitre 5). Le choix d'un VPS plutôt que d'un hébergement mutualisé est imposé par l'architecture : un
 hébergement mutualisé classique est prévu pour des sites PHP et ne permet ni d'exécuter une application
 Java ni d'utiliser Docker. Le VPS, lui, fournit un système Linux complet sur lequel la solution s'exécute
@@ -145,9 +156,9 @@ ou Railway, qu'il faudra remplacer par cette étape SSH pour le VPS LWS.
 
 [Espace réservé : capture de l'espace client LWS et de l'application en ligne.]
 
-[Espace réservé : capture d'écran]
+![Exécution du pipeline sur GitHub Actions](figures/figure-24-github-actions.png)
 
-*Figure 19 : Exécution du pipeline sur GitHub Actions*
+*Figure 24 : Exécution du pipeline sur GitHub Actions*
 
 **Points de vigilance pour la production :**
 
@@ -188,6 +199,5 @@ d'administration), afin de rester disponibles en cas de perte du serveur.
 ## Conclusion du chapitre
 
 Grâce à la conteneurisation et à l'automatisation du pipeline, la solution s'installe avec une seule
-commande, et chaque mise en production est précédée d'une vérification complète. Le VPS LWS accueille la
-solution dans les mêmes conditions qu'en développement, protégée par HTTPS et par des sauvegardes
-quotidiennes.
+commande, et chaque mise en production est précédée d'une vérification complète. Le VPS LWS permettra d'accueillir
+la solution dans les mêmes conditions qu'en développement, protégée par HTTPS et par des sauvegardes quotidiennes.

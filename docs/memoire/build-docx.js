@@ -100,6 +100,18 @@ function figureImage(number, landscape = false, maxLandscapeHeight = 540) {
   })
 }
 
+// Capture d'écran : hauteur limitée pour placer deux captures par page, avec un filet gris.
+function screenshot(relativePath) {
+  const { width, height, buffer } = pngSize(path.join(DIR, relativePath))
+  const scale = Math.min(600 / width, 400 / height, 1)
+  const outline = { type: 'solidFill', solidFillType: 'rgb', value: 'C5CFD9', width: 6350 }
+  return new Paragraph({
+    alignment: AlignmentType.CENTER, spacing: { before: 120 }, keepNext: true,
+    children: [new ImageRun({ type: 'png', data: buffer, outline, transformation: {
+      width: Math.round(width * scale), height: Math.round(height * scale) } })],
+  })
+}
+
 // ------------------------------------------------------------------ Tableaux Markdown
 function splitRow(line) {
   return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim())
@@ -207,6 +219,9 @@ function convert(markdown, { pageBreakOnRule = false, startWithBreak = true } = 
     }
     const fig = line.match(/^\*(Figure \d+ : [^*]+)\*/)
     if (fig) { pendingFigure = fig[1]; continue }
+    // Capture d'écran : ![titre](figures/fichier.png), suivie de sa légende.
+    const picture = line.match(/^!\[[^\]]*\]\((figures\/[^)]+\.png)\)$/)
+    if (picture) { out.push(screenshot(picture[1])); continue }
     const tab = line.match(/^\*(Tableau \d+ : [^*]+)\*$/)
     if (tab) { out.push(caption(tab[1])); continue }
 

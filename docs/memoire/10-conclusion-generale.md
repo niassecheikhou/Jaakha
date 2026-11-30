@@ -10,7 +10,9 @@ instaurer cette confiance ?**
 La réponse apportée, JAANKHA, combine plusieurs mécanismes : un dossier vérifié par un administrateur avant
 toute visibilité publique (photo, pièce d'identité recto et verso, coordonnées d'un tuteur pour les
 prestataires), un stockage privé des documents sensibles, un cycle de vie des réservations imposé par le
-serveur, des avis réservés aux missions réellement terminées et un contrôle des rôles à chaque requête.
+serveur, des avis réservés aux missions réellement terminées et un contrôle des rôles à chaque requête. La gestion
+est déléguée à des administrateurs vérifiés, dont le périmètre est limité et les actions historisées, sous la
+responsabilité d'un super administrateur.
 
 Le projet a suivi l'ensemble du cycle de développement : analyse des besoins (chapitre 2), pilotage itératif
 (chapitre 3), conception UML et modélisation des données (chapitre 4), estimation des coûts (chapitre 5),
@@ -45,12 +47,13 @@ de la plateforme.
 
 Plusieurs limites, identifiées honnêtement au cours de l'audit, restent à lever :
 
-- la réservation ne comporte pas encore de date, d'adresse ni de durée choisies par l'employeur ;
+- la réservation faite par l'employeur ne comporte pas encore de date, d'adresse ni de durée choisies (seule celle
+  créée par l'administration les demande) ;
 - les disponibilités des prestataires ne sont pas enregistrées ;
 - l'espace prestataire ne permet pas encore d'accepter, démarrer ou terminer une mission depuis l'interface ;
 - un employeur dont le dossier n'est pas validé peut réserver ;
-- la connexion n'est pas protégée contre les tentatives répétées, et la déconnexion n'invalide pas la session
-  côté serveur ;
+- les comptes créés par inscription libre ne sont rattachés à aucun administrateur ;
+- le blocage des connexions porte sur le compte et non sur l'adresse IP ;
 - les clés étrangères ne sont pas déclarées comme contraintes en base ;
 - l'application mobile n'en est qu'au stade de squelette.
 
@@ -58,10 +61,11 @@ Plusieurs limites, identifiées honnêtement au cours de l'audit, restent à lev
 
 **À court terme :**
 
-- formulaire de réservation complet (date, heure, durée, adresse, consignes) et gestion des disponibilités ;
+- formulaire de réservation complet pour l'employeur et gestion des disponibilités ;
+- rattachement des comptes existants à un administrateur et archivage de l'historique ;
 - actions du prestataire dans son espace (accepter, démarrer, terminer) et notifications associées ;
 - réservation réservée aux employeurs dont le dossier est validé ;
-- limitation des tentatives de connexion et des envois d'emails, déconnexion côté serveur ;
+- limitation des connexions par adresse IP et des envois d'emails ;
 - contraintes de clés étrangères et migrations de schéma versionnées (Flyway est déjà présent dans le
   projet).
 

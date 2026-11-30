@@ -29,11 +29,12 @@ se décompose en quatre manques :
 | Visiteur | Personne non connectée | Consulter les pages publiques, rechercher des prestataires validés, envoyer un message de contact, créer un compte |
 | Employeur | Famille ou particulier qui recrute | Compléter son dossier, réserver un prestataire, suivre et annuler ses réservations, noter une mission terminée |
 | Prestataire | Personne proposant des services domestiques | Compléter son dossier (compétences, tarif, tuteur, pièce d'identité), consulter les demandes reçues |
-| Administrateur | Gestionnaire de la plateforme | Créer et valider les comptes, valider les profils prestataires, piloter les réservations, consulter les messages et les indicateurs |
+| Administrateur | Gestionnaire d'un portefeuille de comptes | Compléter son propre dossier, créer et valider des comptes employeurs et prestataires, valider leurs profils, réserver pour un employeur et piloter les réservations de son périmètre |
+| Super administrateur | Responsable de la plateforme | Toutes les actions d'un administrateur sur l'ensemble de la plateforme ; créer, valider et gérer les comptes administrateurs ; consulter l'historique des actions et les messages de contact |
 | Service de messagerie (acteur externe) | Serveur SMTP | Envoyer les emails de bienvenue, de réinitialisation de mot de passe et d'accusé de réception |
 
-Les rôles sont limités à trois dans le système : `EMPLOYEUR`, `PRESTATAIRE` et `ADMIN`. Le visiteur
-n'a pas de rôle : il correspond à un utilisateur non authentifié.
+Les rôles sont au nombre de quatre dans le système : `EMPLOYEUR`, `PRESTATAIRE`, `ADMIN` et `SUPER_ADMIN`. Le
+visiteur n'a pas de rôle : il correspond à un utilisateur non authentifié.
 
 ### 2.2.2 Besoins par acteur
 
@@ -44,9 +45,12 @@ laisser un avis une fois la mission terminée.
 **Le prestataire** a besoin de présenter son profil (photo, présentation, compétences, expérience, tarif
 mensuel), de prouver son identité et d'être informé des demandes qui lui sont adressées.
 
-**L'administrateur** a besoin d'une vue d'ensemble de l'activité, d'outils pour contrôler les dossiers
-(consulter la photo et la pièce d'identité recto et verso), de valider ou d'invalider des comptes, de faire
-avancer les réservations et de traiter les messages reçus.
+**L'administrateur** a besoin d'une vue d'ensemble de l'activité des comptes qu'il a créés, d'outils pour
+contrôler leurs dossiers (consulter la photo et la pièce d'identité recto et verso), de valider ou d'invalider
+ces comptes, de réserver pour un employeur et de faire avancer les réservations.
+
+**Le super administrateur** a besoin de déléguer la gestion à des administrateurs dont il a vérifié l'identité,
+de garder une vue sur toute la plateforme, de savoir qui a fait quoi et de traiter les messages reçus.
 
 ## 2.3 Objectifs fonctionnels
 
@@ -63,14 +67,22 @@ avancer les réservations et de traiter les messages reçus.
 | BF07 | Recherche | Rechercher des prestataires validés par zone, compétence et tarif maximal | Visiteur, employeur |
 | BF08 | Recherche | Consulter le détail d'un prestataire et ses avis | Visiteur, employeur |
 | BF09 | Réservation | Réserver un prestataire validé | Employeur |
-| BF10 | Réservation | Faire avancer une réservation (accepter, démarrer, terminer) ou l'annuler, selon son rôle | Employeur, prestataire, administrateur |
+| BF10 | Réservation | Faire avancer une réservation (accepter, démarrer, terminer) ou l'annuler, selon son rôle | Employeur, prestataire, administration |
 | BF11 | Avis | Noter (1 à 5) et commenter une mission terminée, une seule fois | Employeur |
 | BF12 | Notifications | Être notifié des nouvelles demandes et des changements de statut | Tous les utilisateurs connectés |
-| BF13 | Administration | Créer des comptes un par un ou par import d'un fichier CSV | Administrateur |
-| BF14 | Administration | Valider ou invalider un compte, l'archiver ou le restaurer | Administrateur |
-| BF15 | Administration | Valider ou rejeter un profil prestataire | Administrateur |
-| BF16 | Administration | Consulter les indicateurs, filtrés par mois, trimestre, semestre ou année | Administrateur |
-| BF17 | Contact | Envoyer un message de contact, que l'administrateur peut consulter et exporter en CSV ou Excel | Visiteur, administrateur |
+| BF13 | Administration | Créer des comptes employeurs et prestataires, un par un ou par import d'un fichier CSV | Administration |
+| BF14 | Administration | Valider ou invalider un compte, l'archiver ou le restaurer | Administration (dans son périmètre) |
+| BF15 | Administration | Valider ou rejeter un profil prestataire | Administration (dans son périmètre) |
+| BF16 | Administration | Consulter les indicateurs, filtrés par mois, trimestre, semestre ou année | Administration (dans son périmètre) |
+| BF17 | Contact | Envoyer un message de contact, que le super administrateur peut consulter et exporter en CSV ou Excel | Visiteur, super administrateur |
+| BF18 | Administration | Créer, valider, invalider et archiver les comptes administrateurs | Super administrateur |
+| BF19 | Dossier | Déposer sa pièce d'identité recto et verso, son adresse et sa localisation avant validation | Administrateur |
+| BF20 | Réservation | Créer une réservation détaillée (date, heure, durée, adresse) pour un employeur et la valider immédiatement | Administration (dans son périmètre) |
+| BF21 | Administration | Consulter l'historique des actions, filtré par jour, semaine, mois, trimestre, semestre, année, utilisateur, rôle et action | Super administrateur |
+| BF22 | Authentification | Se déconnecter, en fermant la session côté serveur | Tous les utilisateurs connectés |
+
+Dans ce tableau, *administration* désigne à la fois l'administrateur et le super administrateur. Le périmètre d'un
+administrateur se limite aux comptes qu'il a créés ; celui du super administrateur couvre toute la plateforme.
 
 ## 2.4 Objectifs non fonctionnels
 
@@ -88,6 +100,9 @@ avancer les réservations et de traiter les messages reçus.
 | BNF08 | Performance | Les fichiers déposés sont limités à 5 Mo et aux formats JPG, PNG et WEBP |
 | BNF09 | Portabilité | La solution complète se lance avec une seule commande (`docker compose up --build`) |
 | BNF10 | Maintenabilité | Le code est organisé en couches (présentation, application, infrastructure, domaine) et typé (TypeScript strict côté web) |
+| BNF11 | Sécurité | Une session sans action pendant 30 minutes est fermée ; un compte est bloqué 30 minutes après 3 mots de passe incorrects (valeurs configurables) |
+| BNF12 | Traçabilité | Les actions importantes (connexions, comptes, dossiers, réservations, avis) sont historisées avec leur auteur et leur date |
+| BNF13 | Ergonomie | La validation d'un administrateur et les changements de dossier apparaissent sans recharger la page |
 
 ## 2.5 Règles de gestion
 
@@ -104,10 +119,21 @@ Les règles suivantes, issues de l'analyse, sont appliquées par le serveur :
   prestataire peut accepter, démarrer et terminer une mission, mais pas l'annuler.
 - **RG05** — Un avis ne peut être déposé que par l'employeur de la réservation, sur une réservation
   terminée, et une seule fois.
-- **RG06** — Un compte administrateur ne peut être ni invalidé ni archivé depuis l'interface.
+- **RG06** — Un compte super administrateur ne peut être ni invalidé ni archivé. Un compte administrateur ne peut
+  être créé que par un super administrateur, et n'est géré que par celui qui l'a créé.
+- **RG07** — Un compte administrateur n'est pas validé à sa création : il faut d'abord la pièce d'identité recto et
+  verso, l'adresse et la localisation. Tant qu'il n'est pas validé, il n'a accès à aucune action d'administration.
+- **RG08** — Un administrateur ne voit et ne gère que les employeurs et prestataires qu'il a créés, leurs profils et
+  leurs réservations. Les messages de contact et l'historique sont réservés au super administrateur.
+- **RG09** — Une réservation créée par l'administration concerne un employeur de son périmètre dont le compte est
+  validé, et un prestataire validé et visible. Elle peut être acceptée dès sa création.
+- **RG10** — Après 3 mots de passe incorrects consécutifs, le compte est bloqué 30 minutes, même avec le bon mot de
+  passe. Une connexion réussie ou une réinitialisation du mot de passe remet le compteur à zéro.
+- **RG11** — Une session sans action de l'utilisateur pendant 30 minutes est fermée. Les rafraîchissements
+  automatiques de l'interface ne comptent pas comme une action.
 
 ## Conclusion du chapitre
 
-L'analyse a permis d'identifier quatre acteurs internes, un acteur externe (la messagerie), dix-sept besoins
-fonctionnels, dix exigences non fonctionnelles et six règles de gestion. Ces éléments constituent le cahier
+L'analyse a permis d'identifier cinq acteurs humains, un acteur externe (la messagerie), vingt-deux besoins
+fonctionnels, treize exigences non fonctionnelles et onze règles de gestion. Ces éléments constituent le cahier
 des charges à partir duquel la solution est pilotée (chapitre 3) puis conçue (chapitre 4).

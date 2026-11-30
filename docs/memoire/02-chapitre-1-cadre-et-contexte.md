@@ -20,10 +20,10 @@ La mission que nous nous sommes fixée est de **concevoir, développer, tester e
 qui sécurise la mise en relation entre employeurs et prestataires de services domestiques**. Concrètement,
 cette mission se décline en quatre engagements :
 
-- offrir aux employeurs un moyen de trouver des prestataires dont le dossier a été vérifié ;
-- offrir aux prestataires une vitrine professionnelle (profil, compétences, tarif, avis) ;
-- donner à l'administration de la plateforme les outils pour contrôler les dossiers et suivre l'activité ;
-- protéger les données personnelles manipulées, en particulier les pièces d'identité.
+- Offrir aux employeurs un moyen de trouver des prestataires dont le dossier a été vérifié ;
+- Offrir aux prestataires une vitrine professionnelle (profil, compétences, tarif, avis) ;
+- Donner à l'administration de la plateforme les outils pour contrôler les dossiers et suivre l'activité ;
+- Protéger les données personnelles manipulées, en particulier les pièces d'identité.
 
 Le projet a été réalisé individuellement par **Cheikhou Niass**, qui en a assuré l'ensemble des rôles :
 analyse, conception, développement du backend et du frontend, tests, déploiement et rédaction.
@@ -39,7 +39,7 @@ analyse, conception, développement du backend et du frontend, tests, déploieme
 | Domaine | Services à la personne — services domestiques |
 | Zone ciblée | Dakar et sa région (numéros de téléphone sénégalais imposés : +221 70, 71, 76, 77, 78) |
 | Auteur | Cheikhou Niass, sous l'encadrement de M. Wane (Ecole 221, 2025-2026) |
-| Utilisateurs | Employeurs (familles), prestataires de services domestiques, administrateurs de la plateforme |
+| Utilisateurs | Employeurs (familles), prestataires de services domestiques, administrateurs et super administrateur de la plateforme |
 | Technologies principales | Spring Boot 4.1 (Java 21), React 19 avec TypeScript, PostgreSQL 17, Docker |
 | Période de réalisation | Du 19 août 2026 (premier commit) au 20 novembre 2026 (dernière fusion sur la branche principale) |
 | Dépôt de code | GitHub, avec intégration continue sur chaque demande de fusion |

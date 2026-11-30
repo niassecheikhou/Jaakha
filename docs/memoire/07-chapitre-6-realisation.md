@@ -52,7 +52,7 @@ docker compose up --build                 # pile complète, interface sur le por
 ### 6.2.1 Authentification
 
 L'inscription crée un compte **non validé** (`active = false`) et ouvre directement une session : l'utilisateur
-peut compléter son dossier, mais son compte ne devient valide qu'après le contrôle de l'administrateur. La
+peut compléter son dossier, mais son compte ne devient valide qu'après le contrôle de l'administration. La
 connexion accepte indifféremment l'email ou le numéro de téléphone. La réinitialisation du mot de passe
 envoie un lien par email ; le jeton n'est conservé en base que sous forme hachée (SHA-256), expire au bout de
 30 minutes, n'est utilisable qu'une fois, et sa consommation ferme toutes les sessions ouvertes du compte.
@@ -62,19 +62,25 @@ Chaque requête protégée est authentifiée par le service `CurrentUserService`
 ```java
 // CurrentUserService.requireUser : le jeton doit exister, ne pas être expiré,
 // et le compte ne doit pas être archivé.
-return jdbcTemplate.query("""
-        select u.id, u.full_name, u.role
+SessionUser session = jdbcTemplate.query("""
+        select u.id, u.full_name, u.role, st.last_activity_at
         from session_token st
         join app_user u on u.id = st.user_id
         where st.token = ?
           and st.expires_at > current_timestamp
           and u.archived = false
         """, ...);
+// Session sans activité depuis 30 minutes : elle est supprimée (401).
+if (session.lastActivity() != null
+        && session.lastActivity().isBefore(now.minus(idleTimeoutMinutes, ChronoUnit.MINUTES))) {
+    jdbcTemplate.update("delete from session_token where token = ?", token);
+    throw new UnauthorizedException(String.format(IDLE_EXPIRED_MESSAGE, idleTimeoutMinutes));
+}
 ```
 
 ### 6.2.2 Dossier de l'utilisateur : photo et pièce d'identité
 
-Tout utilisateur connecté (employeur, prestataire ou administrateur) peut déposer une **photo de profil**,
+Tout utilisateur connecté, quel que soit son rôle, peut déposer une **photo de profil**,
 affichée dans son espace sous forme d'avatar. Pour un prestataire, la photo est recopiée immédiatement sur
 son profil public.
 
@@ -104,8 +110,8 @@ prestataire affiche sa note moyenne et ses avis, recalculés à chaque nouvel av
 
 ### 6.2.4 Réservations et cycle de vie
 
-Un employeur réserve un prestataire validé ; la réservation est créée au statut *Demandée* et les
-administrateurs ainsi que le prestataire sont notifiés. Le cycle de vie est garanti par une politique unique,
+Un employeur réserve un prestataire validé ; la réservation est créée au statut *Demandée*. Sont notifiés les super
+administrateurs, les administrateurs qui ont créé l'employeur ou le prestataire, et le prestataire lui-même. Le cycle de vie est garanti par une politique unique,
 partagée par toutes les routes de modification :
 
 ```java
@@ -137,44 +143,133 @@ prestataire sont alors recalculés.
 
 ### 6.2.6 Administration
 
-L'espace administrateur regroupe :
+L'administration repose sur deux rôles :
+
+- **le super administrateur**, créé au premier démarrage à partir de la configuration, dispose de tous les droits et
+  crée les comptes administrateurs ;
+- **l'administrateur** crée des employeurs et des prestataires et ne gère que les comptes qu'il a créés, leurs
+  profils et leurs réservations. Ses indicateurs ne portent que sur ce périmètre.
+
+Chaque compte mémorise son créateur (`created_by`). Le contrôle du périmètre est fait par le serveur, avant toute
+action :
+
+```java
+/** Un ADMIN ne gere que les comptes qu'il a crees ; le super administrateur gere tout. */
+private void assertManagesUser(AuthenticatedUser actor, UUID userId) {
+    if (Roles.isSuperAdmin(actor.role())) {
+        return;
+    }
+    boolean createdByActor = userAccountRepository.findCreatedBy(userId)
+            .map(creator -> creator.equals(actor.id()))
+            .orElse(false);
+    if (!createdByActor) {
+        throw new ForbiddenException("Tu ne peux gerer que les comptes que tu as crees.");
+    }
+}
+```
+
+L'espace d'administration regroupe :
 
 - **un tableau de bord** : nombre d'utilisateurs, de profils en attente, de réservations totales et en attente,
   graphique et camembert des réservations, activités récentes. Une barre « Période d'analyse » filtre tous
   ces indicateurs par mois (par semaine dans le graphique), trimestre, semestre ou année ;
-- **la gestion des comptes** : création unitaire ou import CSV, validation, invalidation, archivage et
-  restauration, consultation du dossier (photo, recto et verso de la pièce d'identité) ;
-- **la validation des profils prestataires** ;
-- **la gestion des réservations** ;
-- **les messages de contact**, exportables en CSV ou en Excel ;
-- **son propre profil** (photo).
+- **la gestion des comptes** : création unitaire ou import CSV, puis trois onglets (administrateurs, employeurs et
+  prestataires, profils prestataires) pour valider, invalider, archiver, restaurer et consulter les dossiers ;
+- **la gestion des réservations**, avec la création d'une réservation pour un employeur ;
+- **l'historique des actions** et **les messages de contact**, réservés au super administrateur ;
+- **son propre profil**.
 
 La validation d'un compte est refusée tant que le dossier est incomplet, avec la liste des champs manquants
-(règle RG01).
+(règles RG01 et RG07).
 
-[Espace réservé : capture d'écran]
+**Validation d'un administrateur.** Un administrateur nouvellement créé ne voit pas le tableau de bord : il doit
+déposer sa pièce d'identité recto et verso et renseigner son adresse et sa localisation. Son écran interroge l'API
+toutes les 5 secondes : dès que le super administrateur valide le compte, le tableau de bord s'affiche sans
+recharger la page. Un administrateur invalidé perd ses droits immédiatement, même avec une session ouverte.
+
+**Réservation par l'administration.** Un administrateur peut réserver un prestataire pour un employeur de son
+périmètre dont le compte est validé, en précisant la date, l'heure, la durée, l'adresse et des instructions. Il peut
+valider la réservation dès sa création (statut *Acceptée*).
+
+### 6.2.7 Historique des actions
+
+Le service `AuditLogService` enregistre les connexions (réussies, échouées, comptes bloqués, déconnexions), les
+créations, validations et archivages de comptes, les modifications de dossiers, les réservations et les avis. Un
+échec d'enregistrement n'interrompt jamais l'action de l'utilisateur. Le super administrateur filtre l'historique
+par jour, semaine, mois, trimestre, semestre ou année, par utilisateur, par rôle et par action.
+
+### 6.2.8 Sessions et tentatives de connexion
+
+**Inactivité.** Le serveur mémorise la dernière activité de chaque session et supprime celles qui sont restées sans
+action pendant 30 minutes. Dans le navigateur, le module `use-idle-logout` surveille la souris, le clavier, le
+défilement et le toucher, partage l'activité entre les onglets et ramène l'utilisateur à la page de connexion avec
+une explication. Pendant la saisie d'un long formulaire, un signal est envoyé toutes les 5 minutes pour conserver la
+session.
+
+**Tentatives.** Chaque mot de passe incorrect indique le nombre d'essais restants. Au troisième, le compte est bloqué
+30 minutes :
+
+```java
+int attempts = registerFailedAttempt(user.id());
+if (attempts >= maxLoginAttempts) {
+    Instant until = Instant.now().plus(lockoutMinutes, ChronoUnit.MINUTES);
+    jdbcTemplate.update(
+            "update app_user set failed_login_attempts = 0, locked_until = ? where id = ?",
+            Timestamp.from(until), user.id());
+    // ... enregistrement dans l'historique
+    throw new TooManyAttemptsException(lockMessage(until)); // HTTP 429
+}
+```
+
+### 6.2.9 Présentation des interfaces
+
+Les captures suivantes ont été réalisées le 30 novembre 2026 sur une installation de démonstration. Les personnes,
+les coordonnées, les photos et les pièces d'identité affichées sont fictives. Des captures complémentaires figurent
+en annexe 1.
+
+![Page d'accueil](figures/figure-11-accueil.png)
 
 *Figure 11 : Page d'accueil*
 
-[Espace réservé : capture d'écran]
+![Formulaire d'inscription](figures/figure-12-inscription.png)
 
 *Figure 12 : Formulaire d'inscription*
 
-[Espace réservé : capture d'écran]
+![Dossier prestataire (photo de profil et pièce d'identité)](figures/figure-13-dossier-prestataire.png)
 
 *Figure 13 : Dossier prestataire (photo de profil et pièce d'identité)*
 
-[Espace réservé : capture d'écran]
+![Recherche de prestataires](figures/figure-14-recherche.png)
 
 *Figure 14 : Recherche de prestataires*
 
-[Espace réservé : capture d'écran]
+![Tableau de bord administrateur avec filtre par période](figures/figure-15-tableau-de-bord.png)
 
 *Figure 15 : Tableau de bord administrateur avec filtre par période*
 
-[Espace réservé : capture d'écran]
+![Gestion des réservations et menu d'actions](figures/figure-16-reservations.png)
 
 *Figure 16 : Gestion des réservations et menu d'actions*
+
+![Gestion des comptes par onglets](figures/figure-17-onglets-comptes.png)
+
+*Figure 17 : Gestion des comptes par onglets*
+
+![Compte administrateur en attente de validation](figures/figure-18-admin-en-attente.png)
+
+*Figure 18 : Compte administrateur en attente de validation*
+
+![Réservation créée par un administrateur](figures/figure-19-reservation-admin.png)
+
+*Figure 19 : Réservation créée par un administrateur*
+
+![Historique des actions](figures/figure-20-historique.png)
+
+*Figure 20 : Historique des actions*
+
+![Blocage du compte après trois mots de passe incorrects](figures/figure-21-connexion-bloquee.png)
+
+*Figure 21 : Blocage du compte après trois mots de passe incorrects*
 
 ## 6.3 Organisation du code et interactions entre les composants
 
@@ -185,9 +280,11 @@ Validation (`@NotBlank`, `@Pattern`, `@Size`…).
 
 **Côté client**, l'application est découpée par fonctionnalité (`features/auth`, `features/admin`,
 `features/employer`, `features/providers`…). Les appels réseau sont centralisés dans `services/api.ts` : un
-intercepteur Axios ajoute le jeton à chaque requête et efface la session en cas de réponse 401. TanStack Query
+intercepteur Axios ajoute le jeton à chaque requête, signale les rafraîchissements automatiques et, en cas de réponse
+401, ferme la session et ramène à la page de connexion. TanStack Query
 met les données en cache et les rafraîchit après chaque modification. Les routes protégées vérifient le rôle
-avant d'afficher un espace (`ProtectedRoute`).
+avant d'afficher un espace (`ProtectedRoute`). Une erreur d'affichage imprévue présente un message et un bouton de
+rechargement au lieu d'une page blanche (`AppErrorBoundary`).
 
 **En production**, le serveur Nginx qui sert l'application relaie `/api` et `/uploads` vers le backend : le
 navigateur ne parle qu'à une seule origine, ce qui supprime les problèmes de CORS.
@@ -197,7 +294,7 @@ navigateur ne parle qu'à une seule origine, ce qui supprime les problèmes de C
 **Gestion des erreurs.** Un gestionnaire global (`ApiExceptionHandler`) transforme les exceptions en réponses
 JSON homogènes `{ status, message, fields }` : 400 pour une donnée invalide (avec le détail par champ), 401
 pour une session absente ou expirée, 403 pour un rôle insuffisant, 409 pour un conflit (compte existant,
-transition interdite, modification concurrente). L'interface affiche ces messages dans les formulaires et
+transition interdite, modification concurrente), 429 pour un compte bloqué après trop de tentatives. L'interface affiche ces messages dans les formulaires et
 sous forme de notifications.
 
 *Tableau 15 : Mesures de sécurité implémentées*
@@ -205,8 +302,12 @@ sous forme de notifications.
 | Menace | Mesure |
 |---|---|
 | Vol de mots de passe | Hachage BCrypt ; politique de complexité |
-| Accès non autorisé | Jeton de session vérifié à chaque requête ; rôle contrôlé dans chaque contrôleur (`requireUser`, `requireAdmin`) |
-| Élévation de privilèges | Rôle limité à `EMPLOYEUR` ou `PRESTATAIRE` à l'inscription ; un compte admin ne peut pas être modifié depuis l'interface |
+| Accès non autorisé | Jeton de session vérifié à chaque requête ; rôle contrôlé dans chaque contrôleur (`requireUser`, `requireAdmin`, `requireSuperAdmin`) |
+| Attaque par essais de mots de passe | Compte bloqué 30 minutes après 3 échecs consécutifs (429) |
+| Session oubliée sur un poste | Fermeture après 30 minutes sans action ; déconnexion effective côté serveur |
+| Accès d'un administrateur aux comptes d'un autre | Périmètre vérifié par le serveur à partir du créateur du compte |
+| Action contestée ou abusive | Historique des actions, réservé au super administrateur |
+| Élévation de privilèges | Rôle limité à `EMPLOYEUR` ou `PRESTATAIRE` à l'inscription ; rôle `ADMIN` attribué par le seul super administrateur ; compte super administrateur non modifiable |
 | Exposition des pièces d'identité | Stockage privé, distinct du dossier public ; routes protégées ; en-têtes `Cache-Control: no-store` et `X-Content-Type-Options: nosniff` |
 | Parcours de répertoires | Seuls des noms de fichiers générés (UUID) peuvent être résolus |
 | Fichiers malveillants ou trop lourds | Types limités à JPG, PNG, WEBP ; taille limitée à 5 Mo ; validation avant écriture |
@@ -228,13 +329,17 @@ et mot de passe administrateur par défaut écrit dans le code. Ces corrections 
 
 Par honnêteté vis-à-vis du jury, les limites suivantes, identifiées lors de l'audit, sont signalées :
 
-- la réservation ne comporte pas encore de date, d'adresse ni de durée saisies par l'employeur (valeurs par
-  défaut) ;
+- la réservation faite par l'employeur ne comporte pas encore de date, d'adresse ni de durée saisies (valeurs par
+  défaut) ; seule la réservation créée par l'administration les demande ;
 - les disponibilités des prestataires ne sont pas enregistrées ;
 - l'interface du prestataire ne propose pas encore de boutons pour accepter, démarrer ou terminer une
-  mission : ces actions sont disponibles via l'API et depuis l'espace administrateur ;
-- la validation d'un compte n'empêche pas encore un employeur non validé de réserver ;
-- il n'y a pas de limitation du nombre de tentatives de connexion ni de déconnexion côté serveur ;
+  mission : ces actions sont disponibles via l'API et depuis l'espace d'administration ;
+- un employeur non validé peut encore réserver lui-même (ce n'est pas possible pour une réservation créée par
+  l'administration) ;
+- les comptes créés par inscription libre ne sont rattachés à aucun administrateur : seul le super administrateur
+  les gère ;
+- le blocage porte sur le compte et non sur l'adresse IP, et le message de connexion indique si un compte existe ;
+- l'historique est consultable mais n'est ni purgé ni archivé automatiquement ;
 - l'application mobile Expo n'en est qu'au stade de squelette.
 
 Ces points constituent les premières perspectives d'évolution (conclusion générale).
