@@ -18,6 +18,9 @@ export type AuditLog = {
 export type AuditAction =
   | 'CONNEXION'
   | 'INSCRIPTION'
+  | 'CONNEXION_ECHOUEE'
+  | 'COMPTE_VERROUILLE'
+  | 'DECONNEXION'
   | 'COMPTE_CREE'
   | 'COMPTE_VALIDE'
   | 'COMPTE_INVALIDE'

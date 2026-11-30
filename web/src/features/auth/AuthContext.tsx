@@ -15,7 +15,9 @@ import {
 } from '../../utils/auth-storage'
 import type { LoginPayload, RegisterPayload, User } from '../../types/api'
 import { isAdministrationRole } from '../../utils/roles'
+import { setAuthNotice } from '../../utils/activity'
 import { AuthContext } from './auth-context'
+import { useIdleLogout } from './use-idle-logout'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState(() => getStoredToken())
@@ -80,11 +82,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const logout = useCallback(() => {
+    void authApi.logout()
     clearStoredAuth()
     setToken(null)
     setUser(null)
     navigate('/login', { replace: true })
   }, [navigate])
+
+  // Deconnexion automatique (30 minutes sans action, ou session refusee par le serveur).
+  const expireSession = useCallback((message: string) => {
+    if (getStoredToken()) {
+      void authApi.logout()
+    }
+    clearStoredAuth()
+    setAuthNotice(message)
+    setToken(null)
+    setUser(null)
+    navigate('/login', { replace: true })
+  }, [navigate])
+  useIdleLogout(Boolean(token), expireSession)
 
   const value = useMemo(
     () => ({

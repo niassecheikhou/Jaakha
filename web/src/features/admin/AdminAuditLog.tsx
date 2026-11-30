@@ -8,6 +8,9 @@ import { displayRole } from './admin-utils'
 const auditActionLabels: Record<AuditAction, string> = {
   CONNEXION: 'Connexion',
   INSCRIPTION: 'Inscription',
+  CONNEXION_ECHOUEE: 'Connexion echouee',
+  COMPTE_VERROUILLE: 'Compte bloque (tentatives)',
+  DECONNEXION: 'Deconnexion',
   COMPTE_CREE: 'Compte cree',
   COMPTE_VALIDE: 'Compte valide',
   COMPTE_INVALIDE: 'Compte invalide',

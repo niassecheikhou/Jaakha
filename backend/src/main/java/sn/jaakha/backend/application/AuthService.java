@@ -28,6 +28,7 @@ import sn.jaakha.backend.application.dto.RegisterRequest;
 import sn.jaakha.backend.application.dto.ResetPasswordRequest;
 import sn.jaakha.backend.application.dto.UserResponse;
 import sn.jaakha.backend.presentation.ConflictException;
+import sn.jaakha.backend.presentation.TooManyAttemptsException;
 import sn.jaakha.backend.presentation.UnauthorizedException;
 
 @Service
@@ -38,6 +39,9 @@ public class AuthService {
     private final String frontendUrl;
     private final long resetTokenTtlMinutes;
     private final long tokenTtlHours;
+    private final int maxLoginAttempts;
+    private final long lockoutMinutes;
+    private final AuditLogService auditLogService;
 
     public AuthService(
             JdbcTemplate jdbcTemplate,
@@ -45,7 +49,10 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             @Value("${app.frontend-url:${APP_FRONTEND_URL:http://localhost:5173}}") String frontendUrl,
             @Value("${app.auth.reset-token-ttl-minutes:${RESET_TOKEN_TTL_MINUTES:30}}") long resetTokenTtlMinutes,
-            @Value("${app.auth.token-ttl-hours:${AUTH_TOKEN_TTL_HOURS:720}}") long tokenTtlHours
+            @Value("${app.auth.token-ttl-hours:${AUTH_TOKEN_TTL_HOURS:720}}") long tokenTtlHours,
+            @Value("${app.auth.max-login-attempts:${AUTH_MAX_LOGIN_ATTEMPTS:3}}") int maxLoginAttempts,
+            @Value("${app.auth.lockout-minutes:${AUTH_LOCKOUT_MINUTES:30}}") long lockoutMinutes,
+            AuditLogService auditLogService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.mailService = mailService;
@@ -53,20 +60,75 @@ public class AuthService {
         this.frontendUrl = frontendUrl;
         this.resetTokenTtlMinutes = resetTokenTtlMinutes;
         this.tokenTtlHours = tokenTtlHours;
+        this.maxLoginAttempts = maxLoginAttempts;
+        this.lockoutMinutes = lockoutMinutes;
+        this.auditLogService = auditLogService;
     }
 
-    @Transactional
+    /**
+     * Connexion. Apres maxLoginAttempts mots de passe incorrects consecutifs, le compte est verrouille
+     * pendant lockoutMinutes (meme le bon mot de passe est alors refuse). Les compteurs sont enregistres
+     * meme quand la connexion echoue (pas de rollback sur ces exceptions).
+     */
+    @Transactional(noRollbackFor = {UnauthorizedException.class, TooManyAttemptsException.class})
     public AuthResponse login(LoginRequest request) {
         UserWithPassword user = findByIdentifier(request.identifier())
                 .stream()
                 .findFirst()
                 .orElseThrow(() -> new UnauthorizedException("Aucun compte ne correspond a cet email ou telephone, ou ce compte est archive."));
 
-        if (!passwordEncoder.matches(request.password(), user.passwordHash())) {
-            throw new UnauthorizedException("Mot de passe incorrect.");
+        Instant lockedUntil = lockedUntil(user.id());
+        if (lockedUntil != null && lockedUntil.isAfter(Instant.now())) {
+            throw new TooManyAttemptsException(lockMessage(lockedUntil));
         }
 
+        if (!passwordEncoder.matches(request.password(), user.passwordHash())) {
+            int attempts = registerFailedAttempt(user.id());
+            if (attempts >= maxLoginAttempts) {
+                Instant until = Instant.now().plus(lockoutMinutes, ChronoUnit.MINUTES);
+                jdbcTemplate.update(
+                        "update app_user set failed_login_attempts = 0, locked_until = ? where id = ?",
+                        Timestamp.from(until),
+                        user.id()
+                );
+                auditLogService.record(user.toResponse(), AuditLogService.ACCOUNT_LOCKED, "COMPTE", user.id(), user.response().fullName(),
+                        maxLoginAttempts + " tentatives echouees : verrouille " + lockoutMinutes + " minutes");
+                throw new TooManyAttemptsException(lockMessage(until));
+            }
+            auditLogService.record(user.toResponse(), AuditLogService.LOGIN_FAILED, "COMPTE", user.id(), user.response().fullName(),
+                    "Tentative " + attempts + " sur " + maxLoginAttempts);
+            int remaining = maxLoginAttempts - attempts;
+            throw new UnauthorizedException("Mot de passe incorrect. Il te reste " + remaining + " tentative"
+                    + (remaining > 1 ? "s" : "") + " avant le blocage du compte pendant " + lockoutMinutes + " minutes.");
+        }
+
+        jdbcTemplate.update("update app_user set failed_login_attempts = 0, locked_until = null where id = ?", user.id());
         return new AuthResponse(createToken(user.id()), user.toResponse());
+    }
+
+    /** Deconnexion : le jeton de session est supprime. */
+    @Transactional
+    public void logout(String token) {
+        if (token != null && !token.isBlank()) {
+            jdbcTemplate.update("delete from session_token where token = ?", token);
+        }
+    }
+
+    private Instant lockedUntil(UUID userId) {
+        Timestamp lockedUntil = jdbcTemplate.queryForObject("select locked_until from app_user where id = ?", Timestamp.class, userId);
+        return lockedUntil == null ? null : lockedUntil.toInstant();
+    }
+
+    private int registerFailedAttempt(UUID userId) {
+        jdbcTemplate.update("update app_user set failed_login_attempts = failed_login_attempts + 1 where id = ?", userId);
+        Integer attempts = jdbcTemplate.queryForObject("select failed_login_attempts from app_user where id = ?", Integer.class, userId);
+        return attempts == null ? 1 : attempts;
+    }
+
+    private String lockMessage(Instant lockedUntil) {
+        long minutes = Math.max(1, (long) Math.ceil(java.time.Duration.between(Instant.now(), lockedUntil).toSeconds() / 60.0));
+        return "Trop de tentatives de connexion echouees. Ton compte est bloque : reessaie dans " + minutes + " minute"
+                + (minutes > 1 ? "s" : "") + ".";
     }
 
     @Transactional
@@ -127,7 +189,7 @@ public class AuthService {
                 .orElseThrow(() -> new IllegalArgumentException("Ce lien de reinitialisation est invalide ou expire."));
 
         jdbcTemplate.update(
-                "update app_user set password_hash = ?, updated_at = current_timestamp where id = ?",
+                "update app_user set password_hash = ?, failed_login_attempts = 0, locked_until = null, updated_at = current_timestamp where id = ?",
                 passwordEncoder.encode(request.password()),
                 resetToken.userId()
         );
@@ -174,8 +236,8 @@ public class AuthService {
         String token = UUID.randomUUID() + "." + UUID.randomUUID();
         Instant expiresAt = Instant.now().plus(tokenTtlHours, ChronoUnit.HOURS);
         jdbcTemplate.update("""
-                        insert into session_token (id, token, user_id, expires_at, created_at)
-                        values (?, ?, ?, ?, current_timestamp)
+                        insert into session_token (id, token, user_id, expires_at, created_at, last_activity_at)
+                        values (?, ?, ?, ?, current_timestamp, current_timestamp)
                         """,
                 tokenId,
                 token,

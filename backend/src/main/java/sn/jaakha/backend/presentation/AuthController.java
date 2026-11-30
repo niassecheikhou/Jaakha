@@ -3,6 +3,7 @@ package sn.jaakha.backend.presentation;
 import sn.jaakha.backend.application.AuditLogService;
 import jakarta.servlet.http.HttpServletRequest;
 import sn.jaakha.backend.application.CurrentUserService;
+import sn.jaakha.backend.application.dto.AuthenticatedUser;
 import sn.jaakha.backend.application.dto.UserResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -37,6 +38,19 @@ public class AuthController {
     @GetMapping("/me")
     public UserResponse me(HttpServletRequest request) {
         return authService.currentUser(currentUserService.requireUser(request).id());
+    }
+
+    /** Deconnexion (bouton ou inactivite cote navigateur) : la session est supprimee cote serveur. */
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout(HttpServletRequest request) {
+        try {
+            AuthenticatedUser user = currentUserService.requireUser(request);
+            auditLogService.record(user, AuditLogService.LOGOUT, "COMPTE", user.id(), user.fullName(), null);
+        } catch (UnauthorizedException exception) {
+            // Session deja expiree : rien a journaliser, la suppression ci-dessous suffit.
+        }
+        authService.logout(currentUserService.bearerToken(request));
     }
 
     @PostMapping("/login")

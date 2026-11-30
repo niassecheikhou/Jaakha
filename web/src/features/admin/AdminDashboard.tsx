@@ -34,6 +34,8 @@ import type { AdminMenu } from './admin-types'
 import { countPendingProfileApprovals } from './admin-utils'
 import { isAdministrationRole, isSuperAdminRole } from '../../utils/roles'
 
+type AccountTab = 'admins' | 'users' | 'providers'
+
 export function AdminDashboard() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
@@ -42,6 +44,7 @@ export function AdminDashboard() {
   const [analysisPeriod, setAnalysisPeriod] = useState<AnalysisPeriod | null>(null)
   const [adminError, setAdminError] = useState({ message: '', fields: {} })
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [accountTab, setAccountTab] = useState<AccountTab>('users')
   // Rafraichi automatiquement : un dossier complete par un compte apparait sans recharger la page.
   const usersQuery = useQuery({ queryKey: ['admin', 'users'], queryFn: adminApi.users, refetchInterval: 10_000 })
   const providersQuery = useQuery({ queryKey: ['admin', 'providers'], queryFn: () => adminApi.providers() })
@@ -166,6 +169,13 @@ export function AdminDashboard() {
       pendingBookings: bookingsInPeriod.filter((booking) => booking.status === 'REQUESTED').length,
     }
   }, [analysisPeriod, usersQuery.data, bookingsQuery.data, providersQuery.data])
+  // Onglets de la page "Gestion des comptes" (Administrateurs : super administrateur uniquement).
+  const accountTabs: { id: AccountTab; label: string; count: number }[] = [
+    ...(isSuperAdmin ? [{ id: 'admins' as const, label: 'Administrateurs', count: administrationUsers.length }] : []),
+    { id: 'users', label: 'Employeurs et prestataires', count: manageableUsers.length },
+    { id: 'providers', label: 'Profils prestataires', count: providers.length },
+  ]
+  const currentAccountTab = accountTabs.some((tab) => tab.id === accountTab) ? accountTab : 'users'
   const adminItems: WorkspaceNavItem<AdminMenu>[] = [
     {
       id: 'dashboard',
@@ -208,7 +218,6 @@ export function AdminDashboard() {
       eyebrow="Back office"
       items={adminItems}
       title="Pilotage Jaankha"
-      userContact={user?.email || user?.phone || undefined}
       userName={user?.fullName || 'Administrateur'}
       onSelect={setActiveMenu}
     >
@@ -235,8 +244,33 @@ export function AdminDashboard() {
             <CreateUserForm allowAdmin={isSuperAdmin} loading={createUserMutation.isPending} onCreate={(payload) => createUserMutation.mutateAsync(payload)} />
             <CsvUsersImport loading={createUserMutation.isPending} onCreate={(payload) => createUserMutation.mutateAsync(payload)} />
           </section>
-          {isSuperAdmin && (
-            <section className="panel span-2">
+          <div className="span-2 account-tabs" role="tablist" aria-label="Sections de gestion des comptes">
+            {accountTabs.map((tab) => (
+              <button
+                aria-controls={`account-panel-${tab.id}`}
+                aria-selected={currentAccountTab === tab.id}
+                className={currentAccountTab === tab.id ? 'active' : ''}
+                id={`account-tab-${tab.id}`}
+                key={tab.id}
+                role="tab"
+                tabIndex={currentAccountTab === tab.id ? 0 : -1}
+                type="button"
+                onClick={() => setAccountTab(tab.id)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+                  const index = accountTabs.findIndex((item) => item.id === currentAccountTab)
+                  const next = accountTabs[(index + (event.key === 'ArrowRight' ? 1 : accountTabs.length - 1)) % accountTabs.length]
+                  setAccountTab(next.id)
+                  document.getElementById(`account-tab-${next.id}`)?.focus()
+                }}
+              >
+                {tab.label}
+                <span className="account-tab-count">{tab.count.toLocaleString('fr-FR')}</span>
+              </button>
+            ))}
+          </div>
+          {currentAccountTab === 'admins' && (
+            <section className="panel span-2" id="account-panel-admins" role="tabpanel" aria-labelledby="account-tab-admins">
               <h2>Administrateurs</h2>
               <p className="muted">Comptes administrateur que tu as crees : tu peux les desactiver, les reactiver ou les archiver.</p>
               {administrationUsers.length === 0 ? (
@@ -253,27 +287,37 @@ export function AdminDashboard() {
               )}
             </section>
           )}
-          <section className="panel span-2">
-            <h2>Gestion des comptes</h2>
-            {!isSuperAdmin && <p className="muted">Tu geres uniquement les comptes que tu as crees, leurs profils et leurs reservations.</p>}
-            {manageableUsers.length === 0 ? (
-              <p className="empty-state">{isSuperAdmin ? 'Aucun compte employeur ou prestataire pour le moment.' : "Aucun compte cree par toi pour le moment : les comptes que tu ajoutes apparaitront ici."}</p>
-            ) : (
-              <AccountsTable
-                loading={userStatusMutation.isPending || userArchiveMutation.isPending}
-                users={manageableUsers}
-                onToggle={(selectedAccount, active) => userStatusMutation.mutate({ id: selectedAccount.id, active, userName: selectedAccount.fullName })}
-                onArchive={(selectedAccount, archived) => userArchiveMutation.mutate({ id: selectedAccount.id, archived, userName: selectedAccount.fullName })}
-                onInspect={setSelectedUser}
+          {currentAccountTab === 'users' && (
+            <section className="panel span-2" id="account-panel-users" role="tabpanel" aria-labelledby="account-tab-users">
+              <h2>Gestion des comptes</h2>
+              {!isSuperAdmin && <p className="muted">Tu geres uniquement les comptes que tu as crees, leurs profils et leurs reservations.</p>}
+              {manageableUsers.length === 0 ? (
+                <p className="empty-state">{isSuperAdmin ? 'Aucun compte employeur ou prestataire pour le moment.' : "Aucun compte cree par toi pour le moment : les comptes que tu ajoutes apparaitront ici."}</p>
+              ) : (
+                <AccountsTable
+                  loading={userStatusMutation.isPending || userArchiveMutation.isPending}
+                  users={manageableUsers}
+                  onToggle={(selectedAccount, active) => userStatusMutation.mutate({ id: selectedAccount.id, active, userName: selectedAccount.fullName })}
+                  onArchive={(selectedAccount, archived) => userArchiveMutation.mutate({ id: selectedAccount.id, archived, userName: selectedAccount.fullName })}
+                  onInspect={setSelectedUser}
+                />
+              )}
+            </section>
+          )}
+          {currentAccountTab === 'providers' && (
+            <div className="span-2" id="account-panel-providers" role="tabpanel" aria-labelledby="account-tab-providers">
+              <ProviderProfilesReview
+                providers={providers}
+                onStatusChange={(provider, status) => providerStatusMutation.mutate({ id: provider.id, providerName: provider.fullName, status })}
+                onInspect={(provider) => setSelectedUser(usersQuery.data?.find((account) => account.id === provider.userId) ?? null)}
               />
-            )}
-            {selectedUser && <UserDetailPanel user={selectedUser} onClose={() => setSelectedUser(null)} />}
-          </section>
-          <ProviderProfilesReview
-            providers={providers}
-            onStatusChange={(provider, status) => providerStatusMutation.mutate({ id: provider.id, providerName: provider.fullName, status })}
-            onInspect={(provider) => setSelectedUser(usersQuery.data?.find((account) => account.id === provider.userId) ?? null)}
-          />
+            </div>
+          )}
+          {selectedUser && (
+            <div className="span-2">
+              <UserDetailPanel user={selectedUser} onClose={() => setSelectedUser(null)} />
+            </div>
+          )}
         </div>
       )}
       {activeMenu === 'bookings' && (
