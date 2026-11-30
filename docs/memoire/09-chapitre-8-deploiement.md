@@ -162,10 +162,10 @@ ou Railway, qu'il faudra remplacer par cette étape SSH pour le VPS LWS.
 
 **Points de vigilance pour la production :**
 
-- servir le site en HTTPS (certificat fourni par l'hébergeur ou par un proxy tel que Caddy ou Traefik) ;
-- restreindre `CORS_ALLOWED_ORIGIN_PATTERNS` au seul domaine de production ;
-- utiliser des mots de passe forts et uniques pour la base et le compte administrateur ;
-- monter les volumes de fichiers sur un stockage persistant ; le dossier des pièces d'identité ne doit
+- Servir le site en HTTPS (certificat fourni par l'hébergeur ou par un proxy tel que Caddy ou Traefik) ;
+- Restreindre `CORS_ALLOWED_ORIGIN_PATTERNS` au seul domaine de production ;
+- Utiliser des mots de passe forts et uniques pour la base et le compte administrateur ;
+- Monter les volumes de fichiers sur un stockage persistant ; le dossier des pièces d'identité ne doit
   jamais être exposé publiquement.
 
 ## 8.4 Procédures de sauvegarde

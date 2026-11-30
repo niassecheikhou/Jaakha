@@ -59,11 +59,8 @@ flowchart LR
 | `UserAccountSchemaInitializerTest` | 2 | Refus de créer un administrateur sans mot de passe |
 | `UserAccountRepositoryTest` | 1 | Date d'inscription exposée (test d'intégration sur H2) |
 | `BackendApplicationTests` | 1 | Démarrage complet du contexte applicatif |
-| **Total** | **75** | Tous au vert sur la branche principale |
-
-Un lot supplémentaire de 14 tests (`EmailValidationTest`) vérifie le refus des adresses email incomplètes
-(par exemple `nom@gm`) sur l'inscription, la création de compte par l'administrateur et le formulaire de
-contact. À la date de rédaction, ce lot est en attente de fusion sur la branche principale.
+| `EmailValidationTest` | 14 | Adresses incomplètes (par exemple `nom@gm`) refusées à l'inscription, à la création de compte et dans le formulaire de contact |
+| **Total** | **89** | Tous au vert sur la branche principale |
 
 Exemple de test unitaire :
 
@@ -89,7 +86,7 @@ void providerCannotJumpFromRequestedToDone() {
 | Interface | Page d'accueil, route React profonde (`/providers`), présence de l'application | 200 |
 | API publique | Recherche de prestataires | 200 |
 | Contrôle d'accès | Dossier et administration sans jeton ; administration avec un jeton employeur | 401, 401, 403 |
-| Parcours utilisateur | Inscription (écriture en base), lecture du dossier avec le jeton, date d'inscription renvoyée | 201, 200 |
+| Parcours utilisateur | Inscription refusée avec un email sans extension (`nom@gm`) ; inscription (écriture en base), lecture du dossier avec le jeton, date d'inscription renvoyée | 400, 201, 200 |
 | Photo de profil | Dépôt, puis lecture de l'image par son URL publique ; dépôt sans jeton | 200, 200, 401 |
 | Pièce d'identité | Dépôt recto et verso ; la photo de profil n'est pas modifiée ; lecture privée de chaque face ; verso sans jeton ; envoi sans aucune face | 200, inchangée, 200, 401, 400 |
 | Confidentialité | Le dossier des pièces d'identité n'est pas accessible publiquement | 404 |
@@ -140,7 +137,7 @@ couvertes, pour la plupart, par un test qui empêche leur retour.
 | La pièce d'identité remplaçait la photo de profil | Serveur de développement servant une version périmée d'un module | Redémarrage du serveur de développement | Test de fumée dédié |
 | Barre de défilement horizontale sur la gestion des réservations | Largeur minimale fixe du tableau | Largeur adaptative, défilement limité aux petits écrans | Vérification visuelle |
 | Texte et icônes superposés sur les cartes du tableau de bord | Cartes plus étroites depuis l'affichage sur une ligne | Mise en page resserrée | Captures automatisées dans Chrome à trois largeurs |
-| Compte créé avec l'email `ffffffff@gm` | Le contrôle standard accepte une adresse sans extension | Règle commune stricte au serveur et au client (branche en attente de fusion) | `EmailValidationTest`, test de fumée |
+| Compte créé avec l'email `ffffffff@gm` | Le contrôle standard accepte une adresse sans extension | Règle commune stricte au serveur et au client | `EmailValidationTest`, test de fumée |
 | Rôle administrateur absent du formulaire de création | Rôle conservé dans le navigateur, devenu périmé après la promotion du compte | Compte relu auprès de l'API au chargement (`/api/auth/me`) | Vérification manuelle |
 | Page blanche signalée après une mise à jour de l'interface | Non reproduite ; aucune protection contre une erreur d'affichage | Écran d'erreur avec message et rechargement | `AppErrorBoundary` |
 

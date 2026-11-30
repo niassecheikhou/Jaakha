@@ -65,7 +65,7 @@ se justifie par :
 
 Le dépôt témoigne concrètement de cette organisation : chaque fonctionnalité ou correction possède sa
 branche (`feat/photo-profil-tous`, `feat/cni-recto-verso`, `feat/admin-menu-actions`,
-`feat/dashboard-filtre-periode`, `feat/super-admin`…) et onze demandes de fusion ont été intégrées sur la
+`feat/dashboard-filtre-periode`, `feat/super-admin`…) et douze demandes de fusion ont été intégrées sur la
 branche principale.
 
 ## 3.3 Organisation du travail
@@ -104,6 +104,7 @@ L'historique Git permet de reconstituer les principaux jalons du projet.
 | 26 novembre 2026 | Mémoire | Première version complète du mémoire (PR n° 8 et 9) |
 | 26 novembre 2026 | Super administrateur | Rôle `SUPER_ADMIN`, périmètre des administrateurs, historique des actions, réservation par l'administration (PR n° 10) |
 | 30 novembre 2026 | Sécurité des sessions et interface | Déconnexion après inactivité, blocage des connexions, onglets de gestion des comptes (PR n° 11) |
+| 30 novembre 2026 | Validation des emails | Refus des adresses sans extension de domaine (PR n° 12) |
 
 *Figure 1 : Chronologie du projet*
 

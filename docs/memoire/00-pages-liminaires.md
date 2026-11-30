@@ -195,7 +195,7 @@ La confiance est construite par des mécanismes concrets : vérification des dos
 pièces d'identité, cycle de vie contrôlé des réservations, avis réservés aux missions terminées, et contrôle
 des rôles à chaque requête. Un super administrateur crée et supervise les administrateurs, qui ne gèrent chacun
 que leurs propres comptes, et un historique trace les actions ; les sessions inactives sont fermées et les
-comptes bloqués après trois mots de passe incorrects. La solution est validée par 75 tests automatisés et des tests de fumée exécutés
+comptes bloqués après trois mots de passe incorrects. La solution est validée par 89 tests automatisés et des tests de fumée exécutés
 sur la pile complète à chaque demande de fusion.
 
 **Mots clés :** mise en relation, services domestiques, confiance numérique, vérification d'identité,
@@ -223,7 +223,7 @@ of the national identity card, guardian details for providers), private storage 
 controlled booking life cycle, reviews restricted to completed missions, and role checks on every request.
 A super administrator creates and supervises administrators, each of whom manages only their own accounts, and
 an activity log records user actions; idle sessions are closed and accounts are locked after three wrong
-passwords. The solution is validated by 75 automated tests and by smoke tests run against the full stack on every pull
+passwords. The solution is validated by 89 automated tests and by smoke tests run against the full stack on every pull
 request.
 
 **Keywords:** matchmaking platform, domestic services, digital trust, identity verification, web application.

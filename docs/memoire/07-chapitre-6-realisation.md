@@ -170,14 +170,14 @@ private void assertManagesUser(AuthenticatedUser actor, UUID userId) {
 
 L'espace d'administration regroupe :
 
-- **un tableau de bord** : nombre d'utilisateurs, de profils en attente, de réservations totales et en attente,
+- **Un tableau de bord** : nombre d'utilisateurs, de profils en attente, de réservations totales et en attente,
   graphique et camembert des réservations, activités récentes. Une barre « Période d'analyse » filtre tous
   ces indicateurs par mois (par semaine dans le graphique), trimestre, semestre ou année ;
-- **la gestion des comptes** : création unitaire ou import CSV, puis trois onglets (administrateurs, employeurs et
+- **La gestion des comptes** : création unitaire ou import CSV, puis trois onglets (administrateurs, employeurs et
   prestataires, profils prestataires) pour valider, invalider, archiver, restaurer et consulter les dossiers ;
-- **la gestion des réservations**, avec la création d'une réservation pour un employeur ;
-- **l'historique des actions** et **les messages de contact**, réservés au super administrateur ;
-- **son propre profil**.
+- **La gestion des réservations**, avec la création d'une réservation pour un employeur ;
+- **L'historique des actions** et **les messages de contact**, réservés au super administrateur ;
+- **Son propre profil**.
 
 La validation d'un compte est refusée tant que le dossier est incomplet, avec la liste des champs manquants
 (règles RG01 et RG07).
@@ -312,7 +312,7 @@ sous forme de notifications.
 | Parcours de répertoires | Seuls des noms de fichiers générés (UUID) peuvent être résolus |
 | Fichiers malveillants ou trop lourds | Types limités à JPG, PNG, WEBP ; taille limitée à 5 Mo ; validation avant écriture |
 | Dépôt de fichiers anonyme | Authentification vérifiée **avant** toute écriture sur le disque |
-| Données invalides | Validation côté serveur (email, téléphone sénégalais, tailles) et côté client |
+| Données invalides | Validation côté serveur (email avec extension de domaine, téléphone sénégalais, tailles) et côté client |
 | Manipulation des réservations | Cycle de vie imposé par le serveur ; verrouillage optimiste |
 | Avis frauduleux | Avis réservé à l'employeur, sur une mission terminée, une seule fois |
 | Injection SQL | Requêtes paramétrées exclusivement |
