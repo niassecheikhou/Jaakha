@@ -1,50 +1,54 @@
-# Welcome to your Expo app 👋
+# JAANKHA — application mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application Expo (React Native, TypeScript, Expo Router) connectée à la même API REST que le web.
+Elle couvre les trois espaces de la plateforme :
 
-## Get started
+| Espace | Écrans |
+|---|---|
+| Visiteur | Connexion, inscription (employeur ou prestataire), mot de passe oublié, nouveau mot de passe, contact |
+| Employeur | Recherche de prestataires (zone, compétence, tarif), fiche prestataire et avis, réservation, suivi et annulation, avis après mission, notifications, dossier (photo, pièce d'identité, zone) |
+| Prestataire | Demandes reçues avec acceptation, démarrage et fin de mission, notifications, dossier (photo, pièce d'identité, tarif, compétences, tuteur) et statut du profil public |
+| Administration | Tableau de bord, comptes (validation, invalidation, archivage, fiche avec pièce d'identité), profils prestataires, réservations (cycle de vie, création pour un employeur), création de comptes, notifications, profil ; pour le super administrateur : comptes administrateur, historique des actions, messages de contact |
 
-1. Install dependencies
+Restent réservés au web : l'import de comptes par fichier CSV et l'export des messages de contact.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Démarrer
 
 ```bash
-npm run reset-project
+cd mobile
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Ouvrir ensuite l'application avec Expo Go (téléphone sur le même Wi-Fi que l'ordinateur), un émulateur
+Android (`a`) ou un simulateur iOS (`i`). Le backend doit tourner sur le port 8080
+(`docker compose up --build` à la racine, ou `cd backend; .\mvnw.cmd spring-boot:run`).
 
-## Learn more
+### Adresse de l'API
 
-To learn more about developing your project with Expo, look at the following resources:
+Par défaut, l'application appelle `http://<ordinateur qui lance Expo>:8080/api`, ce qui fonctionne avec
+Expo Go sur le même réseau. Pour une autre adresse, copier `.env.example` en `.env` et définir
+`EXPO_PUBLIC_API_BASE_URL` (émulateur Android : `http://10.0.2.2:8080/api`).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Vérifications
 
-## Join the community
+```bash
+npm run lint
+npm run typecheck
+```
 
-Join our community of developers creating universal apps.
+## Organisation
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `app/` : écrans (Expo Router). `(auth)/` pour les visiteurs, `employeur/`, `prestataire/` et `admin/`
+  pour chaque rôle ; l'accès est filtré par rôle dans `app/_layout.tsx` (`Stack.Protected`).
+- `lib/` : client API (`api.ts`), session (`session.ts`, `auth.tsx`), types, règles métier et formats.
+- `components/` : composants d'interface partagés.
+
+## Sécurité
+
+- Le jeton de session est stocké chiffré sur le téléphone (`expo-secure-store` : Keychain / Keystore).
+- La session est fermée après 30 minutes sans action (comme sur le web et côté serveur) et dès que le
+  serveur la refuse (401).
+- Les pièces d'identité ne sont jamais publiques : elles sont chargées avec le jeton de session depuis les
+  routes protégées de l'API.
+- Les droits sont vérifiés par le backend ; l'application masque seulement les actions non autorisées.

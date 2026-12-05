@@ -1,24 +1,89 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Stack } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
+import { useEffect, useState } from 'react'
+import { View } from 'react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { ToastProvider } from '@/components/toast'
+import { colors } from '@/constants/theme'
+import { AuthProvider, useAuth } from '@/lib/auth'
+import { isAdministrationRole } from '@/lib/rules'
+import { markActivity } from '@/lib/session'
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+void SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [queryClient] = useState(() => new QueryClient({
+    defaultOptions: {
+      queries: { retry: 1, staleTime: 15_000 },
+    },
+  }))
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
+        </ToastProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  )
+}
+
+// Chaque espace n'est accessible qu'au role concerne (Stack.Protected) : un compte deconnecte
+// revient sur la connexion, un compte connecte ne voit que son espace.
+function RootNavigator() {
+  const { ready, user } = useAuth()
+  const role = user?.role
+  const isEmployer = role === 'EMPLOYEUR'
+  const isAdministration = isAdministrationRole(role)
+
+  useEffect(() => {
+    if (ready) {
+      void SplashScreen.hideAsync()
+    }
+  }, [ready])
+
+  if (!ready) {
+    return null
+  }
+
+  return (
+    // Tout toucher compte comme une activite (deconnexion apres 30 minutes sans action).
+    <View style={{ flex: 1 }} onStartShouldSetResponderCapture={() => {
+      markActivity()
+      return false
+    }}>
+      <Stack
+        screenOptions={{
+          headerTintColor: colors.primaryDark,
+          headerTitleStyle: { fontWeight: '700' },
+          contentStyle: { backgroundColor: colors.background },
+          headerBackTitle: 'Retour',
+        }}
+      >
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Protected guard={!user}>
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={isEmployer}>
+          <Stack.Screen name="employeur" options={{ headerShown: false }} />
+          <Stack.Screen name="reservation/[id]" options={{ title: 'Réservation' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={role === 'PRESTATAIRE'}>
+          <Stack.Screen name="prestataire" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={isAdministration}>
+          <Stack.Screen name="admin" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={isEmployer || isAdministration}>
+          <Stack.Screen name="prestataires/[id]" options={{ title: 'Prestataire' }} />
+        </Stack.Protected>
       </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+      <StatusBar style="dark" />
+    </View>
+  )
 }
