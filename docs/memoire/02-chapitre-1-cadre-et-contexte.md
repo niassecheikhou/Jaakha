@@ -25,7 +25,7 @@ cette mission se décline en quatre engagements :
 - Donner à l'administration de la plateforme les outils pour contrôler les dossiers et suivre l'activité ;
 - Protéger les données personnelles manipulées, en particulier les pièces d'identité.
 
-Le projet a été réalisé individuellement par **Cheikhou Niass**, qui en a assuré l'ensemble des rôles :
+Le projet a été réalisé individuellement par **Cheikhou Niasse**, qui en a assuré l'ensemble des rôles :
 analyse, conception, développement du backend et du frontend, tests, déploiement et rédaction.
 
 ### 1.3 Fiche d'identité du projet
@@ -38,7 +38,7 @@ analyse, conception, développement du backend et du frontend, tests, déploieme
 | Type de solution | Plateforme web de mise en relation (application monopage et API REST) |
 | Domaine | Services à la personne — services domestiques |
 | Zone ciblée | Dakar et sa région (numéros de téléphone sénégalais imposés : +221 70, 71, 76, 77, 78) |
-| Auteur | Cheikhou Niass, sous l'encadrement de M. Wane (Ecole 221, 2025-2026) |
+| Auteur | Cheikhou Niasse, sous l'encadrement de M. Wane (Ecole 221, 2025-2026) |
 | Utilisateurs | Employeurs (familles), prestataires de services domestiques, administrateurs et super administrateur de la plateforme |
 | Technologies principales | Spring Boot 4.1 (Java 21), React 19 avec TypeScript, PostgreSQL 17, Docker |
 | Période de réalisation | Du 19 août 2026 (premier commit) au 20 novembre 2026 (dernière fusion sur la branche principale) |

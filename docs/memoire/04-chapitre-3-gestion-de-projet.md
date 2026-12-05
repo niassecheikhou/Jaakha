@@ -72,7 +72,7 @@ branche principale.
 
 ### 3.3.1 Répartition des tâches
 
-Le projet étant individuel, Cheikhou Niass a assuré l'ensemble des rôles, en les enchaînant à chaque
+Le projet étant individuel, Cheikhou Niasse a assuré l'ensemble des rôles, en les enchaînant à chaque
 itération :
 
 | Rôle | Activités |

@@ -29,7 +29,7 @@ aucun coût de licence.
 
 | Profil | Activités | Coût engagé (FCFA) |
 |---|---|---|
-| Cheikhou Niass, porteur du projet | Analyse, conception, développement backend et frontend, tests, déploiement, documentation | 0 |
+| Cheikhou Niasse, porteur du projet | Analyse, conception, développement backend et frontend, tests, déploiement, documentation | 0 |
 
 Le projet ayant été réalisé individuellement dans un cadre académique, la main-d'œuvre n'a pas donné lieu
 à rémunération ; elle n'est donc pas comptée dans les dépenses engagées. Le projet s'étend du 19 août 2026

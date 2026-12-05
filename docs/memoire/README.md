@@ -29,7 +29,7 @@ automatiquement lors de la mise en page finale (Word : *Références > Table des
 - Tout le contenu technique est tiré du code réel du dépôt (branche `main` au 30 novembre 2026).
   Aucune fonctionnalité non implémentée n'est présentée comme réalisée ; les limites sont signalées.
 - `[Espace réservé : ...]` signale un contenu que l'auteur ajoutera lui-même dans le document final
-  (préambule, logo de l'école, capture de l'hébergement).
+  (capture de l'hébergement).
 - Les diagrammes sont écrits en **Mermaid** dans les chapitres et **exportés en images PNG** dans
   [`figures/`](figures/) (figures 1 à 10, 22 et 23). Après toute modification d'un diagramme, réexporter l'image
   (https://mermaid.live ou l'extension Mermaid de VS Code).
@@ -41,13 +41,11 @@ automatiquement lors de la mise en page finale (Word : *Références > Table des
 
 ## Informations du projet
 
-- Auteur : Cheikhou Niass — Ecole 221 — Encadreur : M. Wane — Année académique 2025-2026.
+- Auteur : Cheikhou Niasse — Ecole 221 — Encadreur : M. Birane Baila Wane — Année académique 2025-2026.
 - Méthode de gestion : Agile. Hébergement : VPS M LWS (5,99 € TTC/mois, budget de 60 000 FCFA par an).
 - Modèle économique : gratuit les 6 premiers mois, puis abonnement annuel de 2 000 FCFA par utilisateur
   (hors administrateurs).
 
 ## Espaces réservés à remplir par l'auteur
 
-- Préambule (pages liminaires).
-- Logo de l'Ecole 221 (page de garde).
 - Capture de l'espace client LWS et de l'application en ligne (chapitre 8).

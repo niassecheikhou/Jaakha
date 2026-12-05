@@ -5,13 +5,13 @@ const fs = require('fs')
 const path = require('path')
 const {
   AlignmentType, BorderStyle, Document, Footer, Header, HeadingLevel, ImageRun, LevelFormat, Packer,
-  PageBreak, PageNumber, PageOrientation, Paragraph, ShadingType, Table, TableCell, TableOfContents, TableRow, TextRun,
-  WidthType,
+  PageBorderDisplay, PageBorderOffsetFrom, PageBreak, PageNumber, PageOrientation, Paragraph, ShadingType, Table, TableCell,
+  TableOfContents, TableRow, TextRun, VerticalAlign, WidthType,
 } = require('docx')
 
 const DIR = __dirname
 const FIG_DIR = path.join(DIR, 'figures')
-const OUTPUT = path.join(DIR, 'Memoire_JAANKHA_Cheikhou_Niass.docx')
+const OUTPUT = path.join(DIR, 'Memoire_JAANKHA_Cheikhou_Niasse.docx')
 const FONT = 'Times New Roman'
 const CONTENT_WIDTH = 9026 // A4 (11906) moins 2 marges de 1440 DXA
 const BLUE = '1F3864'
@@ -281,34 +281,107 @@ function convert(markdown, { pageBreakOnRule = false, startWithBreak = true } = 
 const read = (name) => fs.readFileSync(path.join(DIR, name), 'utf8')
 
 // ------------------------------------------------------------------ Page de garde
+// Modèle officiel de l'Ecole 221 : en-tête République / Ministère, drapeau, logo de l'école, thème encadré,
+// auteur et encadreur sur deux colonnes ; la double bordure de page est définie avec les sections (coverBorders).
+const COVER_RED = 'A31F4F'
+const COVER = {
+  author: 'M. Cheikhou NIASSE',
+  supervisor: 'M. Birane Baila WANE',
+  year: 'Année académique 2025-2026',
+  theme: 'Conception et réalisation d’une plateforme web de mise en relation sécurisée entre employeurs et prestataires de services domestiques',
+}
+// Logo de l'école : déposer l'image dans docs/memoire/assets/logo-ecole-221.png (sinon un cadre réservé est affiché).
+const SCHOOL_LOGO = path.join(DIR, 'assets', 'logo-ecole-221.png')
+
 function coverPage() {
-  const center = (runs, after = 200) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after }, children: runs })
-  const logo = path.join(DIR, '..', '..', 'web', 'src', 'assets')
-  const projectLogo = fs.existsSync(logo) && fs.readdirSync(logo).find((f) => /^logojaankha\.png$/i.test(f))
-  const children = [
-    reservedBox("Espace réservé — logo de l'Ecole 221", 4),
-    center([new TextRun({ text: 'ECOLE 221', bold: true, size: 32, color: BLUE })], 120),
-    center([new TextRun({ text: 'Mémoire de fin de cycle pour l’obtention de la', size: 24 })], 0),
-    center([new TextRun({ text: 'Licence en Génie Logiciel', bold: true, size: 26 })], 480),
-  ]
-  if (projectLogo) {
-    const { width, height, buffer } = pngSize(path.join(logo, projectLogo))
-    const scale = Math.min(160 / width, 160 / height)
-    children.push(center([new ImageRun({ type: 'png', data: buffer, transformation: {
-      width: Math.round(width * scale), height: Math.round(height * scale) } })], 240))
+  const center = (runs, after = 120) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after }, children: runs })
+  const text = (value, options = {}) => new TextRun({ text: value, size: 22, ...options })
+  const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }
+  const noBorders = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none }
+
+  // Drapeau du Sénégal : trois bandes verticales vert, jaune, rouge, étoile verte au centre.
+  const stripe = 620
+  const flagCell = (fill, star = false) => new TableCell({
+    width: { size: stripe, type: WidthType.DXA }, borders: noBorders, verticalAlign: VerticalAlign.CENTER,
+    shading: { fill, type: ShadingType.CLEAR, color: 'auto' },
+    children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 60, after: 60 },
+      children: [new TextRun({ text: star ? '★' : '', color: '00853F', size: 26 })] })],
+  })
+  const flag = new Table({
+    alignment: AlignmentType.CENTER, width: { size: stripe * 3, type: WidthType.DXA }, columnWidths: [stripe, stripe, stripe],
+    borders: noBorders,
+    rows: [new TableRow({ height: { value: 640, rule: 'exact' }, children: [flagCell('00853F'), flagCell('FDEF42', true), flagCell('E31B23')] })],
+  })
+
+  let logo
+  if (fs.existsSync(SCHOOL_LOGO)) {
+    const { width, height, buffer } = pngSize(SCHOOL_LOGO)
+    const scale = Math.min(150 / width, 150 / height)
+    logo = center([new ImageRun({ type: 'png', data: buffer, transformation: {
+      width: Math.round(width * scale), height: Math.round(height * scale) } })], 60)
+  } else {
+    const dashed = { style: BorderStyle.DASHED, size: 6, color: '8EA9C1' }
+    logo = new Table({
+      alignment: AlignmentType.CENTER, width: { size: 2600, type: WidthType.DXA }, columnWidths: [2600],
+      rows: [new TableRow({ height: { value: 1700, rule: 'exact' }, children: [new TableCell({
+        width: { size: 2600, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER,
+        borders: { top: dashed, bottom: dashed, left: dashed, right: dashed },
+        children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [
+          new TextRun({ text: 'Logo de l’Ecole 221', italics: true, color: '7F8C9A', size: 20 })] })],
+      })] })],
+    })
   }
-  children.push(
-    center([new TextRun({ text: 'JAANKHA', bold: true, size: 56, color: BLUE })], 160),
-    new Paragraph({
-      alignment: AlignmentType.CENTER, spacing: { after: 720 },
-      border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: BLUE, space: 8 } },
-      children: [new TextRun({ text: 'Conception et réalisation d’une plateforme web de mise en relation sécurisée entre employeurs et prestataires de services domestiques', size: 28, italics: true })],
-    }),
-    center([new TextRun({ text: 'Présenté par : ', size: 24 }), new TextRun({ text: 'Cheikhou NIASS', bold: true, size: 24 })], 160),
-    center([new TextRun({ text: 'Sous l’encadrement de : ', size: 24 }), new TextRun({ text: 'M. WANE', bold: true, size: 24 })], 720),
-    center([new TextRun({ text: 'Année académique 2025-2026', bold: true, size: 24 })], 0),
-  )
-  return children
+
+  // Thème encadré.
+  const frame = { style: BorderStyle.DOUBLE, size: 6, color: COVER_RED }
+  const themeWidth = 7600
+  const theme = new Table({
+    alignment: AlignmentType.CENTER, width: { size: themeWidth, type: WidthType.DXA }, columnWidths: [themeWidth],
+    rows: [new TableRow({ children: [new TableCell({
+      width: { size: themeWidth, type: WidthType.DXA }, borders: { top: frame, bottom: frame, left: frame, right: frame },
+      margins: { top: 200, bottom: 200, left: 300, right: 300 },
+      children: [
+        center([text('Thème :', { bold: true, size: 24 })], 120),
+        center([new TextRun({ text: 'JAANKHA', bold: true, size: 32, color: BLUE })], 80),
+        center([text(COVER.theme, { size: 24 })], 0),
+      ],
+    })] })],
+  })
+
+  // Auteur et encadreur sur deux colonnes.
+  const half = Math.floor(CONTENT_WIDTH / 2)
+  const column = (label, name, alignment) => new TableCell({
+    width: { size: half, type: WidthType.DXA }, borders: noBorders,
+    children: [
+      new Paragraph({ alignment, spacing: { after: 120 }, children: [text(label, { bold: true, underline: {} })] }),
+      new Paragraph({ alignment, children: [text(name, { bold: true })] }),
+    ],
+  })
+  const people = new Table({
+    width: { size: CONTENT_WIDTH, type: WidthType.DXA }, columnWidths: [half, CONTENT_WIDTH - half], borders: noBorders,
+    rows: [new TableRow({ children: [
+      column('Présenté et soutenu par :', COVER.author, AlignmentType.LEFT),
+      column('Sous la direction de :', COVER.supervisor, AlignmentType.RIGHT),
+    ] })],
+  })
+
+  return [
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 160 }, children: [text('REPUBLIQUE DU SENEGAL', { bold: true, size: 24 })] }),
+    flag,
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 120, after: 160 },
+      children: [text('Un Peuple – Un But – Une Foi', { italics: true })] }),
+    center([text('Ministère de l’Enseignement Supérieur, de la Recherche et de l’Innovation', { bold: true, size: 21 })], 0),
+    center([text('Direction Générale de l’Enseignement Supérieur', { bold: true, size: 21 })], 160),
+    center([text('Ecole Supérieure 221', { bold: true, size: 24 })], 160),
+    logo,
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200, after: 240 },
+      children: [text('Mémoire de fin de cycle pour l’obtention de la Licence en Génie Logiciel', { bold: true, size: 24 })] }),
+    theme,
+    new Paragraph({ spacing: { after: 1000 }, children: [] }),
+    people,
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 1700 },
+      children: [text(COVER.year, { bold: true, size: 24 })] }),
+  ]
 }
 
 // Pages liminaires : tout sauf la page de garde (construite ci-dessus).
@@ -354,12 +427,18 @@ const header = () => new Header({ children: [new Paragraph({ alignment: Alignmen
   children: [new TextRun({ text: 'JAANKHA — Mémoire de Licence en Génie Logiciel', size: 18, color: '7F8C9A', italics: true })] })] })
 const footer = () => new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
   children: [new TextRun({ children: [PageNumber.CURRENT], size: 20 })] })] })
+// Double bordure bordeaux sur toutes les pages du mémoire.
+const coverSide = { style: BorderStyle.DOUBLE, size: 12, color: COVER_RED, space: 24 }
+const coverBorders = {
+  pageBorders: { display: PageBorderDisplay.ALL_PAGES, offsetFrom: PageBorderOffsetFrom.PAGE },
+  pageBorderTop: coverSide, pageBorderBottom: coverSide, pageBorderLeft: coverSide, pageBorderRight: coverSide,
+}
 const sections = []
 let current = []
 const closePortrait = (first = false) => {
   if (!current.length) return
   sections.push({
-    properties: { page: { size: PORTRAIT, margin }, titlePage: first },
+    properties: { page: { size: PORTRAIT, margin, borders: coverBorders }, titlePage: first },
     headers: { default: header() }, footers: { default: footer() }, children: current,
   })
   current = []
@@ -368,7 +447,7 @@ for (const item of children) {
   if (item && item.landscape) {
     closePortrait(sections.length === 0)
     sections.push({
-      properties: { page: { size: { ...PORTRAIT, orientation: PageOrientation.LANDSCAPE }, margin } },
+      properties: { page: { size: { ...PORTRAIT, orientation: PageOrientation.LANDSCAPE }, margin, borders: coverBorders } },
       headers: { default: header() }, footers: { default: footer() },
       children: item.landscape.filter(Boolean),
     })
@@ -380,7 +459,7 @@ closePortrait(sections.length === 0)
 // Un paragraphe "saut de page" en tête de section portrait est inutile (la section commence déjà une page).
 
 const doc = new Document({
-  creator: 'Cheikhou Niass',
+  creator: 'Cheikhou Niasse',
   title: 'JAANKHA — Mémoire de Licence en Génie Logiciel',
   features: { updateFields: true },
   styles: {

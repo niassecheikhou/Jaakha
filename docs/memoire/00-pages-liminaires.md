@@ -4,27 +4,33 @@
 
 ## Page de garde
 
-> Mise en page : une page seule, centrée, avec les logos en haut.
+> Mise en page : une page seule, centrée, sur le modèle officiel de l'Ecole 221 (double bordure bordeaux, comme toutes les pages du mémoire).
+> La page de garde du document Word est construite par `build-docx.js` à partir de ces informations.
 
-[Espace réservé : logo de l'Ecole 221] [Logo du projet JAANKHA]
+**REPUBLIQUE DU SENEGAL**
 
-**ECOLE 221**
+[Drapeau du Sénégal]
 
-Mémoire de fin de cycle pour l'obtention de la **Licence en Génie Logiciel**
+*Un Peuple – Un But – Une Foi*
 
----
+**Ministère de l'Enseignement Supérieur, de la Recherche et de l'Innovation**
 
-# JAANKHA
+**Direction Générale de l'Enseignement Supérieur**
 
-### Conception et réalisation d'une plateforme web de mise en relation sécurisée entre employeurs et prestataires de services domestiques
+**Ecole Supérieure 221**
 
----
+![Logo de l'Ecole 221](assets/logo-ecole-221.png)
 
-**Présenté par :** Cheikhou NIASS
+**Mémoire de fin de cycle pour l'obtention de la Licence en Génie Logiciel**
 
-**Sous l'encadrement de :** M. WANE
+> **Thème :** Conception et réalisation d'une plateforme web de mise en relation sécurisée entre employeurs
+> et prestataires de services domestiques (JAANKHA)
 
-**Année académique :** 2025-2026
+| Présenté et soutenu par : | Sous la direction de : |
+|---|---|
+| M. Cheikhou NIASSE | M. Birane Baila WANE |
+
+**Année académique 2025-2026**
 
 ---
 
@@ -66,7 +72,30 @@ Enfin, j’adresse une dédicace particulière à Monsieur Diafar Gueye, chef de
 
 > Maximum une page.
 
-[Espace réservé : préambule — présentation de l'Ecole 221 et du cadre du projet de fin de cycle, à rédiger par l'auteur.]
+L'Ecole Supérieure 221 (Ecole 221) est un établissement d'enseignement supérieur sénégalais placé sous la
+tutelle du Ministère de l'Enseignement Supérieur, de la Recherche et de l'Innovation. Elle forme aux métiers
+du numérique à travers plusieurs spécialisations, parmi lesquelles le Génie Logiciel, les Réseaux et Systèmes
+et la filière Concepteur et Développeur de Solutions Digitales. Sa mission est de préparer des diplômés
+directement opérationnels, capables de concevoir, de réaliser et de maintenir des solutions informatiques
+répondant aux besoins réels des organisations et de la société.
+
+Pour atteindre cet objectif, la formation associe les enseignements théoriques à une pédagogie orientée
+projet. Le cycle de Licence s'achève par un travail de fin d'études qui comprend trois volets : un **mémoire**,
+un **prototype** fonctionnel et une **présentation orale** devant un jury. Le mémoire doit démontrer la
+capacité de l'étudiant à formuler une problématique claire, à mobiliser les connaissances acquises, à suivre
+une méthodologie rigoureuse et à produire une analyse personnelle, en couvrant l'ensemble du cycle de
+développement d'un logiciel : analyse, conception, réalisation, tests et déploiement.
+
+C'est dans ce cadre que s'inscrit le présent mémoire, réalisé au titre de l'année académique 2025-2026 pour
+l'obtention de la Licence en Génie Logiciel. Il présente **JAANKHA**, une plateforme web de mise en relation
+sécurisée entre employeurs et prestataires de services domestiques. Ce projet n'a pas été commandé par une
+entreprise : il répond à un besoin observé par l'auteur dans son environnement quotidien, et il a été mené
+parallèlement à une activité professionnelle.
+
+Au-delà de l'exigence académique, ce travail a constitué une mise en situation professionnelle complète :
+conduire seul un projet de bout en bout, faire des choix techniques argumentés, livrer un logiciel testé et
+déployable, puis en rendre compte par écrit. Il marque ainsi l'aboutissement de notre formation et une
+étape importante dans notre préparation au monde professionnel.
 
 ---
 
