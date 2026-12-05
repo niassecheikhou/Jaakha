@@ -77,6 +77,33 @@ jobs:
       - name: Audit des dependances de production
         run: npm audit --omit=dev --audit-level=high
 
+  mobile:
+    name: Mobile (lint, types)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Installer les dependances
+        run: npm ci --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types (TypeScript strict)
+        run: npm run typecheck
+
   docker:
     name: Docker (stack complete + tests de fumee)
     runs-on: ubuntu-latest
@@ -106,14 +133,15 @@ jobs:
   ci-ok:
     name: CI OK
     runs-on: ubuntu-latest
-    needs: [backend, web, docker]
+    needs: [backend, web, mobile, docker]
     if: always()
     steps:
       - name: Verifier que tous les jobs ont reussi
         run: |
-          echo "backend=${{ needs.backend.result }} web=${{ needs.web.result }} docker=${{ needs.docker.result }}"
+          echo "backend=${{ needs.backend.result }} web=${{ needs.web.result }} mobile=${{ needs.mobile.result }} docker=${{ needs.docker.result }}"
           if [[ "${{ needs.backend.result }}" != "success" \
              || "${{ needs.web.result }}" != "success" \
+             || "${{ needs.mobile.result }}" != "success" \
              || "${{ needs.docker.result }}" != "success" ]]; then
             echo "::error::Le pipeline n'est pas entierement vert : fusion interdite."
             exit 1
