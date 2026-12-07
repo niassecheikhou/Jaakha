@@ -10,7 +10,7 @@ import { resolveMediaUrl } from '@/lib/config'
 import { initials } from '@/lib/format'
 import { pickImage, type PickedImage } from '@/lib/image-picker'
 import { getToken } from '@/lib/session'
-import type { IdentitySide } from '@/lib/types'
+import type { Gender, IdentitySide } from '@/lib/types'
 import { useToast } from './toast'
 import { Button, Muted } from './ui'
 
@@ -25,6 +25,25 @@ export function Avatar({ name, photoUrl, size = 56 }: { name: string; photoUrl?:
     <View style={[styles.avatar, styles.avatarFallback, shape]}>
       <Text style={[styles.avatarText, { fontSize: size / 2.6 }]}>{initials(name) || '?'}</Text>
     </View>
+  )
+}
+
+const PROVIDER_AVATARS = {
+  FEMME: require('@/assets/images/avatar-femme.png'),
+  HOMME: require('@/assets/images/avatar-homme.png'),
+  NEUTRE: require('@/assets/images/avatar-neutre.png'),
+}
+
+// Avatar d'un prestataire sur les pages publiques : illustration de femme ou d'homme selon le sexe
+// declare (neutre s'il n'est pas renseigne). La photo reelle n'est jamais affichee publiquement.
+export function ProviderAvatar({ name, gender, size = 56 }: { name: string; gender?: Gender | null; size?: number }) {
+  return (
+    <Image
+      accessibilityLabel={`Avatar de ${name}`}
+      source={PROVIDER_AVATARS[gender ?? 'NEUTRE']}
+      style={{ width: size, height: size, borderRadius: size / 2 }}
+      contentFit="cover"
+    />
   )
 }
 

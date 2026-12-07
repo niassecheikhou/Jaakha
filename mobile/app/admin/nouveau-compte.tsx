@@ -6,7 +6,7 @@ import { adminApi, emptyError, getApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { formatRole } from '@/lib/format'
 import { EMAIL_HINT, EMAIL_REGEX, isSuperAdminRole, PASSWORD_HINT, PASSWORD_REGEX, PHONE_HINT, PHONE_REGEX } from '@/lib/rules'
-import type { CreatableRole } from '@/lib/types'
+import type { CreatableRole, Gender } from '@/lib/types'
 
 // Creation d'un compte par l'administration (ADMIN reserve au super administrateur).
 export default function AdminCreateUserScreen() {
@@ -19,11 +19,12 @@ export default function AdminCreateUserScreen() {
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('+22177')
   const [password, setPassword] = useState('')
+  const [gender, setGender] = useState<Gender | ''>('')
   const [error, setError] = useState(emptyError)
   const [created, setCreated] = useState('')
 
   const mutation = useMutation({
-    mutationFn: () => adminApi.createUser({ fullName: fullName.trim(), email: email.trim(), phone: phone.trim(), password, role }),
+    mutationFn: () => adminApi.createUser({ fullName: fullName.trim(), email: email.trim(), phone: phone.trim(), password, role, gender: gender || undefined }),
     onSuccess: (account) => {
       void queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
       setCreated(`Compte ${formatRole(account.role).toLowerCase()} créé pour ${account.fullName}.`)
@@ -32,6 +33,7 @@ export default function AdminCreateUserScreen() {
       setEmail('')
       setPhone('+22177')
       setPassword('')
+      setGender('')
       setError(emptyError)
     },
     onError: (caught) => setError(getApiError(caught)),
@@ -74,6 +76,16 @@ export default function AdminCreateUserScreen() {
         {created ? <Notice tone="success" title="Compte créé" message={created} /> : null}
         <ErrorBanner message={error.message} />
         <ChoiceChips<CreatableRole> label="Rôle" value={role} onChange={setRole} options={roles} />
+        <ChoiceChips<Gender | ''>
+          label="Sexe (facultatif, le compte pourra le renseigner)"
+          value={gender}
+          onChange={setGender}
+          options={[
+            { value: '', label: 'Non précisé' },
+            { value: 'FEMME', label: 'Femme' },
+            { value: 'HOMME', label: 'Homme' },
+          ]}
+        />
         <TextField label="Nom complet" value={fullName} onChangeText={setFullName} error={error.fields.fullName} />
         <TextField label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" error={error.fields.email} />
         <TextField label="Téléphone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" hint={PHONE_HINT} error={error.fields.phone} />

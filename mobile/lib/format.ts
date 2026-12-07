@@ -1,4 +1,4 @@
-import type { AuditAction, BookingStatus, DayOfWeek, ProviderStatus, Role } from './types'
+import type { AuditAction, BookingStatus, DayOfWeek, Gender, ProviderStatus, Role } from './types'
 
 const statusLabels: Record<BookingStatus | ProviderStatus, string> = {
   REQUESTED: 'Demandée',
@@ -61,6 +61,10 @@ export function formatStatus(status: BookingStatus | ProviderStatus) {
 
 export function formatDay(day: DayOfWeek) {
   return dayLabels[day] ?? day
+}
+
+export function formatGender(gender: Gender | null | undefined) {
+  return gender === 'FEMME' ? 'Femme' : gender === 'HOMME' ? 'Homme' : null
 }
 
 export function formatRole(role: Role) {

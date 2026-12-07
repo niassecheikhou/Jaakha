@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { View } from 'react-native'
-import { accountApi, emptyError, getApiError, providersApi } from '@/lib/api'
+import { accountApi, authApi, emptyError, getApiError, providersApi } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { PHONE_HINT, PHONE_REGEX } from '@/lib/rules'
-import type { AccountProfile, Availability, DayOfWeek, User } from '@/lib/types'
+import type { AccountProfile, Availability, DayOfWeek, Gender, User } from '@/lib/types'
 import { IdentityDocumentsUploader, ProfilePhotoUploader } from './media'
 import { useToast } from './toast'
-import { Button, Card, ErrorBanner, InfoRow, Loading, Muted, SectionTitle, StatusBadge, TextField } from './ui'
+import { Button, Card, ChoiceChips, ErrorBanner, InfoRow, Loading, Muted, SectionTitle, StatusBadge, TextField } from './ui'
 
 const WEEK_DAYS: DayOfWeek[] = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
 
@@ -70,6 +70,7 @@ function ProviderPublicStatus() {
 }
 
 function ProfileForm({ user, profile }: { user: User; profile: AccountProfile }) {
+  const { refreshUser } = useAuth()
   const toast = useToast()
   const queryClient = useQueryClient()
   const isProvider = user.role === 'PRESTATAIRE'
@@ -82,6 +83,7 @@ function ProfileForm({ user, profile }: { user: User; profile: AccountProfile })
   const [skills, setSkills] = useState(profile.skills.join(', '))
   const [guardianFullName, setGuardianFullName] = useState(profile.guardianFullName ?? '')
   const [guardianPhone, setGuardianPhone] = useState(profile.guardianPhone ?? '+22177')
+  const [gender, setGender] = useState<Gender | ''>(user.gender ?? '')
   const [error, setError] = useState(emptyError)
 
   const mutation = useMutation({
@@ -98,11 +100,14 @@ function ProfileForm({ user, profile }: { user: User; profile: AccountProfile })
         guardianFullName: isProvider ? guardianFullName : profile.guardianFullName ?? '',
         guardianPhone: isProvider ? guardianPhone : profile.guardianPhone ?? '',
         address: isAdmin ? address : undefined,
+        gender: gender || undefined,
       })
       // Le profil public du prestataire suit son dossier (comme sur le web).
       if (isProvider) {
         await providersApi.saveMine({ bio, zone, monthlyRate: rate, experienceYears: experience, skills: skillList, availability: defaultAvailability() })
       }
+      // Le sexe est porte par le compte : on relit le compte pour mettre a jour l'application.
+      refreshUser(await authApi.me())
       return saved
     },
     onSuccess: () => {
@@ -125,6 +130,10 @@ function ProfileForm({ user, profile }: { user: User; profile: AccountProfile })
     }
     if (isAdmin && !address.trim()) {
       setError({ message: "L'adresse est obligatoire.", fields: {} })
+      return
+    }
+    if (isProvider && !gender) {
+      setError({ message: 'Indique ton sexe : il choisit l’avatar affiché sur ton profil public.', fields: {} })
       return
     }
     if (isProvider) {
@@ -150,6 +159,16 @@ function ProfileForm({ user, profile }: { user: User; profile: AccountProfile })
       <SectionTitle>{isProvider ? 'Mon dossier prestataire' : isAdmin ? 'Mon dossier administrateur' : 'Mon dossier employeur'}</SectionTitle>
       <ErrorBanner message={error.message} fields={error.fields} />
       <View style={{ gap: 12 }}>
+        <ChoiceChips<Gender | ''>
+          label="Sexe"
+          value={gender}
+          onChange={setGender}
+          options={[
+            { value: 'FEMME', label: 'Femme' },
+            { value: 'HOMME', label: 'Homme' },
+          ]}
+        />
+        {isProvider && <Muted>Ton profil public est illustré par un avatar de femme ou d&apos;homme : ta photo n&apos;est visible que par l&apos;administration.</Muted>}
         <TextField label={isAdmin ? 'Localisation (ville ou quartier)' : 'Zone'} value={zone} onChangeText={setZone} placeholder="Ex. Dakar Plateau" maxLength={160} />
         {isAdmin && <TextField label="Adresse" value={address} onChangeText={setAddress} placeholder="Ex. Rue 10, Medina" maxLength={255} />}
         {isProvider && (

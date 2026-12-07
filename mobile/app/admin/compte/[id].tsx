@@ -9,7 +9,7 @@ import { Button, Card, ErrorBanner, InfoRow, Loading, Muted, Screen, SectionTitl
 import { colors, radius, spacing } from '@/constants/theme'
 import { adminApi, getApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
-import { formatDateTime, formatPrice, formatRole } from '@/lib/format'
+import { formatDateTime, formatGender, formatPrice, formatRole } from '@/lib/format'
 import { isProtectedAccount } from '@/lib/rules'
 
 // Fiche de verification d'un compte : photo, piece d'identite, dossier et actions de validation.
@@ -119,6 +119,7 @@ export default function AdminAccountScreen() {
         <SectionTitle>Informations</SectionTitle>
         <InfoRow label="Email" value={account.email} />
         <InfoRow label="Téléphone" value={account.phone} />
+        <InfoRow label="Sexe" value={formatGender(account.gender)} />
         <InfoRow label={isAdmin ? 'Localisation' : 'Zone'} value={account.zone} />
         {isAdmin && <InfoRow label="Adresse" value={account.address} />}
         {isProvider && (

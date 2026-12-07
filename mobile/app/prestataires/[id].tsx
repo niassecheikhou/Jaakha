@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { StyleSheet, Text, View } from 'react-native'
 import { PendingValidationNotice } from '@/components/account-status'
 import { confirmAction } from '@/components/confirm'
-import { Avatar } from '@/components/media'
+import { ProviderAvatar } from '@/components/media'
 import { Stars } from '@/components/providers'
 import { useToast } from '@/components/toast'
 import { Button, Card, EmptyState, ErrorBanner, InfoRow, Loading, Muted, Screen, SectionTitle, StatusBadge } from '@/components/ui'
@@ -47,7 +47,7 @@ export default function ProviderDetailScreen() {
       void reviewsQuery.refetch()
     }}>
       <Card style={styles.header}>
-        <Avatar name={provider.fullName} photoUrl={provider.photoUrl} size={96} />
+        <ProviderAvatar name={provider.fullName} gender={provider.gender} size={96} />
         <Text style={styles.name}>{provider.fullName}</Text>
         <Stars rating={provider.averageRating || 0} count={provider.reviewCount} />
         <Text style={styles.price}>{formatPrice(provider.monthlyRate)} / mois</Text>

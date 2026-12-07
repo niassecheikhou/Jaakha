@@ -6,6 +6,9 @@ export type UserRole = 'EMPLOYEUR' | 'PRESTATAIRE'
 // Roles qu'un compte d'administration peut attribuer (ADMIN reserve au super administrateur).
 export type CreatableRole = UserRole | 'ADMIN'
 
+// Sexe declare du compte : choisit l'avatar affiche sur les pages publiques.
+export type Gender = 'FEMME' | 'HOMME'
+
 export type BookingStatus = 'REQUESTED' | 'ACCEPTED' | 'IN_PROGRESS' | 'DONE' | 'CANCELLED'
 export type ProviderStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
 export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
@@ -37,6 +40,7 @@ export type User = {
   guardianPhone: string | null
   createdAt: string | null
   address: string | null
+  gender: Gender | null
 }
 
 export type AuthResponse = {
@@ -55,6 +59,7 @@ export type RegisterPayload = {
   phone: string
   password: string
   role: UserRole
+  gender: Gender
 }
 
 export type MessageResponse = {
@@ -82,6 +87,8 @@ export type ProviderProfile = {
   averageRating: number
   reviewCount: number
   availability: Availability[]
+  // Pages publiques : photo non diffusee (null), avatar choisi selon le sexe.
+  gender: Gender | null
 }
 
 export type ProviderProfilePayload = {
@@ -119,6 +126,8 @@ export type AccountProfilePayload = {
   guardianPhone: string
   // Optionnelle : absente, l'adresse deja enregistree est conservee.
   address?: string
+  // Optionnel : absent, le sexe deja enregistre est conserve.
+  gender?: Gender
 }
 
 export type PhotoUploadResponse = {
@@ -166,6 +175,8 @@ export type AdminCreateUserPayload = {
   phone: string
   password: string
   role: CreatableRole
+  // Facultatif a la creation par l'administration.
+  gender?: Gender
 }
 
 export type Review = {

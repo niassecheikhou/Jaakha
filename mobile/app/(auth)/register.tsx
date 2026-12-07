@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { Text } from 'react-native'
 import { useToast } from '@/components/toast'
-import { Button, Card, ChoiceChips, ErrorBanner, Muted, Screen, TextField } from '@/components/ui'
+import { Button, Card, ChoiceChips, ErrorBanner, Muted, Screen, styles, TextField } from '@/components/ui'
 import { emptyError, getApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { EMAIL_HINT, EMAIL_REGEX, PASSWORD_HINT, PASSWORD_REGEX, PHONE_HINT, PHONE_REGEX } from '@/lib/rules'
-import type { UserRole } from '@/lib/types'
+import type { Gender, UserRole } from '@/lib/types'
 
 export default function RegisterScreen() {
   const { register } = useAuth()
@@ -14,6 +15,7 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('+22177')
   const [password, setPassword] = useState('')
+  const [gender, setGender] = useState<Gender | ''>('')
   const [error, setError] = useState(emptyError)
   const [submitting, setSubmitting] = useState(false)
 
@@ -32,6 +34,9 @@ export default function RegisterScreen() {
     if (!PASSWORD_REGEX.test(password)) {
       fields.password = PASSWORD_HINT
     }
+    if (!gender) {
+      fields.gender = 'Indique ton sexe.'
+    }
     return fields
   }
 
@@ -41,10 +46,13 @@ export default function RegisterScreen() {
       setError({ message: 'Corrige les champs indiqués.', fields })
       return
     }
+    if (!gender) {
+      return
+    }
     setSubmitting(true)
     setError(emptyError)
     try {
-      const user = await register({ fullName: fullName.trim(), email: email.trim(), phone: phone.trim(), password, role })
+      const user = await register({ fullName: fullName.trim(), email: email.trim(), phone: phone.trim(), password, role, gender })
       toast.success('Compte créé', user.active
         ? `Bienvenue ${user.fullName}.`
         : "Complète ton dossier pour que l'administration valide ton compte.")
@@ -72,6 +80,17 @@ export default function RegisterScreen() {
             : 'Tu proposes tes services. Ton dossier sera vérifié avant d’être visible.'}
         </Muted>
         <ErrorBanner message={error.message} />
+        <ChoiceChips<Gender | ''>
+          label="Sexe"
+          value={gender}
+          onChange={setGender}
+          options={[
+            { value: 'FEMME', label: 'Femme' },
+            { value: 'HOMME', label: 'Homme' },
+          ]}
+        />
+        {error.fields.gender ? <Text style={styles.fieldError}>{error.fields.gender}</Text> : null}
+        <Muted>Sur les pages publiques, ton profil est illustré par un avatar de femme ou d&apos;homme : ta photo reste privée.</Muted>
         <TextField label="Nom complet" value={fullName} onChangeText={setFullName} autoComplete="name" error={error.fields.fullName} />
         <TextField
           label="Email"

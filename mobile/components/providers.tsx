@@ -7,7 +7,7 @@ import { colors, radius, spacing } from '@/constants/theme'
 import { getApiError, providersApi } from '@/lib/api'
 import { formatPrice } from '@/lib/format'
 import type { ProviderProfile } from '@/lib/types'
-import { Avatar } from './media'
+import { ProviderAvatar } from './media'
 import { Button, Card, EmptyState, ErrorBanner, Loading, Row, TextField } from './ui'
 
 export function Stars({ rating, count }: { rating: number; count?: number }) {
@@ -33,7 +33,7 @@ export function ProviderCard({ provider }: { provider: ProviderProfile }) {
       onPress={() => router.push({ pathname: '/prestataires/[id]', params: { id: provider.id } })}
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
     >
-      <Avatar name={provider.fullName} photoUrl={provider.photoUrl} size={60} />
+      <ProviderAvatar name={provider.fullName} gender={provider.gender} size={60} />
       <View style={styles.cardBody}>
         <Text style={styles.name}>{provider.fullName}</Text>
         <Text style={styles.meta}>{provider.zone} · {provider.experienceYears} an(s) d&apos;expérience</Text>
