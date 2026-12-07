@@ -14,6 +14,7 @@ export default function ProviderLayout() {
         name="index"
         options={{ title: 'Demandes reçues', tabBarLabel: 'Demandes', tabBarIcon: tabIcon('work-outline'), tabBarBadge: pending > 0 ? pending : undefined }}
       />
+      <Tabs.Screen name="prestataires" options={{ title: 'Prestataires', tabBarIcon: tabIcon('search') }} />
       <Tabs.Screen
         name="notifications"
         options={{ title: 'Notifications', tabBarIcon: tabIcon('notifications-none'), tabBarBadge: unread > 0 ? unread : undefined }}
