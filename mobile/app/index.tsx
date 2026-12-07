@@ -6,7 +6,7 @@ import { isAdministrationRole } from '@/lib/rules'
 export default function Index() {
   const { user } = useAuth()
   if (!user) {
-    return <Redirect href="/login" />
+    return <Redirect href="/accueil" />
   }
   if (isAdministrationRole(user.role)) {
     return <Redirect href="/admin" />

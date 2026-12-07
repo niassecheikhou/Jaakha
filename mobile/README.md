@@ -5,7 +5,7 @@ Elle couvre les trois espaces de la plateforme :
 
 | Espace | Écrans |
 |---|---|
-| Visiteur | Connexion, inscription (employeur ou prestataire), mot de passe oublié, nouveau mot de passe, contact |
+| Visiteur (sans compte) | Accueil, nos services, recherche et fiche des prestataires avec leurs avis, connexion, inscription (employeur ou prestataire), mot de passe oublié, nouveau mot de passe, contact |
 | Employeur | Recherche de prestataires (zone, compétence, tarif), fiche prestataire et avis, réservation, suivi et annulation, avis après mission, notifications, dossier (photo, pièce d'identité, zone) |
 | Prestataire | Demandes reçues avec acceptation, démarrage et fin de mission, notifications, dossier (photo, pièce d'identité, tarif, compétences, tuteur) et statut du profil public |
 | Administration | Tableau de bord, comptes (validation, invalidation, archivage, fiche avec pièce d'identité), profils prestataires, réservations (cycle de vie, création pour un employeur), création de comptes, notifications, profil ; pour le super administrateur : comptes administrateur, historique des actions, messages de contact |
@@ -39,7 +39,7 @@ npm run typecheck
 
 ## Organisation
 
-- `app/` : écrans (Expo Router). `(auth)/` pour les visiteurs, `employeur/`, `prestataire/` et `admin/`
+- `app/` : écrans (Expo Router). `(public)/` (onglets visiteur) et `(auth)/` pour les visiteurs, `prestataires/[id]` ouvert à tous, `employeur/`, `prestataire/` et `admin/`
   pour chaque rôle ; l'accès est filtré par rôle dans `app/_layout.tsx` (`Stack.Protected`).
 - `lib/` : client API (`api.ts`), session (`session.ts`, `auth.tsx`), types, règles métier et formats.
 - `components/` : composants d'interface partagés.

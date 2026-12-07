@@ -11,6 +11,7 @@ import { colors, spacing } from '@/constants/theme'
 import { bookingsApi, getApiError, providersApi } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { formatDateTime, formatDay, formatPrice, formatTime } from '@/lib/format'
+import { isAdministrationRole } from '@/lib/rules'
 
 // Fiche publique d'un prestataire : profil, disponibilites, avis et reservation (employeur).
 export default function ProviderDetailScreen() {
@@ -50,8 +51,15 @@ export default function ProviderDetailScreen() {
         <Text style={styles.name}>{provider.fullName}</Text>
         <Stars rating={provider.averageRating || 0} count={provider.reviewCount} />
         <Text style={styles.price}>{formatPrice(provider.monthlyRate)} / mois</Text>
-        {!isEmployer && <StatusBadge status={provider.status} />}
+        {isAdministrationRole(user?.role) && <StatusBadge status={provider.status} />}
       </Card>
+      {!user && (
+        <Card>
+          <Muted>Pour réserver ce prestataire, connecte-toi avec un compte employeur ou crée ton compte gratuitement.</Muted>
+          <Button label="Se connecter pour réserver" icon="login" onPress={() => router.push('/connexion')} />
+          <Button label="Créer un compte" variant="secondary" icon="person-add" onPress={() => router.push('/register')} />
+        </Card>
+      )}
       {isEmployer && (
         <>
           <PendingValidationNotice />

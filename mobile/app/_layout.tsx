@@ -66,7 +66,11 @@ function RootNavigator() {
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        {/* Fiche publique d'un prestataire : visible avec ou sans connexion. */}
+        <Stack.Screen name="prestataires/[id]" options={{ title: 'Prestataire' }} />
+        {/* Visiteur : accueil, services, prestataires et connexion, sans compte. */}
         <Stack.Protected guard={!user}>
+          <Stack.Screen name="(public)" options={{ headerShown: false }} />
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected guard={isEmployer}>
@@ -78,9 +82,6 @@ function RootNavigator() {
         </Stack.Protected>
         <Stack.Protected guard={isAdministration}>
           <Stack.Screen name="admin" options={{ headerShown: false }} />
-        </Stack.Protected>
-        <Stack.Protected guard={isEmployer || isAdministration}>
-          <Stack.Screen name="prestataires/[id]" options={{ title: 'Prestataire' }} />
         </Stack.Protected>
       </Stack>
       <StatusBar style="dark" />

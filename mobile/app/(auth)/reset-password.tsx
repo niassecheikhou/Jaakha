@@ -35,7 +35,7 @@ export default function ResetPasswordScreen() {
     try {
       const response = await authApi.resetPassword(cleanToken, password)
       toast.success('Mot de passe modifié', response.message)
-      router.replace('/login')
+      router.replace('/connexion')
     } catch (caught) {
       setError(getApiError(caught))
       setSubmitting(false)
