@@ -94,7 +94,7 @@ class AdminServiceTest {
         assertThatThrownBy(() -> adminService.createUser(ADMIN, createRequest("ADMIN")))
                 .isInstanceOf(ForbiddenException.class)
                 .hasMessageContaining("super administrateur");
-        verify(userAccountRepository, never()).create(any(), any(), any(), any(), any(), any(), anyBoolean(), any());
+        verify(userAccountRepository, never()).create(any(), any(), any(), any(), any(), any(), anyBoolean(), any(), any());
     }
 
     @Test
@@ -105,7 +105,7 @@ class AdminServiceTest {
 
         adminService.createUser(SUPER_ADMIN, createRequest("ADMIN"));
 
-        verify(userAccountRepository).create(any(), any(), any(), any(), eq("hash"), eq("ADMIN"), eq(false), eq(SUPER_ADMIN.id()));
+        verify(userAccountRepository).create(any(), any(), any(), any(), eq("hash"), eq("ADMIN"), eq(false), eq(SUPER_ADMIN.id()), eq(null));
     }
 
     @Test
@@ -116,7 +116,7 @@ class AdminServiceTest {
 
         adminService.createUser(ADMIN, createRequest("EMPLOYEUR"));
 
-        verify(userAccountRepository).create(any(), any(), any(), any(), eq("hash"), eq("EMPLOYEUR"), eq(false), eq(ADMIN.id()));
+        verify(userAccountRepository).create(any(), any(), any(), any(), eq("hash"), eq("EMPLOYEUR"), eq(false), eq(ADMIN.id()), eq("FEMME"));
     }
 
     @Test
@@ -255,12 +255,14 @@ class AdminServiceTest {
                 id, "Admin Secondaire", "admin2@jaankha.test", "+221771234567", "ADMIN",
                 false, false, false,
                 null, "/front", "/back",
-                null, "Dakar", null, 0, List.of(), null, null, "2026-11-01T10:00:00Z", address
+                null, "Dakar", null, 0, List.of(), null, null, "2026-11-01T10:00:00Z", address, null
         );
     }
 
     private AdminCreateUserRequest createRequest(String role) {
-        return new AdminCreateUserRequest("Nouveau Compte", "nouveau@jaankha.test", "+221771234567", "Secret1!", role);
+        // Sexe facultatif a la creation par l'administration (renseigne ici pour un employeur).
+        return new AdminCreateUserRequest("Nouveau Compte", "nouveau@jaankha.test", "+221771234567", "Secret1!", role,
+                "EMPLOYEUR".equals(role) ? "FEMME" : null);
     }
 
     private UserResponse account(UUID id, String role, String identityFront, String identityBack) {
@@ -268,7 +270,7 @@ class AdminServiceTest {
                 id, "Compte " + role, "compte@jaankha.test", "+221771234567", role,
                 false, false, false,
                 null, identityFront, identityBack,
-                null, null, null, 0, List.of(), null, null, "2026-11-01T10:00:00Z", null
+                null, null, null, 0, List.of(), null, null, "2026-11-01T10:00:00Z", null, null
         );
     }
 
@@ -277,7 +279,7 @@ class AdminServiceTest {
                 id, "Moussa Fall", "moussa@jaankha.test", "+221771234567", "EMPLOYEUR",
                 false, false, false,
                 "http://localhost/uploads/profiles/photo.jpg", identityFront, identityBack,
-                null, "Dakar", null, 0, List.of(), null, null, "2026-11-01T10:00:00Z", null
+                null, "Dakar", null, 0, List.of(), null, null, "2026-11-01T10:00:00Z", null, null
         );
     }
 }

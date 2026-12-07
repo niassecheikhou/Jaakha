@@ -9,7 +9,9 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import sn.jaakha.backend.application.dto.AuthenticatedUser;
 import sn.jaakha.backend.application.dto.ProviderProfileRequest;
 import sn.jaakha.backend.application.dto.ProviderProfileResponse;
+import sn.jaakha.backend.domain.enums.ProviderStatus;
 import sn.jaakha.backend.domain.model.AccountProfile;
 import sn.jaakha.backend.domain.model.ProviderProfile;
 import sn.jaakha.backend.domain.repository.AccountProfileRepository;
@@ -43,6 +46,33 @@ class ProviderServiceTest {
     private final ProviderProfileRequest request = new ProviderProfileRequest(
             "Menage et repassage", "Dakar", new BigDecimal("75000"), 3, List.of("Menage"), List.of()
     );
+
+    /**
+     * Pages publiques : la photo reelle du prestataire n'est pas diffusee ; le sexe permet
+     * d'afficher un avatar de femme ou d'homme a la place.
+     */
+    @Test
+    void publicSearchAndDetailHideThePhotoAndExposeTheGender() {
+        ProviderProfile profile = new ProviderProfile(provider.id().toString(), provider.id(), provider.fullName());
+        profile.setPhotoUrl("http://localhost:8080/uploads/profiles/photo.jpg");
+        profile.setZone("Dakar");
+        profile.setHourlyRate(new BigDecimal("75000"));
+        profile.setStatus(ProviderStatus.APPROVED);
+        when(providerProfileRepository.findAll()).thenReturn(List.of(profile));
+        when(providerProfileRepository.findById(profile.getId())).thenReturn(Optional.of(profile));
+        when(userAccountRepository.visibleProviderUserIds()).thenReturn(Set.of(provider.id()));
+        when(userAccountRepository.providerGenders()).thenReturn(Map.of(provider.id(), "FEMME"));
+
+        List<ProviderProfileResponse> results = providerService.search(null, null, null);
+        ProviderProfileResponse detail = providerService.getById(profile.getId());
+
+        assertThat(results).singleElement().satisfies(result -> {
+            assertThat(result.photoUrl()).isNull();
+            assertThat(result.gender()).isEqualTo("FEMME");
+        });
+        assertThat(detail.photoUrl()).isNull();
+        assertThat(detail.gender()).isEqualTo("FEMME");
+    }
 
     @Test
     void employerCannotManageProviderProfile() {

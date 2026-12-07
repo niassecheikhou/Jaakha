@@ -138,17 +138,18 @@ public class AuthService {
         try {
             jdbcTemplate.update("""
                             insert into app_user (
-                                id, full_name, email, phone, password_hash, role,
+                                id, full_name, email, phone, password_hash, role, gender,
                                 email_verified, active, archived, created_at, updated_at
                             )
-                            values (?, ?, ?, ?, ?, ?, false, false, false, current_timestamp, current_timestamp)
+                            values (?, ?, ?, ?, ?, ?, ?, false, false, false, current_timestamp, current_timestamp)
                             """,
                     userId,
                     request.fullName().trim(),
                     request.email().trim().toLowerCase(Locale.ROOT),
                     request.phone().trim(),
                     passwordEncoder.encode(request.password()),
-                    role
+                    role,
+                    request.gender()
             );
         } catch (DataIntegrityViolationException exception) {
             throw new ConflictException("Un compte existe deja avec cet email ou ce numero de telephone.");
@@ -205,7 +206,7 @@ public class AuthService {
     private List<UserWithPassword> findByIdentifier(String identifier) {
         String cleanIdentifier = identifier.trim().toLowerCase(Locale.ROOT);
         return jdbcTemplate.query("""
-                        select id, full_name, email, phone, role, email_verified, active, archived, created_at, password_hash
+                        select id, full_name, email, phone, role, email_verified, active, archived, created_at, gender, password_hash
                         from app_user
                         where archived = false and (lower(email) = ? or phone = ?)
                         """,
@@ -222,7 +223,7 @@ public class AuthService {
 
     private UserResponse findById(UUID userId) {
         return jdbcTemplate.queryForObject("""
-                        select id, full_name, email, phone, role, email_verified, active, archived, created_at
+                        select id, full_name, email, phone, role, email_verified, active, archived, created_at, gender
                         from app_user
                         where id = ?
                         """,
@@ -311,7 +312,8 @@ public class AuthService {
                 null,
                 null,
                 createdAt(resultSet),
-                null
+                null,
+                resultSet.getString("gender")
         );
     }
 

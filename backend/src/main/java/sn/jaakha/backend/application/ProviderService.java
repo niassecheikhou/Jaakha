@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -47,13 +48,14 @@ public class ProviderService {
     @Transactional(readOnly = true)
     public List<ProviderProfileResponse> search(String zone, String skill, BigDecimal maxPrice) {
         Set<UUID> visibleProviderUsers = userAccountRepository.visibleProviderUserIds();
+        Map<UUID, String> genders = userAccountRepository.providerGenders();
         return providerProfileRepository.findAll().stream()
                 .filter(profile -> profile.getStatus() == ProviderStatus.APPROVED)
                 .filter(profile -> visibleProviderUsers.contains(profile.getUserId()))
                 .filter(profile -> matchesZone(profile, zone))
                 .filter(profile -> matchesSkill(profile, skill))
                 .filter(profile -> matchesPrice(profile, maxPrice))
-                .map(ProviderProfileResponse::from)
+                .map(profile -> ProviderProfileResponse.publicView(profile, genders.get(profile.getUserId())))
                 .toList();
     }
 
@@ -62,7 +64,7 @@ public class ProviderService {
         return providerProfileRepository.findById(id)
                 .filter(profile -> profile.getStatus() == ProviderStatus.APPROVED)
                 .filter(profile -> userAccountRepository.visibleProviderUserIds().contains(profile.getUserId()))
-                .map(ProviderProfileResponse::from)
+                .map(profile -> ProviderProfileResponse.publicView(profile, userAccountRepository.providerGenders().get(profile.getUserId())))
                 .orElseThrow(() -> new IllegalArgumentException("Ce prestataire n'est pas encore valide par l'administration."));
     }
 

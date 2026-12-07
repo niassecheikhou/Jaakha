@@ -4,12 +4,15 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Repository;
 import sn.jaakha.backend.application.dto.UserResponse;
 
@@ -26,7 +29,7 @@ public class UserAccountRepository {
                         select u.id, u.full_name, u.email, u.phone, u.role, u.email_verified,
                                u.active, u.archived, u.created_at, p.photo_url, p.identity_photo_url, p.identity_photo_back_url,
                                p.bio, p.zone, p.monthly_rate, p.experience_years,
-                               p.skills, p.guardian_full_name, p.guardian_phone, p.address
+                               p.skills, p.guardian_full_name, p.guardian_phone, p.address, u.gender
                         from app_user u
                         left join account_profile p on p.owner_key = cast(u.id as varchar)
                         order by u.created_at desc
@@ -41,7 +44,7 @@ public class UserAccountRepository {
                         select u.id, u.full_name, u.email, u.phone, u.role, u.email_verified,
                                u.active, u.archived, u.created_at, p.photo_url, p.identity_photo_url, p.identity_photo_back_url,
                                p.bio, p.zone, p.monthly_rate, p.experience_years,
-                               p.skills, p.guardian_full_name, p.guardian_phone, p.address
+                               p.skills, p.guardian_full_name, p.guardian_phone, p.address, u.gender
                         from app_user u
                         left join account_profile p on p.owner_key = cast(u.id as varchar)
                         where u.created_by = ?
@@ -65,7 +68,7 @@ public class UserAccountRepository {
                         select u.id, u.full_name, u.email, u.phone, u.role, u.email_verified,
                                u.active, u.archived, u.created_at, p.photo_url, p.identity_photo_url, p.identity_photo_back_url,
                                p.bio, p.zone, p.monthly_rate, p.experience_years,
-                               p.skills, p.guardian_full_name, p.guardian_phone, p.address
+                               p.skills, p.guardian_full_name, p.guardian_phone, p.address, u.gender
                         from app_user u
                         left join account_profile p on p.owner_key = cast(u.id as varchar)
                         where u.id = ?
@@ -85,7 +88,7 @@ public class UserAccountRepository {
             String role,
             boolean active
     ) {
-        create(id, fullName, email, phone, passwordHash, role, active, null);
+        create(id, fullName, email, phone, passwordHash, role, active, null, null);
     }
 
     /** Cree un compte en memorisant l'administrateur qui l'a cree (null pour une inscription). */
@@ -97,14 +100,15 @@ public class UserAccountRepository {
             String passwordHash,
             String role,
             boolean active,
-            UUID createdBy
+            UUID createdBy,
+            String gender
     ) {
         jdbcTemplate.update("""
                         insert into app_user (
                             id, full_name, email, phone, password_hash, role,
-                            email_verified, active, archived, created_by, created_at, updated_at
+                            email_verified, active, archived, created_by, gender, created_at, updated_at
                         )
-                        values (?, ?, ?, ?, ?, ?, false, ?, false, ?, current_timestamp, current_timestamp)
+                        values (?, ?, ?, ?, ?, ?, false, ?, false, ?, ?, current_timestamp, current_timestamp)
                         """,
                 id,
                 fullName,
@@ -113,8 +117,24 @@ public class UserAccountRepository {
                 passwordHash,
                 role,
                 active,
-                createdBy
+                createdBy,
+                gender
         );
+    }
+
+    /** Sexe declare du compte (FEMME ou HOMME). */
+    public void updateGender(UUID id, String gender) {
+        jdbcTemplate.update("update app_user set gender = ?, updated_at = current_timestamp where id = ?", gender, id);
+    }
+
+    /** Sexe des comptes prestataires, pour choisir l'avatar des profils publics. */
+    public Map<UUID, String> providerGenders() {
+        Map<UUID, String> genders = new HashMap<>();
+        jdbcTemplate.query(
+                "select id, gender from app_user where role = 'PRESTATAIRE' and gender is not null",
+                (RowCallbackHandler) resultSet -> genders.put(resultSet.getObject("id", UUID.class), resultSet.getString("gender"))
+        );
+        return genders;
     }
 
     public Optional<UUID> findCreatedBy(UUID id) {
@@ -175,7 +195,8 @@ public class UserAccountRepository {
                 resultSet.getString("guardian_full_name"),
                 resultSet.getString("guardian_phone"),
                 createdAt(resultSet),
-                resultSet.getString("address")
+                resultSet.getString("address"),
+                resultSet.getString("gender")
         );
     }
 

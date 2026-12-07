@@ -59,6 +59,8 @@ public class UserAccountSchemaInitializer {
             );
             // Administrateur ayant cree le compte (null pour une inscription libre ou le compte initial).
             jdbcTemplate.execute("alter table app_user add column if not exists created_by uuid");
+            // Sexe declare (FEMME, HOMME) : avatar affiche a la place de la photo sur les pages publiques.
+            jdbcTemplate.execute("alter table app_user add column if not exists gender varchar(10)");
             // Verrouillage apres plusieurs tentatives de connexion echouees.
             jdbcTemplate.execute("alter table app_user add column if not exists failed_login_attempts integer not null default 0");
             jdbcTemplate.execute("alter table app_user add column if not exists locked_until timestamp");

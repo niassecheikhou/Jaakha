@@ -3,6 +3,7 @@ package sn.jaakha.backend.application;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -12,16 +13,23 @@ import sn.jaakha.backend.application.dto.AccountProfileResponse;
 import sn.jaakha.backend.domain.enums.IdentityDocumentSide;
 import sn.jaakha.backend.domain.model.AccountProfile;
 import sn.jaakha.backend.domain.repository.AccountProfileRepository;
+import sn.jaakha.backend.infrastructure.persistence.UserAccountRepository;
 import sn.jaakha.backend.infrastructure.storage.StorageService;
 
 @Service
 public class AccountProfileService {
     private final AccountProfileRepository accountProfileRepository;
     private final StorageService storageService;
+    private final UserAccountRepository userAccountRepository;
 
-    public AccountProfileService(AccountProfileRepository accountProfileRepository, StorageService storageService) {
+    public AccountProfileService(
+            AccountProfileRepository accountProfileRepository,
+            StorageService storageService,
+            UserAccountRepository userAccountRepository
+    ) {
         this.accountProfileRepository = accountProfileRepository;
         this.storageService = storageService;
+        this.userAccountRepository = userAccountRepository;
     }
 
     @Transactional
@@ -97,6 +105,10 @@ public class AccountProfileService {
         profile.setGuardianPhone(blankToNull(request.guardianPhone()));
         if (request.address() != null) {
             profile.setAddress(blankToNull(request.address()));
+        }
+        // Le sexe appartient au compte (table app_user) : mis a jour seulement s'il est fourni.
+        if (request.gender() != null && !request.gender().isBlank()) {
+            userAccountRepository.updateGender(UUID.fromString(ownerKey), request.gender());
         }
         return AccountProfileResponse.from(accountProfileRepository.save(profile));
     }

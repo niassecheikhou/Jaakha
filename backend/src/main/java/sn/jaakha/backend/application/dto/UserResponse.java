@@ -26,6 +26,8 @@ public record UserResponse(
         // Date d'inscription (ISO-8601), utilisee pour filtrer les indicateurs du dashboard par periode.
         String createdAt,
         // Adresse precise du compte (renseignee notamment par les administrateurs).
-        String address
+        String address,
+        // Sexe declare (FEMME, HOMME) ou null si non renseigne.
+        String gender
 ) {
 }
