@@ -1,4 +1,5 @@
 import type { Availability } from './availability'
+import type { Gender } from './gender'
 import type { ProviderStatus } from './provider-status'
 
 export type ProviderProfile = {
@@ -15,4 +16,6 @@ export type ProviderProfile = {
   averageRating: number
   reviewCount: number
   availability: Availability[]
+  // Pages publiques : photo non diffusee (null), avatar choisi selon le sexe.
+  gender: Gender | null
 }

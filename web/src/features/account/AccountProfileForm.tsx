@@ -4,9 +4,9 @@ import { FormError } from '../../components/FormError'
 import { IdentityDocumentUploader } from '../../components/IdentityDocumentUploader'
 import { ProfilePhotoUploader } from '../../components/ProfilePhotoUploader'
 import { useToast } from '../../components/toast-context'
-import { accountApi, getApiError } from '../../services/api'
+import { accountApi, authApi, getApiError } from '../../services/api'
 import { useAuth } from '../../hooks/use-auth'
-import type { AccountProfile, AccountProfilePayload } from '../../types/api'
+import type { AccountProfile, AccountProfilePayload, Gender } from '../../types/api'
 
 type AccountProfileFormProps = {
   title: string
@@ -15,7 +15,7 @@ type AccountProfileFormProps = {
 }
 
 export function AccountProfileForm({ title, statusText, onSaved }: AccountProfileFormProps) {
-  const { user } = useAuth()
+  const { user, refreshUser } = useAuth()
   const queryClient = useQueryClient()
   const toast = useToast()
   const profileQuery = useQuery({
@@ -32,6 +32,7 @@ export function AccountProfileForm({ title, statusText, onSaved }: AccountProfil
   const [skills, setSkills] = useState<string>()
   const [guardianFullName, setGuardianFullName] = useState<string>()
   const [guardianPhone, setGuardianPhone] = useState<string>()
+  const [gender, setGender] = useState<Gender | ''>()
   const [error, setError] = useState({ message: '', fields: {} })
 
   const profile = profileQuery.data
@@ -44,11 +45,14 @@ export function AccountProfileForm({ title, statusText, onSaved }: AccountProfil
   const currentGuardianFullName = guardianFullName ?? profile?.guardianFullName ?? ''
   const currentGuardianPhone = guardianPhone ?? profile?.guardianPhone ?? '+22177'
   const isProviderAccount = user?.role === 'PRESTATAIRE'
+  const currentGender = gender ?? user?.gender ?? ''
 
   const saveMutation = useMutation({
     mutationFn: async (payload: AccountProfilePayload) => {
       const savedProfile = await accountApi.save(payload)
       await onSaved?.(payload, savedProfile)
+      // Le sexe est porte par le compte : on relit le compte connecte pour mettre l'interface a jour.
+      refreshUser(await authApi.me())
       return savedProfile
     },
     onSuccess: () => {
@@ -67,7 +71,12 @@ export function AccountProfileForm({ title, statusText, onSaved }: AccountProfil
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError({ message: '', fields: {} })
+    if (isProviderAccount && !currentGender) {
+      setError({ message: "Indique ton sexe : il choisit l'avatar affiche sur ton profil public.", fields: {} })
+      return
+    }
     saveMutation.mutate({
+      gender: currentGender || undefined,
       bio: isProviderAccount ? currentBio : '',
       zone: currentZone,
       monthlyRate: isProviderAccount ? currentMonthlyRate : null,
@@ -92,6 +101,14 @@ export function AccountProfileForm({ title, statusText, onSaved }: AccountProfil
             <div><span>Telephone</span><strong>{user.phone || 'Non renseigne'}</strong></div>
           </div>
         )}
+        <label>
+          Sexe
+          <select value={currentGender} onChange={(event) => setGender(event.target.value as Gender | '')} required={isProviderAccount}>
+            <option value="">Choisir</option>
+            <option value="FEMME">Femme</option>
+            <option value="HOMME">Homme</option>
+          </select>
+        </label>
         <label>
           Zone
           <input value={currentZone} onChange={(event) => setZone(event.target.value)} required />

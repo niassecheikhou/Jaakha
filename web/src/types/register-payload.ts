@@ -1,3 +1,4 @@
+import type { Gender } from './gender'
 import type { UserRole } from './role'
 
 export type RegisterPayload = {
@@ -6,4 +7,5 @@ export type RegisterPayload = {
   phone: string
   password: string
   role: UserRole
+  gender: Gender
 }

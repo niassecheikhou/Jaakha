@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { useMemo, useState } from 'react'
+import { ProviderAvatar } from '../../../components/ProviderAvatar'
 import { StarRating } from '../../../components/StarRating'
 import { providersApi } from '../../../services/api'
 import type { DayOfWeek, ProviderProfile } from '../../../types/api'
@@ -169,7 +170,8 @@ export function ProviderSearch() {
               <div className="provider-service-content">
                 <span>{visual.label}</span>
                 <h2>{serviceName}</h2>
-                <p>
+                <p className="provider-service-person">
+                  <ProviderAvatar name={provider.fullName} gender={provider.gender} size={34} />
                   {provider.fullName} · {provider.zone}
                 </p>
               </div>

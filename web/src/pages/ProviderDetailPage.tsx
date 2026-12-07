@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ProviderAvatar } from '../components/ProviderAvatar'
 import { StarRating } from '../components/StarRating'
 import { BookingForm } from '../features/bookings/BookingForm'
 import { providersApi } from '../services/api'
@@ -35,7 +36,7 @@ export function ProviderDetailPage() {
   return (
     <section className="page-section detail-grid">
       <article className="profile-detail">
-        <div className="avatar large">{provider.fullName.slice(0, 1).toUpperCase()}</div>
+        <ProviderAvatar name={provider.fullName} gender={provider.gender} size={96} />
         <div>
           <p className="eyebrow">{provider.zone}</p>
           <h1>{provider.fullName}</h1>

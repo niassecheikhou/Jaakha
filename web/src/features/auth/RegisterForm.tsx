@@ -5,7 +5,7 @@ import { useToast } from '../../components/toast-context'
 import { useAuth } from '../../hooks/use-auth'
 import { getApiError } from '../../services/api'
 import { emailPattern, emailPatternHint } from '../../utils/validation'
-import type { UserRole } from '../../types/api'
+import type { Gender, UserRole } from '../../types/api'
 
 export function RegisterForm() {
   const { register } = useAuth()
@@ -15,17 +15,22 @@ export function RegisterForm() {
   const [phone, setPhone] = useState('+22177')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<UserRole>('EMPLOYEUR')
+  const [gender, setGender] = useState<Gender | ''>('')
   const [error, setError] = useState({ message: '', fields: {} })
   const [successMessage, setSuccessMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (!gender) {
+      setError({ message: 'Indique ton sexe.', fields: {} })
+      return
+    }
     setIsSubmitting(true)
     setError({ message: '', fields: {} })
     setSuccessMessage('')
     try {
-      const user = await register({ fullName, email, phone, password, role })
+      const user = await register({ fullName, email, phone, password, role, gender })
       toast.success('Compte cree', `Le compte de ${user.fullName} a ete cree avec succes.`)
       if (!user.active) {
         setSuccessMessage("Compte cree avec succes. Complete ton dossier dans le dashboard pour permettre la validation par l'administration.")
@@ -78,6 +83,14 @@ export function RegisterForm() {
           title="Au moins 6 caracteres, une majuscule, une minuscule, un chiffre et un caractere special."
           required
         />
+      </label>
+      <label>
+        Sexe
+        <select value={gender} onChange={(event) => setGender(event.target.value as Gender | '')} required>
+          <option value="">Choisir</option>
+          <option value="FEMME">Femme</option>
+          <option value="HOMME">Homme</option>
+        </select>
       </label>
       <label>
         Type de compte

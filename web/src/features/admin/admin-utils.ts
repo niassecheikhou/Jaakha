@@ -25,7 +25,8 @@ export function isProfileComplete(user: User) {
       && user.monthlyRate > 0
       && user.skills.length > 0
       && user.guardianFullName
-      && user.guardianPhone,
+      && user.guardianPhone
+      && user.gender,
   )
 }
 

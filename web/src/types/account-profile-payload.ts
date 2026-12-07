@@ -1,3 +1,5 @@
+import type { Gender } from './gender'
+
 export type AccountProfilePayload = {
   bio: string
   zone: string
@@ -8,4 +10,6 @@ export type AccountProfilePayload = {
   guardianPhone: string
   // Optionnelle : absente, l'adresse deja enregistree est conservee.
   address?: string
+  // Optionnel : absent, le sexe deja enregistre est conserve.
+  gender?: Gender
 }
