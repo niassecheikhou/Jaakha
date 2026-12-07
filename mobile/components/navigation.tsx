@@ -1,19 +1,23 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import type { BottomTabNavigationOptions } from '@react-navigation/bottom-tabs'
-import { Alert, Platform, Pressable } from 'react-native'
+import type { Tabs } from 'expo-router'
+import type { ComponentProps } from 'react'
+import { Alert, type ColorValue, Platform, Pressable } from 'react-native'
 import { colors } from '@/constants/theme'
 import { useAuth } from '@/lib/auth'
 import type { IconName } from './ui'
 
 export function tabIcon(name: IconName) {
-  function TabIcon({ color, size }: { color: string; size: number }) {
-    return <MaterialIcons name={name} size={size} color={color} />
+  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <MaterialIcons name={name} size={size} color={typeof color === 'number' || color == null ? undefined : color} />
   }
   return TabIcon
 }
 
+// Options d'ecran des onglets d'expo-router (forme objet, sans la variante fonction).
+type TabsScreenOptions = Exclude<NonNullable<ComponentProps<typeof Tabs>['screenOptions']>, (...args: never[]) => unknown>
+
 // Options communes des barres d'onglets des espaces employeur, prestataire et administration.
-export const tabScreenOptions: BottomTabNavigationOptions = {
+export const tabScreenOptions: TabsScreenOptions = {
   tabBarActiveTintColor: colors.primary,
   tabBarInactiveTintColor: colors.muted,
   headerTintColor: colors.primaryDark,

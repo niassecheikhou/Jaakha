@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   logo: { width: 44, height: 44 },
   brandName: { fontSize: 20, fontWeight: '800', color: colors.primaryDark, letterSpacing: 1 },
   hero: { borderRadius: radius * 1.5, overflow: 'hidden', minHeight: 250, justifyContent: 'flex-end' },
-  heroOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(33, 46, 83, 0.62)' },
+  heroOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(33, 46, 83, 0.62)' },
   heroContent: { padding: spacing.xl, gap: spacing.sm },
   eyebrow: { color: '#BFE3E8', fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   heroTitle: { color: colors.white, fontSize: 26, fontWeight: '800', lineHeight: 32 },

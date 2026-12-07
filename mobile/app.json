@@ -7,7 +7,6 @@
     "icon": "./assets/images/logo.png",
     "scheme": "jaankha",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "sn.jaankha.mobile"
@@ -17,7 +16,6 @@
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/logo.png"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "package": "sn.jaankha.mobile"
     },
