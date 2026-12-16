@@ -51,11 +51,12 @@ export function AccountProfileForm({ title, statusText, onSaved }: AccountProfil
     mutationFn: async (payload: AccountProfilePayload) => {
       const savedProfile = await accountApi.save(payload)
       await onSaved?.(payload, savedProfile)
-      // Le sexe est porte par le compte : on relit le compte connecte pour mettre l'interface a jour.
-      refreshUser(await authApi.me())
       return savedProfile
     },
     onSuccess: () => {
+      // Le sexe est porte par le compte : on relit le compte connecte pour mettre l'interface a jour.
+      // Un echec de cette relecture ne remet pas en cause l'enregistrement, deja fait.
+      authApi.me().then(refreshUser).catch(() => undefined)
       void queryClient.invalidateQueries({ queryKey: ['account', 'me'] })
       void queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
       setError({ message: '', fields: {} })

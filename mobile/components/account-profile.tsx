@@ -106,11 +106,12 @@ function ProfileForm({ user, profile }: { user: User; profile: AccountProfile })
       if (isProvider) {
         await providersApi.saveMine({ bio, zone, monthlyRate: rate, experienceYears: experience, skills: skillList, availability: defaultAvailability() })
       }
-      // Le sexe est porte par le compte : on relit le compte pour mettre a jour l'application.
-      refreshUser(await authApi.me())
       return saved
     },
     onSuccess: () => {
+      // Le sexe est porte par le compte : on relit le compte pour mettre a jour l'application.
+      // Un echec de cette relecture ne remet pas en cause l'enregistrement, deja fait.
+      authApi.me().then(refreshUser).catch(() => undefined)
       setError(emptyError)
       void queryClient.invalidateQueries({ queryKey: ['account', 'me'] })
       void queryClient.invalidateQueries({ queryKey: ['providers', 'me'] })

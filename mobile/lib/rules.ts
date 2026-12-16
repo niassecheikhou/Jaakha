@@ -52,6 +52,7 @@ export function isProfileComplete(user: User) {
   if (user.role === 'EMPLOYEUR') {
     return hasCommonProfile
   }
+  // Le sexe n'entre pas dans le calcul : les comptes crees avant ce champ ne l'ont pas encore renseigne.
   return Boolean(
     hasCommonProfile
       && user.bio
@@ -59,8 +60,7 @@ export function isProfileComplete(user: User) {
       && user.monthlyRate > 0
       && user.skills.length > 0
       && user.guardianFullName
-      && user.guardianPhone
-      && user.gender,
+      && user.guardianPhone,
   )
 }
 
