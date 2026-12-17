@@ -47,7 +47,7 @@ const heroSlides = [
 ]
 
 const serviceStats = [
-  { value: '500+', label: 'Prestataires inscrits' },
+  { value: '80', label: 'Prestataires inscrits' },
   { value: '14', label: 'Zones couvertes a Dakar' },
   { value: '1K+', label: 'Reservations visees' },
   { value: '4.8/5', label: 'Objectif satisfaction' },
