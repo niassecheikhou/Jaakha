@@ -19,6 +19,8 @@ COPY --from=build /app/dist /usr/share/nginx/html
 
 # Adresse du backend vue depuis le conteneur web (nom du service compose par defaut).
 ENV BACKEND_URL=http://backend:8080
+# Demande a l'image d'exporter les resolveurs DNS du conteneur (utilises par nginx.conf.template).
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 
 EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=5 \

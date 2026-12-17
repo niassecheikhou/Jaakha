@@ -19,17 +19,23 @@ server {
         return 200 "ok\n";
     }
 
+    # Resolution DNS dynamique du backend : sans elle, Nginx ne resout son nom qu'au demarrage
+    # et garde l'IP indefiniment. Or sur Railway l'IP privee du backend change a chaque redeploiement
+    # (erreur 504). NGINX_LOCAL_RESOLVERS est rempli par l'image a partir de /etc/resolv.conf.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+    set $backend_upstream ${BACKEND_URL};
+
     # API et photos publiques relayees vers le backend (meme origine : pas de CORS).
     # Les pieces d'identite ne passent jamais par /uploads : elles sont servies par des routes /api protegees.
     location /api/ {
-        proxy_pass ${BACKEND_URL};
+        proxy_pass $backend_upstream;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     location /uploads/ {
-        proxy_pass ${BACKEND_URL};
+        proxy_pass $backend_upstream;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
