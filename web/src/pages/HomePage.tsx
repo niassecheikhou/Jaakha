@@ -54,11 +54,8 @@ export function HomePage() {
               <Link className="button primary" to="/providers">
                 {banner.primaryCta}
               </Link>
-              <Link className="home-banner-story" to="/about">
-                <span className="home-banner-play" aria-hidden="true">
-                  <PlayIcon />
-                </span>
-                {banner.storyCta}
+              <Link className="button secondary home-banner-secondary" to="/register?role=PRESTATAIRE">
+                {banner.providerCta}
               </Link>
             </div>
           </div>
@@ -195,13 +192,6 @@ function CheckIcon() {
   )
 }
 
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24">
-      <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
-    </svg>
-  )
-}
 
 function BroomIcon() {
   return (

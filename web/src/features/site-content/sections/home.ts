@@ -8,7 +8,7 @@ export type HomeContent = {
     titleLine2: string
     checks: string[]
     primaryCta: string
-    storyCta: string
+    providerCta: string
   }
   stats: StatItem[]
   services: {
@@ -44,7 +44,7 @@ export const homeSection: SectionDefinition<HomeContent> = {
         'Avis laisses apres chaque mission',
       ],
       primaryCta: 'Trouver un prestataire',
-      storyCta: 'Notre histoire',
+      providerCta: 'Devenir prestataire',
     },
     stats: [
       { value: '80', label: 'Prestataires inscrits' },
@@ -134,7 +134,7 @@ export const homeSection: SectionDefinition<HomeContent> = {
         { kind: 'text', key: 'titleLine2', label: 'Titre (3e ligne)' },
         { kind: 'textList', key: 'checks', label: 'Points forts', itemLabel: 'Point fort' },
         { kind: 'text', key: 'primaryCta', label: 'Bouton principal' },
-        { kind: 'text', key: 'storyCta', label: 'Lien « Notre histoire »' },
+        { kind: 'text', key: 'providerCta', label: 'Bouton « Devenir prestataire »' },
       ],
     },
     {
