@@ -3,7 +3,7 @@ import { type RefObject, useEffect } from 'react'
 // Blocs animes a leur entree dans l'ecran : sections, cartes et panneaux du contenu principal.
 const BLOCK_SELECTOR = 'section, article, .panel'
 // Zones jamais animees : banniere d'accueil (deja visible), fenetres modales et menus flottants.
-const EXCLUDED_SELECTOR = '.home-banner, [role="dialog"], .notification-popover, .workspace-shell > aside'
+const EXCLUDED_SELECTOR = '.home-banner, .about-banner, [role="dialog"], .notification-popover, .workspace-shell > aside'
 
 /**
  * Animation d'apparition au defilement pour tout le site.
