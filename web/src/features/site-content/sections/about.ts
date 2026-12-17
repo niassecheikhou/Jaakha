@@ -108,7 +108,7 @@ export const aboutSection: SectionDefinition<AboutContent> = {
     {
       kind: 'group',
       key: 'mission',
-      label: 'Section « Nos missions »',
+      label: 'Nos missions',
       fields: [
         { kind: 'text', key: 'pill', label: 'Etiquette' },
         { kind: 'text', key: 'title', label: 'Titre' },
@@ -131,7 +131,7 @@ export const aboutSection: SectionDefinition<AboutContent> = {
     {
       kind: 'group',
       key: 'values',
-      label: 'Section « Nos valeurs »',
+      label: 'Nos valeurs',
       fields: [
         { kind: 'text', key: 'title', label: 'Titre' },
         { kind: 'text', key: 'body', label: 'Texte' },
@@ -151,7 +151,7 @@ export const aboutSection: SectionDefinition<AboutContent> = {
     {
       kind: 'group',
       key: 'journey',
-      label: 'Section « Notre parcours »',
+      label: 'Notre parcours',
       fields: [
         { kind: 'text', key: 'title', label: 'Titre' },
         { kind: 'text', key: 'body', label: 'Texte' },

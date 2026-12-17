@@ -65,6 +65,7 @@ export function SiteContentManager({ activeSection, onDirtySectionsChange }: Sit
         description={definition.description}
         dirty={dirty}
         draft={draft}
+        saved={saved}
         fields={definition.fields}
         label={definition.label}
         previewPath={definition.previewPath}
@@ -89,6 +90,7 @@ type SectionEditorProps = {
   previewPath: string
   fields: AnyFieldSpec[]
   draft: ContentObject
+  saved: ContentObject
   dirty: boolean
   customized: boolean
   onChange: (next: ContentObject) => void
@@ -103,6 +105,7 @@ function SectionEditor({
   previewPath,
   fields,
   draft,
+  saved,
   dirty,
   customized,
   onChange,
@@ -112,6 +115,10 @@ function SectionEditor({
   const queryClient = useQueryClient()
   const toast = useToast()
   const [error, setError] = useState<ApiErrorState>(NO_ERROR)
+  // Onglets : une section de la page (champ de premier niveau : Banniere, Chiffres cles...) a la fois.
+  const [activeTab, setActiveTab] = useState(fields[0]?.key ?? '')
+  const activeField = fields.find((field) => field.key === activeTab) ?? fields[0]
+  const isTabModified = (key: string) => JSON.stringify(draft[key]) !== JSON.stringify(saved[key])
 
   const saveMutation = useMutation({
     mutationFn: () => siteContentApi.update(section, draft),
@@ -163,7 +170,42 @@ function SectionEditor({
           saveMutation.mutate()
         }}
       >
-        <ContentFieldsEditor fields={fields} idPrefix={`site-${section}`} value={draft} onChange={onChange} />
+        <div className="account-tabs content-editor-tabs" role="tablist" aria-label={`Sections de ${label}`}>
+          {fields.map((field) => (
+            <button
+              aria-controls={`site-${section}-tabpanel`}
+              aria-selected={activeField?.key === field.key}
+              className={activeField?.key === field.key ? 'active' : ''}
+              id={`site-${section}-tab-${field.key}`}
+              key={field.key}
+              role="tab"
+              tabIndex={activeField?.key === field.key ? 0 : -1}
+              type="button"
+              onClick={() => setActiveTab(field.key)}
+              onKeyDown={(event) => {
+                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+                const index = fields.findIndex((item) => item.key === activeField?.key)
+                const next = fields[(index + (event.key === 'ArrowRight' ? 1 : fields.length - 1)) % fields.length]
+                setActiveTab(next.key)
+                document.getElementById(`site-${section}-tab-${next.key}`)?.focus()
+              }}
+            >
+              {field.label}
+              {isTabModified(field.key) && <span className="workspace-subnav-mark" title="Modifications non enregistrees" />}
+            </button>
+          ))}
+        </div>
+        {activeField && (
+          <div
+            aria-labelledby={`site-${section}-tab-${activeField.key}`}
+            className="content-editor-tabpanel"
+            id={`site-${section}-tabpanel`}
+            role="tabpanel"
+          >
+            <ContentFieldsEditor fields={[activeField]} idPrefix={`site-${section}`} value={draft} onChange={onChange} />
+          </div>
+        )}
+        <p className="muted content-editor-note">« Enregistrer » publie toutes les sections modifiees de cette page.</p>
         <div className="content-editor-actions">
           <button className="button primary" disabled={!dirty || busy} type="submit">
             {saveMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}

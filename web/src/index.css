@@ -962,6 +962,46 @@ textarea:focus {
   display: grid;
   gap: 24px;
   min-width: 0;
+  /* Le menu ne depasse jamais l'ecran : s'il est plus long (sous-menus), il defile lui-meme. */
+  max-height: calc(100svh - 128px);
+  padding: 0 4px 12px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* Bouton de deconnexion en bas du menu lateral des espaces connectes. */
+.workspace-logout {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--danger);
+  background: var(--surface);
+  border: 1px solid rgba(180, 35, 24, 0.24);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 750;
+  text-align: left;
+}
+
+.workspace-logout:hover,
+.workspace-logout:focus-visible {
+  color: var(--white);
+  background: var(--danger);
+  border-color: var(--danger);
+  outline: none;
+}
+
+.workspace-logout .workspace-nav-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .workspace-user-card {
@@ -4640,6 +4680,8 @@ textarea:focus {
   .workspace-sidebar {
     position: static;
     gap: 14px;
+    max-height: none;
+    overflow: visible;
   }
 
   .workspace-user-card {
@@ -5151,6 +5193,35 @@ textarea:focus {
 .content-editor-fields {
   display: grid;
   gap: 14px;
+}
+
+.content-editor-tabs {
+  margin-bottom: 16px;
+}
+
+.content-editor-tabs button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.content-editor-tabs button.active .workspace-subnav-mark {
+  background: var(--white);
+}
+
+/* La section affichee dans l'onglet n'a pas besoin de son cadre : l'onglet en donne deja le titre. */
+.content-editor-tabpanel > .content-editor-fields > .content-editor-group {
+  padding: 0;
+  border: 0;
+}
+
+.content-editor-tabpanel > .content-editor-fields > .content-editor-group > legend {
+  display: none;
+}
+
+.content-editor-note {
+  margin: 14px 0 0;
+  font-size: 13px;
 }
 
 .content-editor-group {

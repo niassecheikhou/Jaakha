@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useLogout } from '../hooks/use-logout'
 import { UserAvatar } from './UserAvatar'
 
 /** Sous-menu d'un element : affiche sous son parent quand celui-ci est actif. */
@@ -40,6 +41,8 @@ export function WorkspaceShell<T extends string>({
   onSelect,
   onSelectSubItem,
 }: WorkspaceShellProps<T>) {
+  const logout = useLogout()
+
   return (
     <section className="workspace-shell">
       <aside className="workspace-sidebar" aria-label={`Navigation ${title}`}>
@@ -85,6 +88,12 @@ export function WorkspaceShell<T extends string>({
             )
           })}
         </nav>
+        <button className="workspace-logout" type="button" onClick={logout}>
+          <span className="workspace-nav-icon">
+            <LogoutIcon />
+          </span>
+          <span>Deconnexion</span>
+        </button>
       </aside>
       <div className="workspace-content">
         <div className="section-heading workspace-heading">
@@ -103,6 +112,15 @@ function ChevronIcon({ open }: { open: boolean }) {
   return (
     <svg aria-hidden="true" className={`workspace-nav-chevron ${open ? 'open' : ''}`} fill="none" viewBox="0 0 24 24">
       <path d="m9 6 6 6-6 6" />
+    </svg>
+  )
+}
+
+function LogoutIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="m16 17 5-5-5-5M21 12H9" />
     </svg>
   )
 }

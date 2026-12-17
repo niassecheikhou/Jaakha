@@ -150,7 +150,7 @@ export const homeSection: SectionDefinition<HomeContent> = {
     {
       kind: 'group',
       key: 'services',
-      label: 'Section « Nos services »',
+      label: 'Nos services',
       fields: [
         { kind: 'text', key: 'eyebrow', label: 'Sur-titre' },
         { kind: 'text', key: 'title', label: 'Titre' },
@@ -172,7 +172,7 @@ export const homeSection: SectionDefinition<HomeContent> = {
     {
       kind: 'group',
       key: 'vision',
-      label: 'Section « Vision »',
+      label: 'Vision',
       fields: [
         { kind: 'text', key: 'eyebrow', label: 'Sur-titre' },
         { kind: 'text', key: 'title', label: 'Titre' },
@@ -182,7 +182,7 @@ export const homeSection: SectionDefinition<HomeContent> = {
     {
       kind: 'group',
       key: 'steps',
-      label: 'Section « Comment ca marche »',
+      label: 'Comment ca marche',
       fields: [
         { kind: 'text', key: 'eyebrow', label: 'Sur-titre' },
         { kind: 'text', key: 'title', label: 'Titre' },
@@ -192,7 +192,7 @@ export const homeSection: SectionDefinition<HomeContent> = {
     {
       kind: 'group',
       key: 'partners',
-      label: 'Section « Partenaires »',
+      label: 'Partenaires',
       fields: [
         { kind: 'text', key: 'eyebrow', label: 'Sur-titre' },
         { kind: 'text', key: 'title', label: 'Titre' },
@@ -202,7 +202,7 @@ export const homeSection: SectionDefinition<HomeContent> = {
     {
       kind: 'group',
       key: 'testimonials',
-      label: 'Section « Temoignages »',
+      label: 'Temoignages',
       fields: [
         { kind: 'text', key: 'eyebrow', label: 'Sur-titre' },
         { kind: 'text', key: 'title', label: 'Titre' },

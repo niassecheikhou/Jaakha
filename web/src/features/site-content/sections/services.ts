@@ -108,7 +108,7 @@ export const servicesSection: SectionDefinition<ServicesContent> = {
     {
       kind: 'group',
       key: 'offers',
-      label: 'Section « Offres »',
+      label: 'Offres',
       fields: [
         { kind: 'text', key: 'eyebrow', label: 'Sur-titre' },
         { kind: 'text', key: 'title', label: 'Titre' },
@@ -136,7 +136,7 @@ export const servicesSection: SectionDefinition<ServicesContent> = {
     {
       kind: 'group',
       key: 'values',
-      label: 'Section « Valeurs »',
+      label: 'Valeurs',
       fields: [
         { kind: 'text', key: 'eyebrow', label: 'Sur-titre' },
         { kind: 'text', key: 'title', label: 'Titre' },
@@ -155,7 +155,7 @@ export const servicesSection: SectionDefinition<ServicesContent> = {
     {
       kind: 'group',
       key: 'mission',
-      label: 'Section « Mission »',
+      label: 'Mission',
       fields: [
         { kind: 'text', key: 'eyebrow', label: 'Sur-titre' },
         { kind: 'text', key: 'title', label: 'Titre' },
@@ -165,7 +165,7 @@ export const servicesSection: SectionDefinition<ServicesContent> = {
     {
       kind: 'group',
       key: 'vision',
-      label: 'Section « Vision »',
+      label: 'Vision',
       fields: [
         { kind: 'text', key: 'eyebrow', label: 'Sur-titre' },
         { kind: 'text', key: 'title', label: 'Titre' },

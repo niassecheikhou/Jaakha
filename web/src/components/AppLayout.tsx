@@ -5,14 +5,15 @@ import logoJaankhaDark from '../assets/logofond.png'
 import logoJaankha from '../assets/logojaankha.png'
 import { useSiteContent } from '../features/site-content/use-site-content'
 import { useAuth } from '../hooks/use-auth'
+import { useLogout } from '../hooks/use-logout'
 import { useScrollReveal } from '../hooks/use-scroll-reveal'
 import { getApiError, notificationsApi } from '../services/api'
 import { isAdministrationRole } from '../utils/roles'
 import { useToast } from './toast-context'
 
 export function AppLayout() {
-  const { user, logout } = useAuth()
-  const toast = useToast()
+  const { user } = useAuth()
+  const logout = useLogout()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const scrolled = useScrolled()
   const layout = useSiteContent('layout')
@@ -26,7 +27,6 @@ export function AppLayout() {
   function handleLogout() {
     closeMobileMenu()
     logout()
-    toast.success('Deconnexion reussie', 'Ta session a ete fermee.')
   }
 
   return (
