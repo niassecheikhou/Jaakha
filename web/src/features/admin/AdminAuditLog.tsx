@@ -24,6 +24,8 @@ const auditActionLabels: Record<AuditAction, string> = {
   RESERVATION_CREEE: 'Reservation creee',
   RESERVATION_STATUT: 'Statut de reservation',
   AVIS_PUBLIE: 'Avis publie',
+  CONTENU_SITE_MODIFIE: 'Contenu du site modifie',
+  CONTENU_SITE_REINITIALISE: 'Contenu du site reinitialise',
 }
 
 const roles: Role[] = ['SUPER_ADMIN', 'ADMIN', 'EMPLOYEUR', 'PRESTATAIRE']

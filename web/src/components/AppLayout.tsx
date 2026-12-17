@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import logoJaankhaDark from '../assets/logofond.png'
 import logoJaankha from '../assets/logojaankha.png'
+import { useSiteContent } from '../features/site-content/use-site-content'
 import { useAuth } from '../hooks/use-auth'
 import { useScrollReveal } from '../hooks/use-scroll-reveal'
 import { getApiError, notificationsApi } from '../services/api'
@@ -14,6 +15,7 @@ export function AppLayout() {
   const toast = useToast()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const scrolled = useScrolled()
+  const layout = useSiteContent('layout')
   const contentRef = useRef<HTMLElement>(null)
   useScrollReveal(contentRef)
 
@@ -59,8 +61,8 @@ export function AppLayout() {
               <ChatIcon />
             </span>
             <span className="topbar-contact-text">
-              <small>Une question ?</small>
-              <strong>Contactez-nous</strong>
+              <small>{layout.header.contactPrompt}</small>
+              <strong>{layout.header.contactLabel}</strong>
             </span>
           </NavLink>
           {user ? (
@@ -92,7 +94,7 @@ export function AppLayout() {
             <div className="footer-logo">
               <img src={logoJaankhaDark} alt="Jaankha" />
             </div>
-            <p>Votre partenaire pour des services a domicile fiables au Senegal.</p>
+            <p>{layout.footer.tagline}</p>
           </div>
           <nav className="footer-column" aria-label="Produits">
             <h2>Produits</h2>
@@ -113,10 +115,10 @@ export function AppLayout() {
             <NavLink to="/contact">Contact</NavLink>
           </nav>
           <div className="footer-bottom">
-            <span>© 2026 Jaankha. Tous droits reserves.</span>
+            <span>{layout.footer.copyright}</span>
             <div>
-              <span>SN&nbsp; Senegal</span>
-              <span>DKR&nbsp; Dakar</span>
+              <span>{layout.footer.country}</span>
+              <span>{layout.footer.city}</span>
             </div>
           </div>
         </div>

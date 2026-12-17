@@ -17,11 +17,13 @@ import {
   DashboardIcon,
   HourglassIcon,
   MailIcon,
+  PageEditIcon,
   ProfilePendingIcon,
   UsersIcon,
 } from './AdminIcons'
 import { BookingMetricCard, BookingsManagement, DashboardOverview } from './AdminBookings'
 import { AdminContactMessages } from './AdminContactMessages'
+import { SiteContentManager } from '../site-content/SiteContentManager'
 import { AdminProfilePanel } from './AdminProfilePanel'
 import { ProfileIcon } from '../employer/EmployerIcons'
 import { ProviderProfilesReview } from './AdminProviders'
@@ -203,6 +205,7 @@ export function AdminDashboard() {
             icon: <MailIcon />,
             badge: contactMessages.length.toLocaleString('fr-FR'),
           },
+          { id: 'site-content' as const, label: 'Contenu du site', icon: <PageEditIcon /> },
         ]
       : []),
     {
@@ -340,6 +343,7 @@ export function AdminDashboard() {
           <AdminAuditLog users={usersQuery.data ?? []} />
         </div>
       )}
+      {activeMenu === 'site-content' && isSuperAdmin && <SiteContentManager />}
       {activeMenu === 'contact' && isSuperAdmin && (
         <div className="dashboard-grid">
           <AdminContactMessages

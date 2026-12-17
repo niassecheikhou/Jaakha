@@ -5067,3 +5067,100 @@ textarea:focus {
     animation: none;
   }
 }
+
+/* --- Editeur du contenu du site (tableau de bord du super administrateur) --- */
+.content-editor-header {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.content-editor-header h2 {
+  margin: 0 0 4px;
+}
+
+.content-editor-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.content-editor-group {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.content-editor-group legend {
+  padding: 0 8px;
+  color: var(--primary-dark);
+  font-weight: 800;
+}
+
+.content-editor-text {
+  display: grid;
+  gap: 6px;
+}
+
+.content-editor-text > span {
+  color: var(--primary-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.content-editor-item {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+}
+
+.content-editor-item-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.content-editor-item-actions {
+  display: flex;
+  gap: 14px;
+}
+
+.content-editor-remove {
+  color: var(--danger);
+}
+
+.content-editor-add {
+  justify-self: start;
+}
+
+.content-editor-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 14px 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .content-editor-header {
+    flex-direction: column;
+  }
+
+  .content-editor-actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
