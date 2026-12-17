@@ -4,7 +4,7 @@ import { PasswordInput } from '../../components/PasswordInput'
 import { useToast } from '../../components/toast-context'
 import { getApiError } from '../../services/api'
 import { emailPattern, emailPatternHint } from '../../utils/validation'
-import type { AdminCreateUserPayload, CreatableRole, User } from '../../types/api'
+import type { AdminCreateUserPayload, CreatableRole, Gender, User } from '../../types/api'
 import { displayRole } from './admin-utils'
 
 // allowAdmin : le super administrateur peut aussi creer des comptes administrateur.
@@ -22,6 +22,7 @@ export function CreateUserForm({
   const [phone, setPhone] = useState('+22177')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState<CreatableRole>('EMPLOYEUR')
+  const [gender, setGender] = useState<Gender | ''>('')
   const [error, setError] = useState({ message: '', fields: {} })
   const [successMessage, setSuccessMessage] = useState('')
   const toast = useToast()
@@ -31,12 +32,13 @@ export function CreateUserForm({
     setError({ message: '', fields: {} })
     setSuccessMessage('')
     try {
-      const user = await onCreate({ fullName, email, phone, password, role })
+      const user = await onCreate({ fullName, email, phone, password, role, gender: gender || undefined })
       setFullName('')
       setEmail('')
       setPhone('+22177')
       setPassword('')
       setRole('EMPLOYEUR')
+      setGender('')
       setSuccessMessage(`Compte cree pour ${user.fullName}.`)
       toast.success('Compte cree', `Le compte ${user.fullName} a ete cree avec le role ${displayRole(user.role)}.`)
     } catch (caughtError) {
@@ -84,6 +86,14 @@ export function CreateUserForm({
           pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{6,}$"
           required
         />
+      </label>
+      <label>
+        Sexe (facultatif)
+        <select value={gender} onChange={(event) => setGender(event.target.value as Gender | '')}>
+          <option value="">Non precise</option>
+          <option value="FEMME">Femme</option>
+          <option value="HOMME">Homme</option>
+        </select>
       </label>
       <label>
         Role

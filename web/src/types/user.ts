@@ -1,3 +1,4 @@
+import type { Gender } from './gender'
 import type { Role } from './role'
 
 export type User = {
@@ -22,4 +23,6 @@ export type User = {
   // Date d'inscription (ISO-8601).
   createdAt: string | null
   address: string | null
+  // Sexe declare (null si non renseigne).
+  gender: Gender | null
 }

@@ -25,6 +25,9 @@ public record RegisterRequest(
                 message = "Le mot de passe doit contenir au moins 6 caracteres, une majuscule, une minuscule, un chiffre et un caractere special."
         ) String password,
 
-        @Pattern(regexp = "EMPLOYEUR|PRESTATAIRE", message = "Le role doit etre EMPLOYEUR ou PRESTATAIRE.") String role
+        @Pattern(regexp = "EMPLOYEUR|PRESTATAIRE", message = "Le role doit etre EMPLOYEUR ou PRESTATAIRE.") String role,
+        // Sexe declare (FEMME ou HOMME) : choisit l'avatar affiche a la place de la photo sur les pages publiques.
+        @NotBlank(message = "Le sexe est obligatoire.")
+        @Pattern(regexp = ValidationPatterns.GENDER, message = ValidationPatterns.GENDER_MESSAGE) String gender
 ) {
 }

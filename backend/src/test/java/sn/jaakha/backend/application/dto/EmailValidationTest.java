@@ -71,11 +71,11 @@ class EmailValidationTest {
     }
 
     private RegisterRequest register(String email) {
-        return new RegisterRequest("Awa Diop Test", email, "+221771234567", "Abc-123!", "EMPLOYEUR");
+        return new RegisterRequest("Awa Diop Test", email, "+221771234567", "Abc-123!", "EMPLOYEUR", "FEMME");
     }
 
     private AdminCreateUserRequest adminCreate(String email) {
-        return new AdminCreateUserRequest("Awa Diop Test", email, "+221771234567", "Abc-123!", "EMPLOYEUR");
+        return new AdminCreateUserRequest("Awa Diop Test", email, "+221771234567", "Abc-123!", "EMPLOYEUR", null);
     }
 
     private ContactMessageRequest contact(String email) {

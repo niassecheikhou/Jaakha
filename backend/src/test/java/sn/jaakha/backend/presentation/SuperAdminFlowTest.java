@@ -175,6 +175,6 @@ class SuperAdminFlowTest {
 
     private String createBody(String fullName, String email, String phone, String role) {
         return "{\"fullName\":\"" + fullName + "\",\"email\":\"" + email + "\",\"phone\":\"" + phone
-                + "\",\"password\":\"" + PASSWORD + "\",\"role\":\"" + role + "\"}";
+                + "\",\"password\":\"" + PASSWORD + "\",\"role\":\"" + role + "\",\"gender\":\"HOMME\"}";
     }
 }

@@ -12,6 +12,11 @@ public final class ValidationPatterns {
 
     public static final String EMAIL_MESSAGE = "L'email doit etre valide, par exemple nom@gmail.com.";
 
+    /** Sexe d'un compte : choisit l'avatar affiche sur les pages publiques. */
+    public static final String GENDER = "FEMME|HOMME";
+    public static final String OPTIONAL_GENDER = "^$|FEMME|HOMME";
+    public static final String GENDER_MESSAGE = "Le sexe doit etre FEMME ou HOMME.";
+
     private ValidationPatterns() {
     }
 }

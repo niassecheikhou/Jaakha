@@ -1183,6 +1183,20 @@ textarea:focus {
   font-size: 28px;
 }
 
+/* Avatar public d'un prestataire (femme, homme ou neutre) : remplace la photo reelle. */
+.provider-avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-muted);
+}
+
+.provider-service-content .provider-service-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .photo-upload {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);

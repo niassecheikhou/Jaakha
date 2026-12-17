@@ -29,6 +29,8 @@ public record AccountProfileRequest(
         ) String guardianPhone,
 
         // Optionnelle : absente (null), l'adresse deja enregistree est conservee.
-        @Size(max = 255, message = "L'adresse ne doit pas depasser 255 caracteres.") String address
+        @Size(max = 255, message = "L'adresse ne doit pas depasser 255 caracteres.") String address,
+        // Sexe (FEMME ou HOMME), facultatif : vide, la valeur deja enregistree est conservee.
+        @Pattern(regexp = ValidationPatterns.OPTIONAL_GENDER, message = ValidationPatterns.GENDER_MESSAGE) String gender
 ) {
 }

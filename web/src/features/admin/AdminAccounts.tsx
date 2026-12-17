@@ -87,6 +87,7 @@ export function UserDetailPanel({
         <dl className="user-detail-grid">
           <div><dt>Nom complet</dt><dd>{user.fullName || 'Non renseigne'}</dd></div>
           <div><dt>Telephone</dt><dd>{user.phone || 'Non renseigne'}</dd></div>
+          <div><dt>Sexe</dt><dd>{user.gender === 'FEMME' ? 'Femme' : user.gender === 'HOMME' ? 'Homme' : 'Non renseigne'}</dd></div>
           <div><dt>{isAdmin ? 'Localisation' : 'Zone'}</dt><dd>{user.zone || 'Non renseignee'}</dd></div>
           {isAdmin && <div className="span-2"><dt>Adresse</dt><dd>{user.address || 'Non renseignee'}</dd></div>}
           {isProvider && (

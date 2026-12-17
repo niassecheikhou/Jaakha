@@ -9,9 +9,9 @@ Projet de soutenance de Licence en Génie Logiciel.
 ## Structure du dépôt
 - `backend/` : API REST Spring Boot (Java, Maven via `mvnw`). Code dans `backend/src/`
 - `web/` : application web React + TypeScript + Vite. Code dans `web/src/`
-- `mobile/` : application React Native avec Expo (TypeScript, Expo Router dans `mobile/app/`).
-  Encore au stade du template Expo. Ce dossier est un dépôt git séparé, avec son propre
-  `mobile/CLAUDE.md` et `mobile/AGENTS.md` : les lire avant de toucher au mobile.
+- `mobile/` : application React Native avec Expo (TypeScript, Expo Router dans `mobile/app/`), branchee sur
+  la meme API que le web : espaces employeur, prestataire et administration (voir `mobile/README.md`).
+  Lire `mobile/CLAUDE.md` et `mobile/AGENTS.md` avant de toucher au mobile.
 - `.github/workflows/` : `ci.yml` (backend, web, stack Docker + tests de fumee, job `CI OK` obligatoire
   pour fusionner sur main) et `deploy.yml` (CI puis images GHCR puis deploy hooks staging/production)
 - `data/`, `backend/data/` : données locales (ne pas modifier sans demande)
@@ -23,7 +23,7 @@ Projet de soutenance de Licence en Génie Logiciel.
 ## Commandes (Windows / PowerShell)
 - Backend : `cd backend; .\mvnw.cmd spring-boot:run` — tests : `.\mvnw.cmd test`
 - Web : `cd web; npm install; npm run dev` — build : `npm run build` — lint : `npm run lint`
-- Mobile : `cd mobile; npm install; npx expo start` — lint : `npm run lint`
+- Mobile : `cd mobile; npm install; npx expo start` — lint : `npm run lint` — types : `npm run typecheck`
 - Tout le projet : `docker compose up --build` (depuis la racine) ; web sur http://localhost:8081
   - tests de fumee : `bash .github/scripts/smoke-test.sh http://localhost:8081 http://localhost:8080`
 

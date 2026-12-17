@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -21,6 +22,7 @@ import sn.jaakha.backend.application.dto.AccountProfileResponse;
 import sn.jaakha.backend.domain.enums.IdentityDocumentSide;
 import sn.jaakha.backend.domain.model.AccountProfile;
 import sn.jaakha.backend.domain.repository.AccountProfileRepository;
+import sn.jaakha.backend.infrastructure.persistence.UserAccountRepository;
 import sn.jaakha.backend.infrastructure.storage.StorageService;
 
 @ExtendWith(MockitoExtension.class)
@@ -32,6 +34,8 @@ class AccountProfileServiceTest {
     private AccountProfileRepository accountProfileRepository;
     @Mock
     private StorageService storageService;
+    @Mock
+    private UserAccountRepository userAccountRepository;
 
     @InjectMocks
     private AccountProfileService accountProfileService;
@@ -48,11 +52,35 @@ class AccountProfileServiceTest {
         when(accountProfileRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         AccountProfileResponse response = accountProfileService.saveMine(OWNER, new AccountProfileRequest(
-                "Bio", "Dakar", new BigDecimal("50000"), 2, List.of("menage"), "Tuteur Test", "+221771234567", null
+                "Bio", "Dakar", new BigDecimal("50000"), 2, List.of("menage"), "Tuteur Test", "+221771234567", null, null
         ));
 
         assertThat(response.photoUrl()).isEqualTo(PHOTO);
         assertThat(profile.getPhotoUrl()).isEqualTo(PHOTO);
+    }
+
+    @Test
+    void savingTheDossierWithAGenderUpdatesTheAccount() {
+        when(accountProfileRepository.findByOwnerKey(OWNER)).thenReturn(Optional.of(new AccountProfile(OWNER)));
+        when(accountProfileRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        accountProfileService.saveMine(OWNER, dossier("HOMME"));
+
+        verify(userAccountRepository).updateGender(UUID.fromString(OWNER), "HOMME");
+    }
+
+    @Test
+    void savingTheDossierWithoutGenderKeepsTheStoredOne() {
+        when(accountProfileRepository.findByOwnerKey(OWNER)).thenReturn(Optional.of(new AccountProfile(OWNER)));
+        when(accountProfileRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        accountProfileService.saveMine(OWNER, dossier(""));
+
+        verify(userAccountRepository, never()).updateGender(any(), any());
+    }
+
+    private AccountProfileRequest dossier(String gender) {
+        return new AccountProfileRequest("Bio", "Dakar", null, 0, List.of(), "", "", null, gender);
     }
 
     @Test

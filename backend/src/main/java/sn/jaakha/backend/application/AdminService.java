@@ -89,7 +89,8 @@ public class AdminService {
                     role,
                     // Tout nouveau compte (administrateur compris) attend la validation de son dossier.
                     false,
-                    actor.id()
+                    actor.id(),
+                    request.gender() == null || request.gender().isBlank() ? null : request.gender()
             );
         } catch (DataIntegrityViolationException exception) {
             throw new ConflictException("Un compte existe deja avec cet email ou ce numero de telephone.");

@@ -43,12 +43,12 @@ check "route admin sans token -> 401" 401 "$(status "$WEB_URL/api/admin/users")"
 SUFFIX="$(date +%s)$RANDOM"
 PHONE="+22177$(printf '%07d' $((10#${SUFFIX: -7})))"
 REGISTER_BODY=$(cat <<JSON
-{"fullName":"Test Fumee CI","email":"ci-$SUFFIX@jaankha.test","phone":"$PHONE","password":"Ci-Test1!","role":"EMPLOYEUR"}
+{"fullName":"Test Fumee CI","email":"ci-$SUFFIX@jaankha.test","phone":"$PHONE","password":"Ci-Test1!","role":"EMPLOYEUR","gender":"FEMME"}
 JSON
 )
 check "inscription avec email sans extension (nom@gm) -> 400" 400 \
   "$(status -X POST "$WEB_URL/api/auth/register" -H 'Content-Type: application/json' \
-    -d "{\"fullName\":\"Test Email\",\"email\":\"ffffffff@gm\",\"phone\":\"$PHONE\",\"password\":\"Ci-Test1!\",\"role\":\"EMPLOYEUR\"}")"
+    -d "{\"fullName\":\"Test Email\",\"email\":\"ffffffff@gm\",\"phone\":\"$PHONE\",\"password\":\"Ci-Test1!\",\"role\":\"EMPLOYEUR\",\"gender\":\"FEMME\"}")"
 REGISTER_RESPONSE=$(curl -s -w '\n%{http_code}' -X POST "$WEB_URL/api/auth/register" \
   -H 'Content-Type: application/json' -d "$REGISTER_BODY")
 check "inscription /api/auth/register" 201 "$(tail -n1 <<<"$REGISTER_RESPONSE")"

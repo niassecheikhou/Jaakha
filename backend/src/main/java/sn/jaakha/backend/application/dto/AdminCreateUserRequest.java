@@ -26,6 +26,8 @@ public record AdminCreateUserRequest(
         ) String password,
 
         // ADMIN est accepte ici mais reserve au super administrateur (controle dans AdminService).
-        @Pattern(regexp = "EMPLOYEUR|PRESTATAIRE|ADMIN", message = "Le role doit etre EMPLOYEUR, PRESTATAIRE ou ADMIN.") String role
+        @Pattern(regexp = "EMPLOYEUR|PRESTATAIRE|ADMIN", message = "Le role doit etre EMPLOYEUR, PRESTATAIRE ou ADMIN.") String role,
+        // Sexe (FEMME ou HOMME), facultatif : vide, la valeur deja enregistree est conservee.
+        @Pattern(regexp = ValidationPatterns.OPTIONAL_GENDER, message = ValidationPatterns.GENDER_MESSAGE) String gender
 ) {
 }
