@@ -4,6 +4,11 @@ import { type RefObject, useEffect } from 'react'
 const BLOCK_SELECTOR = 'section, article, .panel'
 // Zones jamais animees : banniere d'accueil (deja visible), fenetres modales et menus flottants.
 const EXCLUDED_SELECTOR = '.home-banner, .about-banner, [role="dialog"], .notification-popover, .workspace-shell > aside'
+// Elements decales les uns apres les autres dans un bloc : cartes et elements de liste.
+const STAGGER_SELECTOR = 'article, li'
+// Chiffres cles animes en compteur (ex. « 500+ » compte de 0 a 500, « 4,8/5 » de 0 a 4,8).
+const COUNTER_SELECTOR = '.stats-band strong, .about-stats strong'
+const COUNTER_DURATION_MS = 1600
 
 /**
  * Animation d'apparition au defilement pour tout le site.
@@ -24,6 +29,7 @@ export function useScrollReveal(containerRef: RefObject<HTMLElement | null>) {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-visible')
+            entry.target.querySelectorAll(COUNTER_SELECTOR).forEach(animateCounter)
             observer.unobserve(entry.target)
           }
         }
@@ -41,11 +47,11 @@ export function useScrollReveal(containerRef: RefObject<HTMLElement | null>) {
       container.querySelectorAll(BLOCK_SELECTOR).forEach((element) => {
         if (element.classList.contains('reveal') || !isTopLevelBlock(element)) return
         element.classList.add('reveal')
-        // Index des cartes dans leur grille, pour un leger decalage (plafonne a 6).
-        element.querySelectorAll('article').forEach((card) => {
-          const siblings = card.parentElement ? Array.from(card.parentElement.children) : [card]
-          const index = Math.min(siblings.indexOf(card), 6)
-          ;(card as HTMLElement).style.setProperty('--reveal-index', String(index))
+        // Rang de chaque carte ou element de liste parmi ses voisins, pour le decalage (plafonne a 8).
+        element.querySelectorAll(STAGGER_SELECTOR).forEach((item) => {
+          const siblings = item.parentElement ? Array.from(item.parentElement.children) : [item]
+          const index = Math.min(siblings.indexOf(item), 8)
+          ;(item as HTMLElement).style.setProperty('--reveal-index', String(index))
         })
         observer.observe(element)
       })
@@ -66,4 +72,41 @@ export function useScrollReveal(containerRef: RefObject<HTMLElement | null>) {
       observer.disconnect()
     }
   }, [containerRef])
+}
+
+const COUNTER_PATTERN = /^(\d+(?:[.,]\d+)?)(.*)$/s
+
+/**
+ * Fait defiler un chiffre cle de 0 jusqu'a sa valeur. Seul le noeud texte existant est modifie
+ * (React garde la main dessus) ; si React change le texte pendant l'animation, elle s'arrete.
+ */
+function animateCounter(element: Element) {
+  const child = element.firstChild
+  if (!(child instanceof Text) || child !== element.lastChild) return
+  const node: Text = child
+  const original = node.nodeValue ?? ''
+  const match = COUNTER_PATTERN.exec(original.trim())
+  if (!match) return
+  const [, numberText, suffix] = match
+  const separator = numberText.includes(',') ? ',' : '.'
+  const decimals = numberText.split(/[.,]/)[1]?.length ?? 0
+  const target = Number(numberText.replace(',', '.'))
+  if (!Number.isFinite(target) || target === 0) return
+
+  const start = performance.now()
+  let written = original
+  const format = (value: number) => value.toFixed(decimals).replace('.', separator) + suffix
+
+  function step(now: number) {
+    if (node.nodeValue !== written) return
+    const progress = Math.min((now - start) / COUNTER_DURATION_MS, 1)
+    const eased = 1 - Math.pow(1 - progress, 3)
+    written = progress < 1 ? format(target * eased) : original
+    node.nodeValue = written
+    if (progress < 1) requestAnimationFrame(step)
+  }
+
+  written = format(0)
+  node.nodeValue = written
+  requestAnimationFrame(step)
 }

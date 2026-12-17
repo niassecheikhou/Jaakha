@@ -4595,12 +4595,17 @@ textarea:focus {
 }
 
 /* --- Animations au defilement (classes posees par le hook useScrollReveal) --- */
+:root {
+  --reveal-ease: cubic-bezier(0.16, 0.84, 0.3, 1);
+}
+
+/* 1. Chaque bloc monte et apparait */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(64px) scale(0.98);
   transition:
-    opacity 700ms ease,
-    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 900ms ease,
+    transform 1000ms var(--reveal-ease);
 }
 
 .reveal.is-visible {
@@ -4608,17 +4613,74 @@ textarea:focus {
   transform: none;
 }
 
-/* Les cartes d'un bloc arrivent l'une apres l'autre ; « backwards » libere la transformation
+/* 2. Titres en cascade : sur-titre, titre, texte d'introduction puis trait */
+.reveal.is-visible :is(.eyebrow, .about-eyebrow, h1, h2):not(article *) {
+  animation: reveal-rise 800ms var(--reveal-ease) 120ms backwards;
+}
+
+.reveal.is-visible :is(h1, h2):not(article *) {
+  animation-delay: 220ms;
+}
+
+.reveal.is-visible :is(.center-heading, .about-heading, .services-section-heading, .contact-hero) > p:not(.eyebrow, .about-eyebrow) {
+  animation: reveal-rise 800ms var(--reveal-ease) 340ms backwards;
+}
+
+.reveal.is-visible .about-divider {
+  animation: reveal-grow 700ms var(--reveal-ease) 480ms backwards;
+}
+
+/* 3. Mises en page en deux colonnes : chaque cote glisse depuis son bord */
+.reveal.is-visible :is(.vision-section > :first-child, .about-mission-media, .services-hero-copy, .contact-map, .about-values-column:first-child) {
+  animation: reveal-from-left 1000ms var(--reveal-ease) 150ms backwards;
+}
+
+.reveal.is-visible :is(.vision-section > p, .about-mission-copy, .services-hero-media, .contact-form, .about-values-column:nth-child(2)) {
+  animation: reveal-from-right 1000ms var(--reveal-ease) 250ms backwards;
+}
+
+.reveal.is-visible .about-award {
+  animation: reveal-pop 900ms var(--reveal-ease) 350ms backwards;
+}
+
+/* 4. Images : leger zoom arriere a l'apparition */
+.reveal.is-visible img:not(article img, .partner-logo img) {
+  animation: reveal-zoom 1400ms var(--reveal-ease) 100ms backwards;
+}
+
+/* 5. Cartes et listes : arrivent l'une apres l'autre ; « backwards » libere la transformation
    a la fin, pour ne pas bloquer les effets de survol des cartes. */
 .reveal.is-visible article {
-  animation: reveal-card 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  animation-delay: calc(var(--reveal-index, 0) * 90ms);
+  animation: reveal-card 850ms var(--reveal-ease) backwards;
+  animation-delay: calc(200ms + var(--reveal-index, 0) * 130ms);
+}
+
+.reveal.is-visible li {
+  animation: reveal-rise 700ms var(--reveal-ease) backwards;
+  animation-delay: calc(300ms + var(--reveal-index, 0) * 110ms);
+}
+
+/* 6. Chiffres cles : petit rebond pendant le compteur */
+.reveal.is-visible :is(.stats-band, .about-stats) > div {
+  animation: reveal-pop 800ms var(--reveal-ease) backwards;
+}
+
+.reveal.is-visible :is(.stats-band, .about-stats) > div:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.reveal.is-visible :is(.stats-band, .about-stats) > div:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.reveal.is-visible :is(.stats-band, .about-stats) > div:nth-child(4) {
+  animation-delay: 360ms;
 }
 
 @keyframes reveal-card {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(48px) scale(0.94);
   }
 
   to {
@@ -4627,36 +4689,146 @@ textarea:focus {
   }
 }
 
-/* Entree de la banniere d'accueil au chargement : texte puis photo. */
-.home-banner-copy > * {
-  animation: reveal-card 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.home-banner-copy > :nth-child(2) {
-  animation-delay: 90ms;
+@keyframes reveal-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.home-banner-copy > :nth-child(3) {
-  animation-delay: 180ms;
+@keyframes reveal-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(90px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.home-banner-copy > :nth-child(4) {
-  animation-delay: 270ms;
+@keyframes reveal-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal-zoom {
+  from {
+    opacity: 0.4;
+    transform: scale(1.18);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes reveal-grow {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Entree des bannieres (accueil et A propos) au chargement : textes en cascade puis photo. */
+:is(.home-banner-copy, .about-banner-inner) > * {
+  animation: reveal-rise 900ms var(--reveal-ease) backwards;
+}
+
+:is(.home-banner-copy, .about-banner-inner) > :nth-child(2) {
+  animation-delay: 120ms;
+}
+
+:is(.home-banner-copy, .about-banner-inner) > :nth-child(3) {
+  animation-delay: 240ms;
+}
+
+:is(.home-banner-copy, .about-banner-inner) > :nth-child(4) {
+  animation-delay: 360ms;
+}
+
+:is(.home-banner-copy, .about-banner-inner) > :nth-child(5) {
+  animation-delay: 480ms;
 }
 
 .home-banner-visual {
-  animation: banner-visual-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms backwards;
+  animation: banner-visual-in 1100ms var(--reveal-ease) 200ms backwards;
+}
+
+.home-banner-bubble {
+  animation: reveal-pop 800ms var(--reveal-ease) backwards;
+}
+
+.home-banner-bubble-top {
+  animation-delay: 700ms;
+}
+
+.home-banner-bubble-main {
+  animation-delay: 850ms;
+}
+
+.home-banner-bubble-bottom {
+  animation-delay: 1000ms;
 }
 
 @keyframes banner-visual-in {
   from {
     opacity: 0;
-    transform: scale(0.92);
+    transform: scale(0.85) rotate(-6deg);
   }
 
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Clin d'oeil des etoiles decoratives des bannieres */
+.home-banner-sparkles,
+.about-sparkles {
+  animation: sparkle-twinkle 4s ease-in-out infinite;
+}
+
+@keyframes sparkle-twinkle {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.94) rotate(4deg);
   }
 }
 
@@ -4667,9 +4839,12 @@ textarea:focus {
     transition: none;
   }
 
-  .reveal.is-visible article,
-  .home-banner-copy > *,
-  .home-banner-visual {
+  .reveal.is-visible *,
+  :is(.home-banner-copy, .about-banner-inner) > *,
+  .home-banner-visual,
+  .home-banner-bubble,
+  .home-banner-sparkles,
+  .about-sparkles {
     animation: none;
   }
 }
