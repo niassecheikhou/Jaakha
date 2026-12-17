@@ -96,7 +96,8 @@ jobs:
       - name: Declencher le deploiement chez l'hebergeur
         env:
           # Secrets a definir dans Settings > Environments > staging / production.
-          # Render et Railway fournissent une URL "deploy hook" a appeler en POST.
+          # Render fournit une URL "deploy hook" a appeler en POST. Railway n'en a pas : il redeploie
+          # lui-meme depuis main apres la CI ("Wait for CI"), voir docs/deploiement-railway.md.
           BACKEND_DEPLOY_HOOK_URL: ${{ secrets.BACKEND_DEPLOY_HOOK_URL }}
           WEB_DEPLOY_HOOK_URL: ${{ secrets.WEB_DEPLOY_HOOK_URL }}
         run: |
