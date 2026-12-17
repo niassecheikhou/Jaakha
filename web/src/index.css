@@ -4987,3 +4987,83 @@ textarea:focus {
 .app-error-screen .button {
   justify-self: start;
 }
+
+/* --- Animations au defilement (classes posees par le hook useScrollReveal) --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 700ms ease,
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Les cartes d'un bloc arrivent l'une apres l'autre ; « backwards » libere la transformation
+   a la fin, pour ne pas bloquer les effets de survol des cartes. */
+.reveal.is-visible article {
+  animation: reveal-card 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--reveal-index, 0) * 90ms);
+}
+
+@keyframes reveal-card {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Entree de la banniere d'accueil au chargement : texte puis photo. */
+.home-banner-copy > * {
+  animation: reveal-card 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.home-banner-copy > :nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.home-banner-copy > :nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.home-banner-copy > :nth-child(4) {
+  animation-delay: 270ms;
+}
+
+.home-banner-visual {
+  animation: banner-visual-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms backwards;
+}
+
+@keyframes banner-visual-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .reveal.is-visible article,
+  .home-banner-copy > *,
+  .home-banner-visual {
+    animation: none;
+  }
+}

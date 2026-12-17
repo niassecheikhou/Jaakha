@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import logoJaankhaDark from '../assets/logofond.png'
 import logoJaankha from '../assets/logojaankha.png'
 import { useAuth } from '../hooks/use-auth'
+import { useScrollReveal } from '../hooks/use-scroll-reveal'
 import { getApiError, notificationsApi } from '../services/api'
 import { isAdministrationRole } from '../utils/roles'
 import { useToast } from './toast-context'
@@ -13,6 +14,8 @@ export function AppLayout() {
   const toast = useToast()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const scrolled = useScrolled()
+  const contentRef = useRef<HTMLElement>(null)
+  useScrollReveal(contentRef)
 
   function closeMobileMenu() {
     setMobileMenuOpen(false)
@@ -80,7 +83,7 @@ export function AppLayout() {
           )}
         </div>
       </header>
-      <main className="content">
+      <main className="content" ref={contentRef}>
         <Outlet />
       </main>
       <footer className="site-footer">
