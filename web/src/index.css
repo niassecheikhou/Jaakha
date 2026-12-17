@@ -5302,3 +5302,21 @@ textarea:focus {
     justify-content: center;
   }
 }
+
+/* Ouverture du sous-menu lateral (il se replie au clic sur son element parent) */
+.workspace-subnav {
+  animation: workspace-subnav-open 180ms ease-out;
+}
+
+@keyframes workspace-subnav-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-subnav {
+    animation: none;
+  }
+}

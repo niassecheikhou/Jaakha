@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useLogout } from '../hooks/use-logout'
 import { UserAvatar } from './UserAvatar'
 
@@ -42,6 +42,31 @@ export function WorkspaceShell<T extends string>({
   onSelectSubItem,
 }: WorkspaceShellProps<T>) {
   const logout = useLogout()
+  // Sous-menus replies par l'utilisateur ; un sous-menu n'est deplie que sous l'element actif.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<T>>(() => new Set())
+
+  function handleItemClick(item: WorkspaceNavItem<T>) {
+    const hasSubItems = (item.children?.length ?? 0) > 0
+    if (hasSubItems && activeItem === item.id) {
+      // Element deja actif : un clic ouvre ou replie son sous-menu.
+      setCollapsed((current) => {
+        const next = new Set(current)
+        if (next.has(item.id)) next.delete(item.id)
+        else next.add(item.id)
+        return next
+      })
+      return
+    }
+    if (hasSubItems) {
+      setCollapsed((current) => {
+        if (!current.has(item.id)) return current
+        const next = new Set(current)
+        next.delete(item.id)
+        return next
+      })
+    }
+    onSelect(item.id)
+  }
 
   return (
     <section className="workspace-shell">
@@ -54,21 +79,22 @@ export function WorkspaceShell<T extends string>({
           {items.map((item) => {
             const active = activeItem === item.id
             const subItems = item.children ?? []
+            const expanded = active && subItems.length > 0 && !collapsed.has(item.id)
             return (
               <div className="workspace-nav-entry" key={item.id}>
                 <button
                   aria-current={active && subItems.length === 0 ? 'page' : undefined}
-                  aria-expanded={subItems.length > 0 ? active : undefined}
+                  aria-expanded={subItems.length > 0 ? expanded : undefined}
                   className={active ? 'active' : ''}
                   type="button"
-                  onClick={() => onSelect(item.id)}
+                  onClick={() => handleItemClick(item)}
                 >
                   <span className="workspace-nav-icon">{item.icon}</span>
                   <span>{item.label}</span>
                   {item.badge && <strong>{item.badge}</strong>}
-                  {subItems.length > 0 && <ChevronIcon open={active} />}
+                  {subItems.length > 0 && <ChevronIcon open={expanded} />}
                 </button>
-                {active && subItems.length > 0 && (
+                {expanded && (
                   <div className="workspace-subnav" role="group" aria-label={item.label}>
                     {subItems.map((subItem) => (
                       <button
