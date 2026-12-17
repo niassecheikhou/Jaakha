@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import logoJaankha from '../assets/logofond.png'
+import logoJaankhaDark from '../assets/logofond.png'
+import logoJaankha from '../assets/logojaankha.png'
 import { useAuth } from '../hooks/use-auth'
 import { getApiError, notificationsApi } from '../services/api'
 import { isAdministrationRole } from '../utils/roles'
@@ -11,6 +12,7 @@ export function AppLayout() {
   const { user, logout } = useAuth()
   const toast = useToast()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const scrolled = useScrolled()
 
   function closeMobileMenu() {
     setMobileMenuOpen(false)
@@ -24,9 +26,10 @@ export function AppLayout() {
 
   return (
     <div className="shell">
-      <header className={`topbar ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
+      <header className={`topbar ${scrolled ? 'topbar-scrolled' : ''} ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
         <NavLink className="brand" to="/" aria-label="Accueil Jaankha" onClick={closeMobileMenu}>
-          <img src={logoJaankha} alt="Jaankha" />
+          {/* Fond marine en haut de page, fond blanc apres defilement : le logo suit le fond. */}
+          <img src={scrolled ? logoJaankha : logoJaankhaDark} alt="Jaankha" />
         </NavLink>
         <button
           aria-controls="primary-navigation"
@@ -84,7 +87,7 @@ export function AppLayout() {
         <div className="site-footer-inner">
           <div className="footer-brand-block">
             <div className="footer-logo">
-              <img src={logoJaankha} alt="Jaankha" />
+              <img src={logoJaankhaDark} alt="Jaankha" />
             </div>
             <p>Votre partenaire pour des services a domicile fiables au Senegal.</p>
           </div>
@@ -117,6 +120,23 @@ export function AppLayout() {
       </footer>
     </div>
   )
+}
+
+// Vrai des que la page a defile : l'en-tete passe alors sur fond blanc.
+function useScrolled(threshold = 12) {
+  const [scrolled, setScrolled] = useState(() => window.scrollY > threshold)
+
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(window.scrollY > threshold)
+    }
+
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [threshold])
+
+  return scrolled
 }
 
 function TopbarNotifications() {

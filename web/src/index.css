@@ -62,7 +62,64 @@ button {
   padding: 0 48px;
   color: var(--white);
   background: var(--primary-dark);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition:
+    background-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+/* En-tete apres defilement : fond blanc, textes et icones en marine. */
+.topbar.topbar-scrolled {
+  color: var(--primary-dark);
+  background: var(--white);
+  box-shadow: 0 10px 30px rgba(33, 46, 83, 0.1);
+}
+
+.topbar-scrolled .nav a {
+  color: var(--primary-dark);
+}
+
+.topbar-scrolled .nav a:hover,
+.topbar-scrolled .nav a.active {
+  color: var(--primary);
+}
+
+.topbar-scrolled .topbar-contact {
+  color: var(--primary-dark);
+}
+
+.topbar-scrolled .topbar-contact-text small {
+  color: var(--muted);
+}
+
+.topbar-scrolled .topbar-contact:hover strong {
+  color: var(--primary);
+}
+
+.topbar.topbar-scrolled .button.secondary {
+  color: var(--primary-dark);
+  border-color: var(--line);
+}
+
+.topbar.topbar-scrolled .button.secondary:hover {
+  background: var(--surface-muted);
+}
+
+.topbar-scrolled .notification-bell-button,
+.topbar-scrolled .mobile-menu-toggle {
+  color: var(--primary-dark);
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.topbar-scrolled .notification-bell-button:hover {
+  color: var(--primary);
+  background: var(--surface-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar {
+    transition: none;
+  }
 }
 
 .brand {
@@ -4349,6 +4406,10 @@ textarea:focus {
     border-top: 1px solid rgba(255, 255, 255, 0.14);
   }
 
+  .topbar-scrolled.mobile-menu-open .nav {
+    border-top-color: var(--line);
+  }
+
   .topbar-contact {
     justify-content: center;
     padding: 6px 0;
@@ -4374,7 +4435,8 @@ textarea:focus {
     color: var(--primary-dark);
   }
 
-  .nav a.active {
+  .nav a.active,
+  .topbar-scrolled .nav a.active {
     color: var(--white);
     background: var(--primary);
     border-color: var(--primary);
