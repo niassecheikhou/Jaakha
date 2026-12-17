@@ -137,7 +137,7 @@ export function HomePage() {
             <span className="home-banner-bubble home-banner-bubble-top">
               <BroomIcon />
             </span>
-            <span className="home-banner-bubble home-banner-bubble-accent">
+            <span className="home-banner-bubble home-banner-bubble-main">
               <ShieldIcon />
             </span>
             <span className="home-banner-bubble home-banner-bubble-bottom">
