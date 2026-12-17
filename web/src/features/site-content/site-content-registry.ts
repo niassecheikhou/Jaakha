@@ -30,3 +30,7 @@ export const siteSections: { [K in SiteSectionKey]: SectionDefinition<SiteConten
 }
 
 export const siteSectionKeys = Object.keys(siteSections) as SiteSectionKey[]
+
+export function isSiteSectionKey(value: string): value is SiteSectionKey {
+  return Object.hasOwn(siteSections, value)
+}

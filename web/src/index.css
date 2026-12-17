@@ -1131,6 +1131,73 @@ textarea:focus {
   background: var(--white);
 }
 
+/* Element de menu avec sous-menu : chevron, puis sous-elements indentes sous le parent actif. */
+.workspace-nav-entry {
+  display: grid;
+  gap: 6px;
+}
+
+.workspace-nav button:has(.workspace-nav-chevron) {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+
+.workspace-nav-chevron {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 180ms ease;
+}
+
+.workspace-nav-chevron.open {
+  transform: rotate(90deg);
+}
+
+.workspace-subnav {
+  display: grid;
+  gap: 4px;
+  margin-left: 22px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(74, 145, 158, 0.3);
+}
+
+.workspace-nav .workspace-subnav button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 7px 12px;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.workspace-nav .workspace-subnav button:hover {
+  color: var(--primary-dark);
+  background: var(--surface-muted);
+}
+
+.workspace-nav .workspace-subnav button.active {
+  color: var(--primary);
+  background: rgba(74, 145, 158, 0.1);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.workspace-subnav-mark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--primary);
+  border-radius: 50%;
+}
+
 .workspace-content {
   display: grid;
   min-width: 0;

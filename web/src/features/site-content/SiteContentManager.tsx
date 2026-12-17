@@ -1,27 +1,37 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FormError } from '../../components/FormError'
 import { useToast } from '../../components/toast-context'
 import { getApiError, siteContentApi } from '../../services/api'
 import { ContentFieldsEditor } from './ContentFieldsEditor'
 import { mergeWithDefaults } from './site-content-merge'
-import { siteSectionKeys, siteSections, type SiteSectionKey } from './site-content-registry'
+import { siteSections, type SiteSectionKey } from './site-content-registry'
 import type { AnyFieldSpec, ContentObject } from './site-content-types'
 import { SITE_CONTENT_QUERY_KEY, useStoredSiteContent } from './use-site-content'
 
 type ApiErrorState = { message: string; fields: Record<string, string> }
 const NO_ERROR: ApiErrorState = { message: '', fields: {} }
 
+type SiteContentManagerProps = {
+  /** Section choisie dans le sous-menu « Contenu du site » du menu lateral. */
+  activeSection: SiteSectionKey
+  /** Sections ayant des modifications non enregistrees (pastille dans le sous-menu). */
+  onDirtySectionsChange?: (sections: SiteSectionKey[]) => void
+}
+
 /**
  * Gestion du contenu du site (super administrateur) : une section a la fois, enregistrement
  * explicite, annulation des modifications en cours et retour aux textes par defaut.
  */
-export function SiteContentManager() {
+export function SiteContentManager({ activeSection, onDirtySectionsChange }: SiteContentManagerProps) {
   const storedQuery = useStoredSiteContent()
-  const [activeSection, setActiveSection] = useState<SiteSectionKey>('home')
-  // Brouillons par section : les modifications non enregistrees survivent au changement d'onglet.
+  // Brouillons par section : les modifications non enregistrees survivent au changement de page.
   const [drafts, setDrafts] = useState<Partial<Record<SiteSectionKey, ContentObject>>>({})
+
+  useEffect(() => {
+    onDirtySectionsChange?.(Object.keys(drafts) as SiteSectionKey[])
+  }, [drafts, onDirtySectionsChange])
 
   const stored = storedQuery.data ?? {}
   const definition = siteSections[activeSection]
@@ -42,30 +52,13 @@ export function SiteContentManager() {
       <section className="panel span-2">
         <h2>Contenu du site</h2>
         <p className="muted">
-          Modifie les textes des pages publiques. Les changements sont visibles par tous les visiteurs des
-          l'enregistrement. Une section jamais modifiee affiche ses textes par defaut.
+          Choisis une page dans le sous-menu « Contenu du site ». Les changements sont visibles par tous
+          les visiteurs des l'enregistrement. Une page jamais modifiee affiche ses textes par defaut.
         </p>
         {storedQuery.isError && (
           <p className="empty-state">Impossible de charger le contenu enregistre : les textes par defaut sont affiches.</p>
         )}
       </section>
-      <div className="span-2 account-tabs" role="tablist" aria-label="Sections du site">
-        {siteSectionKeys.map((section) => (
-          <button
-            aria-controls="site-content-panel"
-            aria-selected={activeSection === section}
-            className={activeSection === section ? 'active' : ''}
-            id={`site-content-tab-${section}`}
-            key={section}
-            role="tab"
-            type="button"
-            onClick={() => setActiveSection(section)}
-          >
-            {siteSections[section].label}
-            {drafts[section] && <span className="account-tab-count">modifie</span>}
-          </button>
-        ))}
-      </div>
       <SectionEditor
         key={activeSection}
         customized={stored[activeSection] !== undefined}
@@ -76,7 +69,12 @@ export function SiteContentManager() {
         label={definition.label}
         previewPath={definition.previewPath}
         section={activeSection}
-        onChange={(next) => setDrafts((current) => ({ ...current, [activeSection]: next }))}
+        onChange={(next) =>
+          // Revenir exactement au contenu enregistre efface le brouillon (plus de pastille).
+          JSON.stringify(next) === JSON.stringify(saved)
+            ? dropDraft(activeSection)
+            : setDrafts((current) => ({ ...current, [activeSection]: next }))
+        }
         onDiscard={() => dropDraft(activeSection)}
         onSaved={() => dropDraft(activeSection)}
       />
@@ -148,12 +146,7 @@ function SectionEditor({
   }
 
   return (
-    <section
-      aria-labelledby={`site-content-tab-${section}`}
-      className="panel span-2 content-editor"
-      id="site-content-panel"
-      role="tabpanel"
-    >
+    <section aria-label={`Contenu : ${label}`} className="panel span-2 content-editor">
       <div className="content-editor-header">
         <div>
           <h2>{label}</h2>

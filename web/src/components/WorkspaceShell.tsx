@@ -1,11 +1,20 @@
 import type { ReactNode } from 'react'
 import { UserAvatar } from './UserAvatar'
 
+/** Sous-menu d'un element : affiche sous son parent quand celui-ci est actif. */
+export type WorkspaceNavSubItem = {
+  id: string
+  label: string
+  /** Pastille discrete (ex. modifications non enregistrees). */
+  marked?: boolean
+}
+
 export type WorkspaceNavItem<T extends string> = {
   id: T
   label: string
   icon: ReactNode
   badge?: string
+  children?: WorkspaceNavSubItem[]
 }
 
 type WorkspaceShellProps<T extends string> = {
@@ -14,8 +23,10 @@ type WorkspaceShellProps<T extends string> = {
   userName: string
   items: WorkspaceNavItem<T>[]
   activeItem: T
+  activeSubItem?: string
   children: ReactNode
   onSelect: (item: T) => void
+  onSelectSubItem?: (item: T, subItem: string) => void
 }
 
 export function WorkspaceShell<T extends string>({
@@ -24,8 +35,10 @@ export function WorkspaceShell<T extends string>({
   userName,
   items,
   activeItem,
+  activeSubItem,
   children,
   onSelect,
+  onSelectSubItem,
 }: WorkspaceShellProps<T>) {
   return (
     <section className="workspace-shell">
@@ -35,19 +48,42 @@ export function WorkspaceShell<T extends string>({
           <strong>{userName}</strong>
         </div>
         <nav className="workspace-nav">
-          {items.map((item) => (
-            <button
-              aria-current={activeItem === item.id ? 'page' : undefined}
-              className={activeItem === item.id ? 'active' : ''}
-              key={item.id}
-              type="button"
-              onClick={() => onSelect(item.id)}
-            >
-              <span className="workspace-nav-icon">{item.icon}</span>
-              <span>{item.label}</span>
-              {item.badge && <strong>{item.badge}</strong>}
-            </button>
-          ))}
+          {items.map((item) => {
+            const active = activeItem === item.id
+            const subItems = item.children ?? []
+            return (
+              <div className="workspace-nav-entry" key={item.id}>
+                <button
+                  aria-current={active && subItems.length === 0 ? 'page' : undefined}
+                  aria-expanded={subItems.length > 0 ? active : undefined}
+                  className={active ? 'active' : ''}
+                  type="button"
+                  onClick={() => onSelect(item.id)}
+                >
+                  <span className="workspace-nav-icon">{item.icon}</span>
+                  <span>{item.label}</span>
+                  {item.badge && <strong>{item.badge}</strong>}
+                  {subItems.length > 0 && <ChevronIcon open={active} />}
+                </button>
+                {active && subItems.length > 0 && (
+                  <div className="workspace-subnav" role="group" aria-label={item.label}>
+                    {subItems.map((subItem) => (
+                      <button
+                        aria-current={activeSubItem === subItem.id ? 'page' : undefined}
+                        className={activeSubItem === subItem.id ? 'active' : ''}
+                        key={subItem.id}
+                        type="button"
+                        onClick={() => onSelectSubItem?.(item.id, subItem.id)}
+                      >
+                        <span>{subItem.label}</span>
+                        {subItem.marked && <span className="workspace-subnav-mark" title="Modifications non enregistrees" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </nav>
       </aside>
       <div className="workspace-content">
@@ -60,5 +96,13 @@ export function WorkspaceShell<T extends string>({
         {children}
       </div>
     </section>
+  )
+}
+
+function ChevronIcon({ open }: { open: boolean }) {
+  return (
+    <svg aria-hidden="true" className={`workspace-nav-chevron ${open ? 'open' : ''}`} fill="none" viewBox="0 0 24 24">
+      <path d="m9 6 6 6-6 6" />
+    </svg>
   )
 }
