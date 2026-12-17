@@ -1,8 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import footerLogoJaankha from '../assets/logofond.png'
-import logoJaankha from '../assets/logojaankha.png'
+import logoJaankha from '../assets/logofond.png'
 import { useAuth } from '../hooks/use-auth'
 import { getApiError, notificationsApi } from '../services/api'
 import { isAdministrationRole } from '../utils/roles'
@@ -49,6 +48,15 @@ export function AppLayout() {
           {isAdministrationRole(user?.role) && <NavLink to="/admin" onClick={closeMobileMenu}>Admin</NavLink>}
         </nav>
         <div className="session">
+          <NavLink className="topbar-contact" to="/contact" onClick={closeMobileMenu}>
+            <span className="topbar-contact-icon" aria-hidden="true">
+              <ChatIcon />
+            </span>
+            <span className="topbar-contact-text">
+              <small>Une question ?</small>
+              <strong>Contactez-nous</strong>
+            </span>
+          </NavLink>
           {user ? (
             <>
               <TopbarNotifications />
@@ -76,7 +84,7 @@ export function AppLayout() {
         <div className="site-footer-inner">
           <div className="footer-brand-block">
             <div className="footer-logo">
-              <img src={footerLogoJaankha} alt="Jaankha" />
+              <img src={logoJaankha} alt="Jaankha" />
             </div>
             <p>Votre partenaire pour des services a domicile fiables au Senegal.</p>
           </div>
@@ -177,6 +185,15 @@ function TopbarNotifications() {
         </div>
       )}
     </div>
+  )
+}
+
+function ChatIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
+      <path d="M8 10h8M8 13h5" />
+    </svg>
   )
 }
 
