@@ -4814,10 +4814,15 @@ textarea:focus {
   display: grid;
   gap: 12px;
   align-content: start;
+  justify-items: center;
+  text-align: center;
 }
 
 .process-marker {
   position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
   height: var(--process-marker);
   margin-bottom: 14px;
 }
@@ -4865,7 +4870,7 @@ textarea:focus {
 .process-connector {
   position: absolute;
   top: calc(var(--process-marker) / 2 - 12px);
-  left: calc(var(--process-marker) + 6px);
+  left: calc(50% + var(--process-marker) / 2 + 6px);
   width: calc(100% - var(--process-marker) + 16px);
   height: 24px;
   overflow: visible;
@@ -4895,6 +4900,7 @@ textarea:focus {
 }
 
 .process-text {
+  max-width: 300px;
   margin: 0;
   color: var(--muted);
   font-size: 16px;
@@ -4994,6 +5000,8 @@ textarea:focus {
 
   .process-step {
     position: relative;
+    justify-items: start;
+    text-align: left;
     grid-template-columns: var(--process-marker) minmax(0, 1fr);
     column-gap: 18px;
     row-gap: 6px;
