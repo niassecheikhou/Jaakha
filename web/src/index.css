@@ -5160,13 +5160,13 @@ textarea:focus {
   height: 68px;
   place-items: center;
   color: var(--primary-dark);
-  background: radial-gradient(circle at 30% 30%, rgba(74, 145, 158, 0.18) 0 50%, transparent 51%);
+  background: rgba(74, 145, 158, 0.16);
   border-radius: 50%;
 }
 
 .about-value-icon svg {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   stroke: currentColor;
   stroke-width: 1.6;
   stroke-linecap: round;

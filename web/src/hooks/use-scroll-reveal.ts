@@ -43,9 +43,14 @@ export function useScrollReveal(containerRef: RefObject<HTMLElement | null>) {
       return !parentBlock || !container.contains(parentBlock)
     }
 
+    // Blocs suivis par CET observateur : apres un nettoyage (ex. double execution des effets de
+    // React en developpement), les blocs deja marques mais pas encore visibles sont re-observes.
+    const observed = new WeakSet<Element>()
+
     function scan() {
       container.querySelectorAll(BLOCK_SELECTOR).forEach((element) => {
-        if (element.classList.contains('reveal') || !isTopLevelBlock(element)) return
+        if (observed.has(element) || element.classList.contains('is-visible') || !isTopLevelBlock(element)) return
+        observed.add(element)
         element.classList.add('reveal')
         // Rang de chaque carte ou element de liste parmi ses voisins, pour le decalage (plafonne a 8).
         element.querySelectorAll(STAGGER_SELECTOR).forEach((item) => {
