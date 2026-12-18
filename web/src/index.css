@@ -5037,6 +5037,76 @@ textarea:focus {
   }
 }
 
+/* --- Page d'accueil : titres et sous-titres plus compacts --- */
+.public-home .home-banner h1 {
+  font-size: clamp(36px, min(4.6vw, 7svh), 64px);
+}
+
+.public-home .home-banner-eyebrow,
+.public-home .eyebrow {
+  font-size: 12px;
+}
+
+.public-home .home-banner-checks li {
+  font-size: clamp(14px, 1.1vw, 16px);
+}
+
+.public-home .center-heading h2 {
+  font-size: clamp(28px, 3vw, 40px);
+}
+
+.public-home .center-heading p:not(.eyebrow) {
+  font-size: 16px;
+}
+
+.public-home .vision-section h2 {
+  font-size: clamp(24px, 2.4vw, 30px);
+}
+
+.public-home .vision-section p:last-child {
+  font-size: 16px;
+}
+
+.public-home .stats-band strong {
+  font-size: clamp(34px, 3.4vw, 46px);
+}
+
+.public-home .stats-band span {
+  font-size: 15px;
+}
+
+.public-home .process-kicker {
+  font-size: 12px;
+}
+
+.public-home .process-step h3 {
+  font-size: 20px;
+}
+
+.public-home .process-text,
+.public-home .step-card p,
+.public-home .testimonial-card p {
+  font-size: 15px;
+}
+
+@media (max-width: 860px) {
+  .public-home .home-banner h1 {
+    font-size: 34px;
+  }
+
+  .public-home .center-heading h2 {
+    font-size: 26px;
+  }
+
+  .public-home .vision-section h2 {
+    font-size: 22px;
+  }
+
+  .public-home .stats-band strong {
+    font-size: 34px;
+  }
+}
+
 /* --- Editeur du contenu du site (tableau de bord du super administrateur) --- */
 .content-editor-header {
   display: flex;
