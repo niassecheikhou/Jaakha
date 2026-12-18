@@ -20,6 +20,14 @@ const processIcons: ReactNode[] = [
   <StarIcon key="star" />,
 ]
 
+// Icones du parcours « Comment ca marche » : chercher, consulter, reserver, noter.
+const journeyIcons: ReactNode[] = [
+  <SearchIcon key="search" />,
+  <ProfileIcon key="profile" />,
+  <SendIcon key="send" />,
+  <StarIcon key="star" />,
+]
+
 export function HomePage() {
   const content = useSiteContent('home')
   const { banner } = content
@@ -137,19 +145,28 @@ export function HomePage() {
         <p>{content.vision.body}</p>
       </section>
 
-      <section className="landing-section">
+      <section className="landing-section journey-section">
         <div className="center-heading">
           <p className="eyebrow">{content.steps.eyebrow}</p>
           <h2>{content.steps.title}</h2>
         </div>
-        <div className="steps-grid">
+        <ol className="journey" style={{ '--journey-count': content.steps.items.length } as CSSProperties}>
           {content.steps.items.map((step, index) => (
-            <article className="step-card" key={index}>
-              <span>{index + 1}</span>
-              <p>{step}</p>
-            </article>
+            <li className="journey-step" key={index} style={{ '--step': index } as CSSProperties}>
+              <span className="journey-dot" aria-hidden="true" />
+              <div className="journey-card">
+                <span className="journey-number" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="journey-icon" aria-hidden="true">
+                  {journeyIcons[index % journeyIcons.length]}
+                </span>
+                <p className="journey-label">Etape {index + 1}</p>
+                <p className="journey-text">{step}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       <section className="landing-section">
@@ -284,6 +301,34 @@ function StarIcon() {
   return (
     <svg fill="none" viewBox="0 0 24 24">
       <path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9L12 3.5Z" />
+    </svg>
+  )
+}
+
+function SearchIcon() {
+  return (
+    <svg fill="none" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+    </svg>
+  )
+}
+
+function ProfileIcon() {
+  return (
+    <svg fill="none" viewBox="0 0 24 24">
+      <rect height="16" rx="2.5" width="18" x="3" y="4" />
+      <circle cx="9" cy="10.5" r="2.3" />
+      <path d="M5.8 16.5c.6-1.8 1.8-2.7 3.2-2.7s2.6.9 3.2 2.7M14.5 9.5h3.5M14.5 13h3.5" />
+    </svg>
+  )
+}
+
+function SendIcon() {
+  return (
+    <svg fill="none" viewBox="0 0 24 24">
+      <path d="M20.5 3.5 10 14" />
+      <path d="m20.5 3.5-6.5 17-4-6.5-6.5-4 17-6.5Z" />
     </svg>
   )
 }

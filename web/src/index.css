@@ -3495,39 +3495,6 @@ textarea:focus {
   line-height: 1.8;
 }
 
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.step-card {
-  display: grid;
-  gap: 18px;
-  min-height: 190px;
-  padding: 24px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.step-card span {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  color: var(--white);
-  background: var(--primary);
-  border-radius: 50%;
-  font-weight: 900;
-}
-
-.step-card p {
-  color: var(--muted);
-  font-size: 17px;
-  line-height: 1.6;
-}
-
 .logo-slider,
 .testimonial-slider {
   overflow: hidden;
@@ -4180,8 +4147,7 @@ textarea:focus {
   .admin-provider-row,
   .inline-form,
   .stats-band,
-  .vision-section,
-  .steps-grid {
+  .vision-section {
     grid-template-columns: 1fr;
   }
 
@@ -4484,10 +4450,6 @@ textarea:focus {
 
   .stats-band strong {
     font-size: 42px;
-  }
-
-  .step-card {
-    min-height: auto;
   }
 
   .vision-section {
@@ -5037,6 +4999,402 @@ textarea:focus {
   }
 }
 
+/* --- « Comment ca marche » : parcours sur un rail qui se remplit, cartes qui basculent en place.
+   Complement de « Nos services » : fond teinte, cartes pleines et numeros geants en contour. --- */
+.journey-section {
+  position: relative;
+  padding: 64px clamp(20px, 4vw, 56px);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(74, 145, 158, 0.18), transparent 45%),
+    radial-gradient(circle at 92% 100%, rgba(33, 46, 83, 0.12), transparent 50%),
+    #eef5f6;
+  border-radius: 32px;
+  overflow: hidden;
+}
+
+.journey {
+  --journey-gap: 24px;
+  --journey-dot: 26px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--journey-count, 4), minmax(0, 1fr));
+  gap: var(--journey-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rail : piste grise puis remplissage en degrade, du centre du premier point au centre du dernier */
+.journey::before,
+.journey::after {
+  position: absolute;
+  top: calc(var(--journey-dot) / 2 - 2px);
+  right: calc((100% - (var(--journey-count, 4) - 1) * var(--journey-gap)) / (2 * var(--journey-count, 4)));
+  left: calc((100% - (var(--journey-count, 4) - 1) * var(--journey-gap)) / (2 * var(--journey-count, 4)));
+  height: 4px;
+  border-radius: 4px;
+  content: '';
+}
+
+.journey::before {
+  background: rgba(33, 46, 83, 0.12);
+}
+
+.journey::after {
+  background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+  transform-origin: left center;
+}
+
+.journey-step {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  gap: 28px;
+}
+
+.journey-dot {
+  position: relative;
+  z-index: 1;
+  width: var(--journey-dot);
+  height: var(--journey-dot);
+  background: var(--surface);
+  border: 4px solid var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(74, 145, 158, 0.16);
+}
+
+.journey-dot::after {
+  position: absolute;
+  inset: 4px;
+  background: var(--primary-dark);
+  border-radius: 50%;
+  content: '';
+}
+
+/* Fleche qui relie le point a sa carte */
+.journey-card::before {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-top: 1px solid rgba(33, 46, 83, 0.08);
+  border-left: 1px solid rgba(33, 46, 83, 0.08);
+  transform: translateX(-50%) rotate(45deg);
+  content: '';
+}
+
+.journey-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: 28px 24px 26px;
+  background: var(--surface);
+  border: 1px solid rgba(33, 46, 83, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(33, 46, 83, 0.08);
+  transition:
+    transform 450ms var(--reveal-ease),
+    box-shadow 450ms ease,
+    background 450ms ease;
+}
+
+/* Voile marine qui monte au survol */
+.journey-card::after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(160deg, var(--primary-dark), #2d4a6b 60%, var(--primary));
+  border-radius: inherit;
+  clip-path: inset(100% 0 0 0 round 20px);
+  transition: clip-path 550ms var(--reveal-ease);
+  content: '';
+}
+
+.journey-number {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  z-index: -1;
+  color: rgba(74, 145, 158, 0.14);
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  transition:
+    color 450ms ease,
+    transform 550ms var(--reveal-ease);
+}
+
+.journey-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  margin-bottom: 8px;
+  color: var(--primary);
+  background: rgba(74, 145, 158, 0.14);
+  border-radius: 16px;
+  transform: rotate(-6deg);
+  transition:
+    transform 450ms var(--reveal-ease),
+    color 450ms ease,
+    background 450ms ease;
+}
+
+.journey-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.journey-label {
+  margin: 0;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: color 450ms ease;
+}
+
+.journey-text {
+  margin: 0;
+  color: var(--primary-dark);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.6;
+  transition: color 450ms ease;
+}
+
+.journey-step:hover .journey-card {
+  box-shadow: 0 26px 50px rgba(33, 46, 83, 0.22);
+  transform: translateY(-8px);
+}
+
+.journey-step:hover .journey-card::after {
+  clip-path: inset(0 0 0 0 round 20px);
+}
+
+.journey-step:hover .journey-card::before {
+  background: var(--primary-dark);
+}
+
+.journey-step:hover .journey-number {
+  color: rgba(255, 255, 255, 0.12);
+  transform: translateY(-4px) scale(1.08);
+}
+
+.journey-step:hover .journey-icon {
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.14);
+  transform: rotate(0deg) scale(1.08);
+}
+
+.journey-step:hover .journey-label {
+  color: #9fd3dc;
+}
+
+.journey-step:hover .journey-text {
+  color: var(--white);
+}
+
+/* Entree : le rail se remplit, chaque point s'allume a son passage puis sa carte bascule en place */
+.reveal .journey::after {
+  transform: scaleX(0);
+}
+
+.reveal.is-visible .journey::after {
+  animation: journey-fill calc(var(--journey-count, 4) * 450ms) ease-in-out 400ms forwards;
+}
+
+.reveal.is-visible .journey-step {
+  animation: none;
+}
+
+.reveal.is-visible .journey-dot {
+  animation: journey-dot-in 600ms var(--reveal-ease) backwards;
+  animation-delay: calc(400ms + var(--step, 0) * 450ms);
+}
+
+.reveal.is-visible .journey-card {
+  animation: journey-card-in 900ms var(--reveal-ease) backwards;
+  animation-delay: calc(550ms + var(--step, 0) * 450ms);
+}
+
+.reveal.is-visible .journey-number {
+  animation: journey-number-in 1000ms var(--reveal-ease) backwards;
+  animation-delay: calc(850ms + var(--step, 0) * 450ms);
+}
+
+@keyframes journey-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes journey-dot-in {
+  0% {
+    border-color: rgba(33, 46, 83, 0.2);
+    box-shadow: 0 0 0 0 rgba(74, 145, 158, 0.5);
+    transform: scale(0.4);
+  }
+
+  60% {
+    box-shadow: 0 0 0 14px rgba(74, 145, 158, 0);
+    transform: scale(1.25);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes journey-card-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-55deg) translateY(40px);
+    transform-origin: top center;
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    transform-origin: top center;
+  }
+}
+
+@keyframes journey-number-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tablette : deux colonnes, sans rail horizontal */
+@media (max-width: 1024px) and (min-width: 861px) {
+  .journey {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 32px;
+  }
+
+  .journey-step {
+    grid-template-rows: 1fr;
+    gap: 0;
+  }
+
+  .journey::before,
+  .journey::after,
+  .journey-dot,
+  .journey-card::before {
+    display: none;
+  }
+}
+
+/* Petits ecrans : rail vertical a gauche, cartes a droite des points */
+@media (max-width: 860px) {
+  .journey-section {
+    padding: 44px 18px;
+    border-radius: 24px;
+  }
+
+  .journey {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .journey::before,
+  .journey::after {
+    top: calc(26px + var(--journey-dot) / 2);
+    bottom: 40px;
+    right: auto;
+    left: calc(var(--journey-dot) / 2 - 2px);
+    width: 4px;
+    height: auto;
+  }
+
+  .journey::after {
+    transform-origin: top center;
+  }
+
+  .reveal .journey::after {
+    transform: scaleY(0);
+  }
+
+  .reveal.is-visible .journey::after {
+    animation-name: journey-fill-y;
+  }
+
+  .journey-step {
+    grid-template-columns: var(--journey-dot) minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: start;
+    justify-items: stretch;
+    gap: 16px;
+  }
+
+  .journey-dot {
+    margin-top: 26px;
+  }
+
+  .journey-card::before {
+    top: 31px;
+    left: -8px;
+    border-top: 0;
+    border-bottom: 1px solid rgba(33, 46, 83, 0.08);
+    transform: rotate(45deg);
+  }
+
+  .journey-number {
+    font-size: 56px;
+  }
+}
+
+@keyframes journey-fill-y {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal .journey::after {
+    transform: none;
+  }
+
+  .reveal.is-visible .journey::after {
+    animation: none;
+  }
+
+  .journey-card,
+  .journey-card::after,
+  .journey-number,
+  .journey-icon {
+    transition: none;
+  }
+}
+
 /* --- Page d'accueil : titres et sous-titres plus compacts --- */
 .public-home .home-banner h1 {
   font-size: clamp(36px, min(4.6vw, 7svh), 64px);
@@ -5084,7 +5442,6 @@ textarea:focus {
 }
 
 .public-home .process-text,
-.public-home .step-card p,
 .public-home .testimonial-card p {
   font-size: 15px;
 }
