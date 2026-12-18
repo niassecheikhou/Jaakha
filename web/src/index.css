@@ -3466,54 +3466,6 @@ textarea:focus {
   line-height: 1.7;
 }
 
-.services-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
-}
-
-.service-card {
-  display: grid;
-  min-height: 320px;
-  gap: 18px;
-  align-content: start;
-  padding: 34px 30px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: 0 12px 28px rgba(33, 46, 83, 0.04);
-}
-
-.service-icon {
-  display: grid;
-  width: 72px;
-  height: 72px;
-  place-items: center;
-  color: var(--primary-dark);
-  background: rgba(74, 145, 158, 0.25);
-  border-radius: 8px;
-  font-weight: 900;
-}
-
-.service-card:nth-child(3) .service-icon,
-.service-card:nth-child(4) .service-icon {
-  color: var(--black);
-  background: #e6e9ed;
-}
-
-.service-card h3 {
-  margin: 16px 0 0;
-  color: var(--black);
-  font-size: 22px;
-  font-weight: 900;
-}
-
-.service-card p {
-  color: var(--muted);
-  font-size: 17px;
-  line-height: 1.65;
-}
-
 .vision-section {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -4228,7 +4180,6 @@ textarea:focus {
   .admin-provider-row,
   .inline-form,
   .stats-band,
-  .services-grid,
   .vision-section,
   .steps-grid {
     grid-template-columns: 1fr;
@@ -4535,7 +4486,6 @@ textarea:focus {
     font-size: 42px;
   }
 
-  .service-card,
   .step-card {
     min-height: auto;
   }
@@ -4846,6 +4796,236 @@ textarea:focus {
   .home-banner-sparkles,
   .about-sparkles {
     animation: none;
+  }
+}
+
+/* --- « Nos services » de l'accueil : etapes numerotees reliees par un trait ondule --- */
+.process {
+  --process-marker: 64px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 36px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.process-step {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.process-marker {
+  position: relative;
+  height: var(--process-marker);
+  margin-bottom: 14px;
+}
+
+.process-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--process-marker);
+  height: var(--process-marker);
+  place-items: center;
+  color: var(--white);
+  background: var(--primary-dark);
+  border: 4px solid var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 12px 28px rgba(33, 46, 83, 0.22);
+  transition:
+    transform 400ms var(--reveal-ease),
+    background 300ms ease,
+    box-shadow 300ms ease;
+}
+
+/* Halo qui se diffuse doucement autour de chaque icone */
+.process-icon::after {
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  opacity: 0;
+  animation: process-halo 3.2s ease-out infinite;
+  animation-delay: calc(1.6s + var(--step, 0) * 0.5s);
+  content: '';
+}
+
+.process-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 500ms var(--reveal-ease);
+}
+
+.process-connector {
+  position: absolute;
+  top: calc(var(--process-marker) / 2 - 12px);
+  left: calc(var(--process-marker) + 6px);
+  width: calc(100% - var(--process-marker) + 16px);
+  height: 24px;
+  overflow: visible;
+}
+
+.process-connector path {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.process-kicker {
+  margin: 0;
+  color: var(--primary);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.process-step h3 {
+  margin: 0;
+  color: var(--primary-dark);
+  font-size: 24px;
+  font-weight: 800;
+  transition: color 250ms ease;
+}
+
+.process-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.process-step:hover .process-icon {
+  background: var(--primary);
+  box-shadow: 0 16px 34px rgba(74, 145, 158, 0.38);
+  transform: translateY(-6px) scale(1.06);
+}
+
+.process-step:hover .process-icon svg {
+  transform: rotate(-12deg) scale(1.12);
+}
+
+.process-step:hover h3 {
+  color: var(--primary);
+}
+
+/* Animation d'entree : le trait se dessine de gauche a droite et chaque etape apparait a son passage.
+   Elle ne joue que quand la section devient visible (classes du hook useScrollReveal). */
+.reveal .process-connector path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.reveal.is-visible .process-connector path {
+  animation: process-draw 700ms ease-in-out forwards;
+  animation-delay: calc(500ms + var(--step, 0) * 500ms);
+}
+
+.reveal.is-visible .process-step {
+  animation: none;
+}
+
+.reveal.is-visible .process-icon {
+  animation: process-pop 700ms var(--reveal-ease) backwards;
+  animation-delay: calc(200ms + var(--step, 0) * 500ms);
+}
+
+.reveal.is-visible .process-step > :not(.process-marker) {
+  animation: reveal-rise 700ms var(--reveal-ease) backwards;
+  animation-delay: calc(400ms + var(--step, 0) * 500ms);
+}
+
+.reveal.is-visible .process-step > h3 {
+  animation-delay: calc(500ms + var(--step, 0) * 500ms);
+}
+
+.reveal.is-visible .process-step > .process-text {
+  animation-delay: calc(600ms + var(--step, 0) * 500ms);
+}
+
+@keyframes process-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes process-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-90deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.12) rotate(6deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes process-halo {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* Petits ecrans : etapes empilees, reliees par un trait vertical a gauche */
+@media (max-width: 860px) {
+  .process {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .process-step {
+    position: relative;
+    grid-template-columns: var(--process-marker) minmax(0, 1fr);
+    column-gap: 18px;
+    row-gap: 6px;
+  }
+
+  .process-marker {
+    grid-row: 1 / span 3;
+    margin: 0;
+  }
+
+  .process-step:not(:last-child)::before {
+    position: absolute;
+    top: var(--process-marker);
+    bottom: -28px;
+    left: calc(var(--process-marker) / 2 - 1px);
+    width: 2px;
+    background: linear-gradient(var(--primary), var(--primary-dark));
+    content: '';
+  }
+
+  .process-connector {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-icon::after {
+    animation: none;
+  }
+
+  .reveal .process-connector path {
+    stroke-dashoffset: 0;
   }
 }
 
