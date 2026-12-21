@@ -5,6 +5,8 @@ import {
   storeAuth,
 } from '../utils/auth-storage'
 import { api } from './costante'
+import type { SiteSectionKey } from '../features/site-content/site-content-registry'
+import type { ContentObject } from '../features/site-content/site-content-types'
 import { isBackgroundRequest, SESSION_EXPIRED_EVENT } from '../utils/activity'
 
 // Formulaires d'authentification : un 401 y signifie "identifiants refuses", pas "session expiree".
@@ -234,6 +236,21 @@ export const contactApi = {
   async create(payload: ContactMessagePayload) {
     const { data } = await api.post<ContactMessage>('/contact/messages', payload)
     return data
+  },
+}
+
+// Contenu editable du site : lecture publique, modification reservee au super administrateur.
+export const siteContentApi = {
+  async findAll() {
+    const { data } = await api.get<Partial<Record<SiteSectionKey, ContentObject>>>('/site-content')
+    return data
+  },
+  async update(section: SiteSectionKey, content: ContentObject) {
+    const { data } = await api.put<ContentObject>(`/admin/site-content/${section}`, content)
+    return data
+  },
+  async reset(section: SiteSectionKey) {
+    await api.delete(`/admin/site-content/${section}`)
   },
 }
 

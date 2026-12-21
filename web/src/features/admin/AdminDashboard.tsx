@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { FormError } from '../../components/FormError'
 import { PeriodFilter } from '../../components/PeriodFilter'
@@ -17,11 +17,14 @@ import {
   DashboardIcon,
   HourglassIcon,
   MailIcon,
+  PageEditIcon,
   ProfilePendingIcon,
   UsersIcon,
 } from './AdminIcons'
 import { BookingMetricCard, BookingsManagement, DashboardOverview } from './AdminBookings'
 import { AdminContactMessages } from './AdminContactMessages'
+import { SiteContentManager } from '../site-content/SiteContentManager'
+import { isSiteSectionKey, siteSectionKeys, siteSections, type SiteSectionKey } from '../site-content/site-content-registry'
 import { AdminProfilePanel } from './AdminProfilePanel'
 import { ProfileIcon } from '../employer/EmployerIcons'
 import { ProviderProfilesReview } from './AdminProviders'
@@ -45,6 +48,10 @@ export function AdminDashboard() {
   const [adminError, setAdminError] = useState({ message: '', fields: {} })
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [accountTab, setAccountTab] = useState<AccountTab>('users')
+  // Page editee dans « Contenu du site » (sous-menu du menu lateral).
+  const [siteSection, setSiteSection] = useState<SiteSectionKey>('home')
+  const [dirtySiteSections, setDirtySiteSections] = useState<SiteSectionKey[]>([])
+  const handleDirtySiteSections = useCallback((sections: SiteSectionKey[]) => setDirtySiteSections(sections), [])
   // Rafraichi automatiquement : un dossier complete par un compte apparait sans recharger la page.
   const usersQuery = useQuery({ queryKey: ['admin', 'users'], queryFn: adminApi.users, refetchInterval: 10_000 })
   const providersQuery = useQuery({ queryKey: ['admin', 'providers'], queryFn: () => adminApi.providers() })
@@ -203,6 +210,16 @@ export function AdminDashboard() {
             icon: <MailIcon />,
             badge: contactMessages.length.toLocaleString('fr-FR'),
           },
+          {
+            id: 'site-content' as const,
+            label: 'Contenu du site',
+            icon: <PageEditIcon />,
+            children: siteSectionKeys.map((section) => ({
+              id: section,
+              label: siteSections[section].label,
+              marked: dirtySiteSections.includes(section),
+            })),
+          },
         ]
       : []),
     {
@@ -215,11 +232,16 @@ export function AdminDashboard() {
   return (
     <WorkspaceShell
       activeItem={activeMenu}
+      activeSubItem={activeMenu === 'site-content' ? siteSection : undefined}
       eyebrow="Back office"
       items={adminItems}
       title="Pilotage Jaankha"
       userName={user?.fullName || 'Administrateur'}
       onSelect={setActiveMenu}
+      onSelectSubItem={(menu, subItem) => {
+        setActiveMenu(menu)
+        if (menu === 'site-content' && isSiteSectionKey(subItem)) setSiteSection(subItem)
+      }}
     >
       {activeMenu === 'dashboard' && (
         <>
@@ -339,6 +361,9 @@ export function AdminDashboard() {
         <div className="dashboard-grid">
           <AdminAuditLog users={usersQuery.data ?? []} />
         </div>
+      )}
+      {activeMenu === 'site-content' && isSuperAdmin && (
+        <SiteContentManager activeSection={siteSection} onDirtySectionsChange={handleDirtySiteSections} />
       )}
       {activeMenu === 'contact' && isSuperAdmin && (
         <div className="dashboard-grid">

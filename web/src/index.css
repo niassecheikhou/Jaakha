@@ -962,6 +962,46 @@ textarea:focus {
   display: grid;
   gap: 24px;
   min-width: 0;
+  /* Le menu ne depasse jamais l'ecran : s'il est plus long (sous-menus), il defile lui-meme. */
+  max-height: calc(100svh - 128px);
+  padding: 0 4px 12px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* Bouton de deconnexion en bas du menu lateral des espaces connectes. */
+.workspace-logout {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--danger);
+  background: var(--surface);
+  border: 1px solid rgba(180, 35, 24, 0.24);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 750;
+  text-align: left;
+}
+
+.workspace-logout:hover,
+.workspace-logout:focus-visible {
+  color: var(--white);
+  background: var(--danger);
+  border-color: var(--danger);
+  outline: none;
+}
+
+.workspace-logout .workspace-nav-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .workspace-user-card {
@@ -1129,6 +1169,73 @@ textarea:focus {
 .workspace-nav button.active strong {
   color: var(--primary);
   background: var(--white);
+}
+
+/* Element de menu avec sous-menu : chevron, puis sous-elements indentes sous le parent actif. */
+.workspace-nav-entry {
+  display: grid;
+  gap: 6px;
+}
+
+.workspace-nav button:has(.workspace-nav-chevron) {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+
+.workspace-nav-chevron {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 180ms ease;
+}
+
+.workspace-nav-chevron.open {
+  transform: rotate(90deg);
+}
+
+.workspace-subnav {
+  display: grid;
+  gap: 4px;
+  margin-left: 22px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(74, 145, 158, 0.3);
+}
+
+.workspace-nav .workspace-subnav button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+  padding: 7px 12px;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.workspace-nav .workspace-subnav button:hover {
+  color: var(--primary-dark);
+  background: var(--surface-muted);
+}
+
+.workspace-nav .workspace-subnav button.active {
+  color: var(--primary);
+  background: rgba(74, 145, 158, 0.1);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.workspace-subnav-mark {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--primary);
+  border-radius: 50%;
 }
 
 .workspace-content {
@@ -4573,6 +4680,8 @@ textarea:focus {
   .workspace-sidebar {
     position: static;
     gap: 14px;
+    max-height: none;
+    overflow: visible;
   }
 
   .workspace-user-card {
@@ -5064,6 +5173,150 @@ textarea:focus {
   .reveal.is-visible article,
   .home-banner-copy > *,
   .home-banner-visual {
+    animation: none;
+  }
+}
+
+/* --- Editeur du contenu du site (tableau de bord du super administrateur) --- */
+.content-editor-header {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.content-editor-header h2 {
+  margin: 0 0 4px;
+}
+
+.content-editor-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.content-editor-tabs {
+  margin-bottom: 16px;
+}
+
+.content-editor-tabs button {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.content-editor-tabs button.active .workspace-subnav-mark {
+  background: var(--white);
+}
+
+/* La section affichee dans l'onglet n'a pas besoin de son cadre : l'onglet en donne deja le titre. */
+.content-editor-tabpanel > .content-editor-fields > .content-editor-group {
+  padding: 0;
+  border: 0;
+}
+
+.content-editor-tabpanel > .content-editor-fields > .content-editor-group > legend {
+  display: none;
+}
+
+.content-editor-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+
+.content-editor-group {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.content-editor-group legend {
+  padding: 0 8px;
+  color: var(--primary-dark);
+  font-weight: 800;
+}
+
+.content-editor-text {
+  display: grid;
+  gap: 6px;
+}
+
+.content-editor-text > span {
+  color: var(--primary-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.content-editor-item {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface-muted);
+  border-radius: var(--radius);
+}
+
+.content-editor-item-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.content-editor-item-actions {
+  display: flex;
+  gap: 14px;
+}
+
+.content-editor-remove {
+  color: var(--danger);
+}
+
+.content-editor-add {
+  justify-self: start;
+}
+
+.content-editor-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 14px 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .content-editor-header {
+    flex-direction: column;
+  }
+
+  .content-editor-actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* Ouverture du sous-menu lateral (il se replie au clic sur son element parent) */
+.workspace-subnav {
+  animation: workspace-subnav-open 180ms ease-out;
+}
+
+@keyframes workspace-subnav-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-subnav {
     animation: none;
   }
 }

@@ -1,10 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { useToast } from '../components/toast-context'
-import { contactCards } from '../features/contact/contact-cards'
+import { MailIcon, PhoneIcon, PinIcon } from '../features/contact/ContactIcons'
+import type { ContactContent } from '../features/site-content/sections/contact'
+import { useSiteContent } from '../features/site-content/use-site-content'
 import { contactApi, getApiError } from '../services/api'
 import { emailPattern, emailPatternHint } from '../utils/validation'
 
 export function ContactPage() {
+  const content = useSiteContent('contact')
+  const contactCards = buildContactCards(content)
+  const mapQuery = encodeURIComponent(content.address.value)
   const toast = useToast()
   const [sent, setSent] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -37,17 +42,14 @@ export function ContactPage() {
   return (
     <div className="contact-page">
       <section className="contact-hero">
-        <p className="eyebrow">Contact</p>
-        <h1>Parlons de vos besoins de service</h1>
-        <p>
-          Une question, une demande de devis ou un besoin regulier ? Notre equipe vous
-          accompagne pour trouver la bonne formule.
-        </p>
+        <p className="eyebrow">{content.hero.eyebrow}</p>
+        <h1>{content.hero.title}</h1>
+        <p>{content.hero.body}</p>
       </section>
 
       <section className="contact-cards" aria-label="Coordonnees Jaankha">
         {contactCards.map((card) => (
-          <article key={card.label}>
+          <article key={card.href}>
             <span>{card.icon}</span>
             <p>{card.label}</p>
             <a href={card.href} rel="noreferrer" target={card.href.startsWith('http') ? '_blank' : undefined}>
@@ -62,14 +64,14 @@ export function ContactPage() {
           <iframe
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            src="https://www.google.com/maps?q=Dakar%2C%20Senegal&output=embed"
+            src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
             title="Localisation Jaankha a Dakar"
           />
         </div>
         <form className="contact-form" onSubmit={handleSubmit}>
           <div>
-            <p className="eyebrow">Devis gratuit</p>
-            <h2>Envoyez-nous un message</h2>
+            <p className="eyebrow">{content.form.eyebrow}</p>
+            <h2>{content.form.title}</h2>
           </div>
           <div className="contact-form-grid">
             <input name="name" placeholder="Votre nom" required />
@@ -86,4 +88,28 @@ export function ContactPage() {
       </section>
     </div>
   )
+}
+
+// Cartes de coordonnees : les liens (appel, email, carte) sont deduits des valeurs saisies.
+function buildContactCards(content: ContactContent) {
+  return [
+    {
+      icon: <PhoneIcon />,
+      label: content.phone.label,
+      value: content.phone.value,
+      href: `tel:${content.phone.value.replace(/[^\d+]/g, '')}`,
+    },
+    {
+      icon: <MailIcon />,
+      label: content.email.label,
+      value: content.email.value,
+      href: `mailto:${content.email.value.trim()}`,
+    },
+    {
+      icon: <PinIcon />,
+      label: content.address.label,
+      value: content.address.value,
+      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(content.address.value)}`,
+    },
+  ]
 }

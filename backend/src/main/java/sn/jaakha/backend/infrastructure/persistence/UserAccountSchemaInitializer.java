@@ -161,6 +161,15 @@ public class UserAccountSchemaInitializer {
                     """);
             jdbcTemplate.execute("create index if not exists idx_audit_log_created_at on audit_log (created_at)");
             jdbcTemplate.execute("create index if not exists idx_audit_log_actor on audit_log (actor_id)");
+            // Contenu editable du site (une ligne par section, contenu JSON) : modifie par le super administrateur.
+            jdbcTemplate.execute("""
+                    create table if not exists site_content (
+                        section_key varchar(40) primary key,
+                        content varchar(100000) not null,
+                        updated_at timestamp not null,
+                        updated_by uuid
+                    )
+                    """);
             ensureAdminAccount(jdbcTemplate, passwordEncoder, adminEmail, adminPhone, adminPassword);
         };
     }

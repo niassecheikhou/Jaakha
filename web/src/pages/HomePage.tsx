@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import slideOneImg from '../assets/slide1.jpg'
 import slideTwoImg from '../assets/slide2.jpg'
 import slideThreeImg from '../assets/slide3.jpg'
+import { useSiteContent } from '../features/site-content/use-site-content'
 
 // Photos qui defilent dans le cercle de la banniere (cadrage centre sur les personnes).
 const bannerImages = [
@@ -11,70 +12,9 @@ const bannerImages = [
   { src: slideThreeImg, position: '68% 30%' },
 ]
 
-const bannerChecks = [
-  'Profils verifies par notre equipe',
-  'Reservations suivies de bout en bout',
-  'Avis laisses apres chaque mission',
-]
-
-const serviceStats = [
-  { value: '80', label: 'Prestataires inscrits' },
-  { value: '14', label: 'Zones couvertes a Dakar' },
-  { value: '1K+', label: 'Reservations visees' },
-  { value: '4.8/5', label: 'Objectif satisfaction' },
-]
-
-const services = [
-  {
-    title: 'Profils verifies',
-    body: 'Chaque prestataire peut etre controle et valide avant d’apparaitre dans la recherche publique.',
-    icon: 'ID',
-  },
-  {
-    title: 'Reservation claire',
-    body: 'Les demandes suivent un statut simple pour savoir exactement ou en est la prestation.',
-    icon: 'RDV',
-  },
-  {
-    title: 'Recherche locale',
-    body: 'Filtrez par zone, tarif, disponibilite et competence pour trouver la bonne personne rapidement.',
-    icon: 'DKR',
-  },
-  {
-    title: 'Avis apres mission',
-    body: 'Les notes sont rattachees aux prestations terminees pour garder des retours utiles et fiables.',
-    icon: '5/5',
-  },
-]
-
-const steps = [
-  'Cherchez un prestataire selon votre zone et votre besoin.',
-  'Consultez son profil, son tarif, ses disponibilites et ses avis.',
-  'Envoyez une demande de reservation et suivez son statut.',
-  'Notez la prestation une fois la mission terminee.',
-]
-
-const partners = ['Dakar Services', 'Teranga RH', 'Maison Pro', 'Djom App', 'Sunu Work', 'Baobab Care']
-
-const testimonials = [
-  {
-    quote: 'J’ai pu trouver une aide fiable pour la maison sans passer par dix appels.',
-    name: 'Aissatou',
-    role: 'Employeure a Mermoz',
-  },
-  {
-    quote: 'Le suivi des demandes rend les missions beaucoup plus simples a organiser.',
-    name: 'Mamadou',
-    role: 'Prestataire a Grand Yoff',
-  },
-  {
-    quote: 'Les profils avec avis aident a choisir avec plus de confiance.',
-    name: 'Fatou',
-    role: 'Employeure a Plateau',
-  },
-]
-
 export function HomePage() {
+  const content = useSiteContent('home')
+  const { banner } = content
   const [activeImage, setActiveImage] = useState(0)
 
   useEffect(() => {
@@ -94,15 +34,15 @@ export function HomePage() {
         </svg>
         <div className="home-banner-inner">
           <div className="home-banner-copy">
-            <p className="home-banner-eyebrow">Services a domicile a Dakar</p>
+            <p className="home-banner-eyebrow">{banner.eyebrow}</p>
             <h1>
-              <strong>Services</strong>
-              <span>a domicile</span>
-              <span>de confiance</span>
+              <strong>{banner.titleStrong}</strong>
+              <span>{banner.titleLine1}</span>
+              <span>{banner.titleLine2}</span>
             </h1>
             <ul className="home-banner-checks">
-              {bannerChecks.map((check) => (
-                <li key={check}>
+              {banner.checks.map((check, index) => (
+                <li key={index}>
                   <span className="home-banner-check" aria-hidden="true">
                     <CheckIcon />
                   </span>
@@ -112,13 +52,13 @@ export function HomePage() {
             </ul>
             <div className="home-banner-actions">
               <Link className="button primary" to="/providers">
-                Trouver un prestataire
+                {banner.primaryCta}
               </Link>
               <Link className="home-banner-story" to="/about">
                 <span className="home-banner-play" aria-hidden="true">
                   <PlayIcon />
                 </span>
-                Notre histoire
+                {banner.storyCta}
               </Link>
             </div>
           </div>
@@ -148,8 +88,8 @@ export function HomePage() {
       </section>
 
       <section className="stats-band" aria-label="Chiffres cles">
-        {serviceStats.map((item) => (
-          <div key={item.label}>
+        {content.stats.map((item, index) => (
+          <div key={index}>
             <strong>{item.value}</strong>
             <span>{item.label}</span>
           </div>
@@ -158,19 +98,16 @@ export function HomePage() {
 
       <section className="landing-section">
         <div className="center-heading">
-          <p className="eyebrow">Nos services</p>
+          <p className="eyebrow">{content.services.eyebrow}</p>
           <h2>
-            Une plateforme complete
-            <span> pour reserver sereinement</span>
+            {content.services.title}
+            <span>{content.services.highlight}</span>
           </h2>
-          <p>
-            Une experience simple qui combine recherche, verification, reservation et avis
-            pour faciliter les prestations du quotidien.
-          </p>
+          <p>{content.services.body}</p>
         </div>
         <div className="services-grid">
-          {services.map((service) => (
-            <article className="service-card" key={service.title}>
+          {content.services.items.map((service, index) => (
+            <article className="service-card" key={index}>
               <span className="service-icon">{service.icon}</span>
               <h3>{service.title}</h3>
               <p>{service.body}</p>
@@ -181,25 +118,20 @@ export function HomePage() {
 
       <section className="vision-section">
         <div>
-          <p className="eyebrow">Vision</p>
-          <h2>Structurer le marche local des services a domicile</h2>
+          <p className="eyebrow">{content.vision.eyebrow}</p>
+          <h2>{content.vision.title}</h2>
         </div>
-        <p>
-          Notre ambition est de rendre les prestations locales plus accessibles, plus
-          transparentes et plus dignes pour chaque acteur : l’employeur gagne du temps,
-          le prestataire gagne en visibilite, et l’administrateur garde un cadre clair
-          pour valider, moderer et accompagner.
-        </p>
+        <p>{content.vision.body}</p>
       </section>
 
       <section className="landing-section">
         <div className="center-heading">
-          <p className="eyebrow">Comment ca marche</p>
-          <h2>Un parcours en quatre etapes</h2>
+          <p className="eyebrow">{content.steps.eyebrow}</p>
+          <h2>{content.steps.title}</h2>
         </div>
         <div className="steps-grid">
-          {steps.map((step, index) => (
-            <article className="step-card" key={step}>
+          {content.steps.items.map((step, index) => (
+            <article className="step-card" key={index}>
               <span>{index + 1}</span>
               <p>{step}</p>
             </article>
@@ -209,12 +141,12 @@ export function HomePage() {
 
       <section className="landing-section">
         <div className="center-heading">
-          <p className="eyebrow">Nos partenaires</p>
-          <h2>Un reseau local qui grandit</h2>
+          <p className="eyebrow">{content.partners.eyebrow}</p>
+          <h2>{content.partners.title}</h2>
         </div>
         <div className="logo-slider" aria-label="Logos partenaires">
           <div className="slider-track">
-            {[...partners, ...partners].map((partner, index) => (
+            {[...content.partners.items, ...content.partners.items].map((partner, index) => (
               <span className="partner-logo" key={`${partner}-${index}`}>
                 {partner}
               </span>
@@ -225,12 +157,12 @@ export function HomePage() {
 
       <section className="landing-section">
         <div className="center-heading">
-          <p className="eyebrow">Temoignages</p>
-          <h2>Ce que les premiers utilisateurs recherchent</h2>
+          <p className="eyebrow">{content.testimonials.eyebrow}</p>
+          <h2>{content.testimonials.title}</h2>
         </div>
         <div className="testimonial-slider">
           <div className="testimonial-track">
-            {[...testimonials, ...testimonials].map((testimonial, index) => (
+            {[...content.testimonials.items, ...content.testimonials.items].map((testimonial, index) => (
               <article className="testimonial-card" key={`${testimonial.name}-${index}`}>
                 <p>{testimonial.quote}</p>
                 <strong>{testimonial.name}</strong>

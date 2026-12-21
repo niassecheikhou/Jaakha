@@ -34,6 +34,8 @@ export type AuditAction =
   | 'RESERVATION_CREEE'
   | 'RESERVATION_STATUT'
   | 'AVIS_PUBLIE'
+  | 'CONTENU_SITE_MODIFIE'
+  | 'CONTENU_SITE_REINITIALISE'
 
 // Filtres de recherche (tous optionnels). Periode : [from, to[ en ISO-8601.
 export type AuditLogFilters = {
