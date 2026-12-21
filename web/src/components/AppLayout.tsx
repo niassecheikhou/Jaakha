@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import footerLogoJaankha from '../assets/logofond.png'
+import logoJaankhaDark from '../assets/logofond.png'
 import logoJaankha from '../assets/logojaankha.png'
 import { useAuth } from '../hooks/use-auth'
+import { useScrollReveal } from '../hooks/use-scroll-reveal'
 import { getApiError, notificationsApi } from '../services/api'
 import { isAdministrationRole } from '../utils/roles'
 import { useToast } from './toast-context'
@@ -12,6 +13,9 @@ export function AppLayout() {
   const { user, logout } = useAuth()
   const toast = useToast()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const scrolled = useScrolled()
+  const contentRef = useRef<HTMLElement>(null)
+  useScrollReveal(contentRef)
 
   function closeMobileMenu() {
     setMobileMenuOpen(false)
@@ -25,9 +29,10 @@ export function AppLayout() {
 
   return (
     <div className="shell">
-      <header className={`topbar ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
+      <header className={`topbar ${scrolled ? 'topbar-scrolled' : ''} ${mobileMenuOpen ? 'mobile-menu-open' : ''}`}>
         <NavLink className="brand" to="/" aria-label="Accueil Jaankha" onClick={closeMobileMenu}>
-          <img src={logoJaankha} alt="Jaankha" />
+          {/* Fond marine en haut de page, fond blanc apres defilement : le logo suit le fond. */}
+          <img src={scrolled ? logoJaankha : logoJaankhaDark} alt="Jaankha" />
         </NavLink>
         <button
           aria-controls="primary-navigation"
@@ -49,6 +54,15 @@ export function AppLayout() {
           {isAdministrationRole(user?.role) && <NavLink to="/admin" onClick={closeMobileMenu}>Admin</NavLink>}
         </nav>
         <div className="session">
+          <NavLink className="topbar-contact" to="/contact" onClick={closeMobileMenu}>
+            <span className="topbar-contact-icon" aria-hidden="true">
+              <ChatIcon />
+            </span>
+            <span className="topbar-contact-text">
+              <small>Une question ?</small>
+              <strong>Contactez-nous</strong>
+            </span>
+          </NavLink>
           {user ? (
             <>
               <TopbarNotifications />
@@ -69,14 +83,14 @@ export function AppLayout() {
           )}
         </div>
       </header>
-      <main className="content">
+      <main className="content" ref={contentRef}>
         <Outlet />
       </main>
       <footer className="site-footer">
         <div className="site-footer-inner">
           <div className="footer-brand-block">
             <div className="footer-logo">
-              <img src={footerLogoJaankha} alt="Jaankha" />
+              <img src={logoJaankhaDark} alt="Jaankha" />
             </div>
             <p>Votre partenaire pour des services a domicile fiables au Senegal.</p>
           </div>
@@ -109,6 +123,23 @@ export function AppLayout() {
       </footer>
     </div>
   )
+}
+
+// Vrai des que la page a defile : l'en-tete passe alors sur fond blanc.
+function useScrolled(threshold = 12) {
+  const [scrolled, setScrolled] = useState(() => window.scrollY > threshold)
+
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(window.scrollY > threshold)
+    }
+
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [threshold])
+
+  return scrolled
 }
 
 function TopbarNotifications() {
@@ -177,6 +208,15 @@ function TopbarNotifications() {
         </div>
       )}
     </div>
+  )
+}
+
+function ChatIcon() {
+  return (
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" />
+      <path d="M8 10h8M8 13h5" />
+    </svg>
   )
 }
 

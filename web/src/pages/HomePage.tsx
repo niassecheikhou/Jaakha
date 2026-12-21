@@ -4,46 +4,17 @@ import slideOneImg from '../assets/slide1.jpg'
 import slideTwoImg from '../assets/slide2.jpg'
 import slideThreeImg from '../assets/slide3.jpg'
 
-const heroSlides = [
-  {
-    eyebrow: 'Services de confiance a Dakar',
-    title: 'Tout ce dont vous avez besoin',
-    highlight: ' pour trouver le bon prestataire',
-    body: 'Jaankha connecte les familles et les professionnels avec des prestataires locaux pour des missions claires, suivies et evaluees.',
-    ticketTitle: 'Reservation suivie',
-    ticketSteps: 'DEMANDE -> ACCEPTE -> TERMINE',
-    badgeValue: '4.8/5',
-    badgeLabel: 'avis',
-    image: slideOneImg,
-    pills: ['Profils verifies', 'Avis fiables'],
-    tone: 'aqua',
-  },
-  {
-    eyebrow: 'Reservation simple et rapide',
-    title: 'Passez de la recherche',
-    highlight: ' a une mission bien organisee',
-    body: 'Comparez les profils, choisissez la bonne disponibilite et envoyez une demande sans multiplier les appels.',
-    ticketTitle: 'Parcours clair',
-    ticketSteps: 'BESOIN -> PROFIL -> RESERVATION',
-    badgeValue: '14',
-    badgeLabel: 'zones',
-    image: slideTwoImg,
-    pills: ['Disponibilites', 'Tarifs visibles'],
-    tone: 'mint',
-  },
-  {
-    eyebrow: 'Opportunites pour les prestataires',
-    title: 'Gagnez en visibilite',
-    highlight: ' aupres des familles locales',
-    body: 'Les professionnels presentent leurs services, recoivent des demandes et construisent leur reputation mission apres mission.',
-    ticketTitle: 'Confiance locale',
-    ticketSteps: 'SERVICE -> AVIS -> RECOMMANDATION',
-    badgeValue: '500+',
-    badgeLabel: 'profils',
-    image: slideThreeImg,
-    pills: ['Missions suivies', 'Reputation'],
-    tone: 'navy',
-  },
+// Photos qui defilent dans le cercle de la banniere (cadrage centre sur les personnes).
+const bannerImages = [
+  { src: slideOneImg, position: '76% 30%' },
+  { src: slideTwoImg, position: '70% 35%' },
+  { src: slideThreeImg, position: '68% 30%' },
+]
+
+const bannerChecks = [
+  'Profils verifies par notre equipe',
+  'Reservations suivies de bout en bout',
+  'Avis laisses apres chaque mission',
 ]
 
 const serviceStats = [
@@ -104,107 +75,75 @@ const testimonials = [
 ]
 
 export function HomePage() {
-  const [activeSlide, setActiveSlide] = useState(0)
+  const [activeImage, setActiveImage] = useState(0)
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setActiveSlide((currentSlide) => (currentSlide + 1) % heroSlides.length)
+      setActiveImage((current) => (current + 1) % bannerImages.length)
     }, 5200)
 
     return () => window.clearInterval(timer)
   }, [])
 
-  const showPreviousSlide = () => {
-    setActiveSlide((currentSlide) =>
-      currentSlide === 0 ? heroSlides.length - 1 : currentSlide - 1,
-    )
-  }
-
-  const showNextSlide = () => {
-    setActiveSlide((currentSlide) => (currentSlide + 1) % heroSlides.length)
-  }
-
   return (
     <div className="public-home">
-      <section
-        className="public-hero"
-        aria-label="Banniere Jaankha"
-        aria-roledescription="carousel"
-      >
-        <div className="hero-slides">
-          {heroSlides.map((slide, index) => {
-            const isActive = activeSlide === index
-
-            return (
-              <article
-                className={`hero-slide hero-slide-${slide.tone} ${isActive ? 'active' : ''}`}
-                key={slide.title}
-                aria-hidden={!isActive}
-              >
-                <img className="hero-slide-image" src={slide.image} alt="" aria-hidden="true" />
-                <div className="hero-copy">
-                  <p className="eyebrow">{slide.eyebrow}</p>
-                  <h1>
-                    {slide.title}
-                    <span>{slide.highlight}</span>
-                  </h1>
-                  <p>{slide.body}</p>
-                  <div className="hero-actions">
-                    <Link className="button primary" tabIndex={isActive ? 0 : -1} to="/providers">
-                      Trouver un prestataire
-                    </Link>
-                    <Link className="button secondary" tabIndex={isActive ? 0 : -1} to="/register">
-                      Devenir prestataire
-                    </Link>
-                  </div>
-                  <div className="hero-proof" aria-hidden="true">
-                    <div className="hero-proof-avatars">
-                      <span>AD</span>
-                      <span>MK</span>
-                      <span>FS</span>
-                    </div>
-                    <strong>Clients satisfaits</strong>
-                    <span>Service local suivi et evalue</span>
-                  </div>
-                </div>
-                <div className={`hero-media hero-media-${slide.tone}`} aria-hidden="true">
-                  <div className="hero-badge">
-                    <strong>{slide.badgeValue}</strong>
-                    <span>{slide.badgeLabel}</span>
-                  </div>
-                  <div className="hero-pills">
-                    {slide.pills.map((pill) => (
-                      <span key={pill}>{pill}</span>
-                    ))}
-                  </div>
-                  <div className="hero-ticket">
-                    <strong>{slide.ticketTitle}</strong>
-                    <span>{slide.ticketSteps}</span>
-                  </div>
-                </div>
-              </article>
-            )
-          })}
-        </div>
-        <div className="hero-slider-controls" aria-label="Controle de la banniere">
-          <button type="button" onClick={showPreviousSlide} aria-label="Slide precedente">
-            <span aria-hidden="true">&lsaquo;</span>
-          </button>
-          <div className="hero-slider-dots">
-            {heroSlides.map((slide, index) => (
-              <button
-                className={activeSlide === index ? 'active' : ''}
-                type="button"
-                key={slide.title}
-                onClick={() => setActiveSlide(index)}
-                aria-label={`Afficher la slide ${index + 1}`}
-                aria-current={activeSlide === index}
-              />
-            ))}
+      <section className="home-banner" aria-label="Banniere Jaankha">
+        <SparklesDecor />
+        <svg className="home-banner-blob" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 600 400">
+          <path d="M600 0v400H0c40-70 110-95 170-110 70-18 95-70 120-130C330 60 420 10 520 18c35 3 60-6 80-18Z" />
+        </svg>
+        <div className="home-banner-inner">
+          <div className="home-banner-copy">
+            <p className="home-banner-eyebrow">Services a domicile a Dakar</p>
+            <h1>
+              <strong>Services</strong>
+              <span>a domicile</span>
+              <span>de confiance</span>
+            </h1>
+            <ul className="home-banner-checks">
+              {bannerChecks.map((check) => (
+                <li key={check}>
+                  <span className="home-banner-check" aria-hidden="true">
+                    <CheckIcon />
+                  </span>
+                  {check}
+                </li>
+              ))}
+            </ul>
+            <div className="home-banner-actions">
+              <Link className="button primary" to="/providers">
+                Trouver un prestataire
+              </Link>
+              <Link className="home-banner-story" to="/about">
+                <span className="home-banner-play" aria-hidden="true">
+                  <PlayIcon />
+                </span>
+                Notre histoire
+              </Link>
+            </div>
           </div>
-          <button type="button" onClick={showNextSlide} aria-label="Slide suivante">
-            <span aria-hidden="true">&rsaquo;</span>
-          </button>
+          <div className="home-banner-visual" aria-hidden="true">
+            <div className="home-banner-circle">
+              {bannerImages.map((image, index) => (
+                <img
+                  alt=""
+                  className={index === activeImage ? 'active' : ''}
+                  key={image.src}
+                  src={image.src}
+                  style={{ objectPosition: image.position }}
+                />
+              ))}
+            </div>
+            <span className="home-banner-bubble home-banner-bubble-top">
+              <BroomIcon />
+            </span>
+            <span className="home-banner-bubble home-banner-bubble-main">
+              <ShieldIcon />
+            </span>
+            <span className="home-banner-bubble home-banner-bubble-bottom">
+              <HomeIcon />
+            </span>
+          </div>
         </div>
       </section>
 
@@ -302,5 +241,61 @@ export function HomePage() {
         </div>
       </section>
     </div>
+  )
+}
+
+// Etoiles decoratives (contour) en haut a gauche de la banniere.
+function SparklesDecor() {
+  return (
+    <svg className="home-banner-sparkles" aria-hidden="true" fill="none" viewBox="0 0 160 160">
+      <path d="M58 8c4 30 14 40 44 44-30 4-40 14-44 44-4-30-14-40-44-44 30-4 40-14 44-44Z" />
+      <path d="M118 84c2 16 8 22 24 24-16 2-22 8-24 24-2-16-8-22-24-24 16-2 22-8 24-24Z" />
+      <path d="M30 112c1.5 11 5.5 15 16 16.5-10.5 1.5-14.5 5.5-16 16.5-1.5-11-5.5-15-16-16.5 10.5-1.5 14.5-5.5 16-16.5Z" />
+    </svg>
+  )
+}
+
+function CheckIcon() {
+  return (
+    <svg fill="none" viewBox="0 0 24 24">
+      <path d="m6 12.5 4 4 8-9" />
+    </svg>
+  )
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24">
+      <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
+    </svg>
+  )
+}
+
+function BroomIcon() {
+  return (
+    <svg fill="none" viewBox="0 0 24 24">
+      <path d="M20 3 12.5 10.5" />
+      <path d="M9.5 9.5 14.5 14.5 11 21c-2.8-.4-5-1.6-6.6-3.4L3 16l3.2-1.4L9.5 9.5Z" />
+      <path d="m7 17 2-2M10 19l1.5-2" />
+    </svg>
+  )
+}
+
+function ShieldIcon() {
+  return (
+    <svg fill="none" viewBox="0 0 24 24">
+      <path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6l-7-3Z" />
+      <path d="m8.8 12 2.2 2.2 4.4-4.6" />
+    </svg>
+  )
+}
+
+function HomeIcon() {
+  return (
+    <svg fill="none" viewBox="0 0 24 24">
+      <path d="M4 11 12 4l8 7" />
+      <path d="M6 9.5V20h12V9.5" />
+      <path d="M10 20v-5h4v5" />
+    </svg>
   )
 }
