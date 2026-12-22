@@ -70,9 +70,10 @@ section 6.5) :
   message de connexion révèle l'existence d'un compte ;
 - les formalités de protection des données (déclaration à la CDP, politique de confidentialité, durée de
   conservation, suppression du compte à la demande) ne sont pas réalisées ;
-- les règles RG02 et RG05 n'ont pas de test automatisé dédié, l'interface web n'a pas de tests automatisés
-  et plusieurs démonstrations manuelles restent à consigner ;
-- l'hébergement actuel est transitoire et les sauvegardes chiffrées ne sont pas encore en place ;
+- les règles RG02 et RG05 n'ont pas de test automatisé dédié, l'interface web n'a pas de tests automatisés,
+  et l'employeur n'est pas notifié quand le prestataire change lui-même le statut d'une réservation ;
+- l'hébergement actuel est transitoire et les sauvegardes chiffrées, dont la procédure a été testée, n'y sont
+  pas encore planifiées ;
 - les clés étrangères ne sont pas déclarées comme contraintes en base ;
 - l'application mobile n'en est qu'au stade de squelette.
 
@@ -89,7 +90,8 @@ section 6.5) :
 - tests dédiés aux règles RG02 et RG05, et premiers tests de l'interface web ;
 - mise en conformité avec la loi n° 2008-12 : déclaration à la CDP, politique de confidentialité, purge des
   pièces d'identité à la clôture du compte, suppression du compte à la demande ;
-- sauvegardes quotidiennes chiffrées et test de restauration daté ;
+- planification des sauvegardes quotidiennes chiffrées sur l'hébergement en ligne, et notification des deux
+  parties à chaque changement de statut ;
 - limitation des connexions par adresse IP et des envois d'emails ;
 - contraintes de clés étrangères et migrations de schéma versionnées (Flyway est déjà présent dans le
   projet).

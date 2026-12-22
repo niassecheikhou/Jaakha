@@ -104,12 +104,12 @@ en garde la trace.
 
 | Date | Sujet | Décision |
 |---|---|---|
-| [À COMPLÉTER : date] | Validation du sujet et de la problématique | [À COMPLÉTER] |
-| [À COMPLÉTER : date] | Revue de l'analyse des besoins et des règles de gestion | [À COMPLÉTER] |
-| [À COMPLÉTER : date] | Revue de la conception et de l'avancement du développement | [À COMPLÉTER] |
+| 31 octobre 2026 | Réunion de présentation du mémoire (10 h 30 – 11 h) | Présentation du canevas du mémoire, du délai de dépôt et de la période de soutenance. |
+| 3 novembre 2026 | Validation du sujet et de la problématique | Sujet et problématique validés par le coach ; lancement de la rédaction du mémoire. |
+| 5 décembre 2026 | Point d'avancement du projet | Revue de l'avancement des tâches de développement et de rédaction. |
 | 7 décembre 2026 | Dépôt du mémoire (version de 89 pages) | Version transmise pour prélecture |
 | 20 décembre 2026 | Rapport de prélecture (réserves R01 à R12) | Révision ciblée : déclaration de l'usage de l'IA, mise en service, compléments |
-| [À COMPLÉTER : date] | Vérification ciblée de la version corrigée | [À COMPLÉTER] |
+| 23 décembre 2026 | Vérification ciblée de la version corrigée | Version transmise pour validation |
 
 ### 3.3.3 Planning prévu et réalisé
 
@@ -123,11 +123,11 @@ compte 13 journées de commits sur la branche principale. Après la mise en plac
 
 | Phase | Prévu | Réalisé (d'après l'historique Git) |
 |---|---|---|
-| Analyse des besoins et conception | [À COMPLÉTER : période prévue] | Avant le premier commit du 19 août 2026 |
-| Socle backend Spring Boot | [À COMPLÉTER] | 19 août au 14 septembre 2026 |
-| Application web React et connexion à l'API | [À COMPLÉTER] | 14 au 17 septembre 2026 |
-| Fonctionnalités, audit de sécurité, CI/CD | [À COMPLÉTER] | 18 au 30 novembre 2026 (demandes de fusion n° 1 à 12) |
-| Rédaction du mémoire | [À COMPLÉTER] | 26 novembre au 7 décembre 2026 (dépôt) |
+| Analyse des besoins et conception | 30 juillet au 20 août 2026 | Avant le premier commit du 19 août 2026 |
+| Socle backend Spring Boot | 20 août au 25 septembre 2026 | 19 août au 14 septembre 2026 |
+| Application web React et connexion à l'API | 25 au 30 septembre 2026 | 14 au 17 septembre 2026 |
+| Fonctionnalités, audit de sécurité, CI/CD | 30 septembre au 15 octobre 2026 | 18 au 30 novembre 2026 (demandes de fusion n° 1 à 12) |
+| Rédaction du mémoire | 1er au 7 décembre 2026 | 26 novembre au 7 décembre 2026 |
 | Mise en service et évolutions de l'interface | Non prévue initialement sur Railway (VPS prévu, voir chapitre 8) | 16 au 22 décembre 2026 (demandes de fusion n° 14 à 19) |
 | Dépôt final et soutenance | Dépôt le 11 décembre 2026 ; soutenances du 16 au 28 décembre 2026 | Version corrigée après la prélecture du 20 décembre 2026 |
 

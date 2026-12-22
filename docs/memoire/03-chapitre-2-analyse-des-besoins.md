@@ -68,7 +68,7 @@ réels fait partie des perspectives.
 | Observation de l'auteur | Recrutements de personnel domestique dans son entourage, sans vérification ni trace écrite | Vérification d'identité (BF05, RG01), encadrement des réservations (BF09, BF10), tuteur (BF06) |
 | Étude des solutions existantes | Comparaison du tableau 2 (chapitre 1) | Avis liés à une mission terminée (BF11, RG05), validation avant publication (BF15, RG02) |
 | Cadre juridique | Loi n° 2008-12, Code du travail 2026 (section 2.5 du chapitre 1) | Stockage privé des pièces d'identité (BNF03), âge minimum et conservation (RG12 à RG15) |
-| Retours de l'équipe de Simplon Solutions | Échanges sur la conception du projet | [À COMPLÉTER : préciser les retours reçus, leur date et les exigences qu'ils ont ajoutées ou modifiées] |
+| Retours de l'équipe de Simplon Solutions | Échanges sur la conception du projet | Conseils sur la conception et le développement (voir remerciements) ; ils ont conforté les besoins existants sans être consignés séparément |
 | Essais de l'application | Utilisation des versions successives par l'auteur | Pièce d'identité en deux faces (BF05), photo pour tous (BF04), filtres par période (BF16) |
 
 ## 2.3 Objectifs fonctionnels

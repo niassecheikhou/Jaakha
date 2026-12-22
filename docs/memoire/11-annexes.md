@@ -185,9 +185,9 @@ mémoire, dans les conditions suivantes :
 Je m'engage à pouvoir expliquer et justifier, lors de la soutenance, l'ensemble du code et des choix
 présentés dans ce mémoire.
 
-Fait à [À COMPLÉTER : lieu], le [À COMPLÉTER : date]
+Fait à Dakar, le 22 décembre 2026
 
-Signature : [À COMPLÉTER : signature de l'étudiant]
+Signature :
 
 ---
 
@@ -215,7 +215,7 @@ l'étudiant après un pipeline d'intégration continue vert.
 | 21/12/2026 | n° 17 | Bannière d'en-tête selon la charte graphique | Code de l'interface | Comparaison avec la maquette, fusion |
 | 21/12/2026 | n° 18 | Contenu du site modifiable par le super administrateur, en respectant SOLID | API, règles, éditeur, 27 tests | Demandes de corrections successives (Tableau 17), fusion |
 | 22/12/2026 | n° 19 | Animations de la page d'accueil | Code de l'interface | Essais visuels, fusion |
-| 22/12/2026 | — | Corrections du mémoire après la pré-lecture | Chapitres, figures, exécution des tests avec couverture, vérifications du site | Relecture, compléments marqués « À COMPLÉTER » |
+| 22/12/2026 | — | Corrections du mémoire après la pré-lecture | Chapitres, figures, exécution des tests avec couverture, vérifications du site, démonstrations D1 à D6 et test de restauration | Relecture, compléments apportés par l'étudiant |
 
 ---
 
@@ -243,16 +243,21 @@ stockage des fichiers 29 %. Le détail par classe de test figure au Tableau 28.
 
 ## Annexe 9 : Fiches de démonstration manuelle
 
-Les fonctionnalités vérifiées par démonstration (Tableau 31) sont consignées sur le modèle suivant, une
-fiche par démonstration, sur le site en ligne ou sur une installation locale.
+Les démonstrations ont été réalisées le 22 décembre 2026 par l'assistant de programmation, à la demande de
+l'étudiant, sur une installation isolée de la version en ligne (commit `f4bbc04` de la branche `main`) : API
+avec une base de démonstration, interface web et serveur de messagerie de test (Mailpit) pour recevoir les
+emails. Les données sont fictives ; ni le site en ligne ni sa base n'ont été utilisés. Les fiches D1, D2, D4 et
+D6 ont été exécutées par des requêtes HTTP sur l'API, celles qu'envoie l'interface ; les fiches D3 et D5 l'ont
+été dans l'interface web, ouverte dans le navigateur Chrome. Les heures sont en temps universel (UTC), qui est
+aussi l'heure de Dakar.
 
 *Tableau 40 : Fiches de démonstration manuelle*
 
 | Fiche | Besoin | Scénario | Résultat attendu | Date | Version | Résultat obtenu |
 |---|---|---|---|---|---|---|
-| D1 | BF03 | Demander la réinitialisation, ouvrir le lien reçu, choisir un nouveau mot de passe, se connecter | Connexion avec le nouveau mot de passe ; ancien lien inutilisable | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
-| D2 | BF12 | Créer une réservation, puis changer son statut | Notification reçue par l'autre partie, marquée lue après ouverture | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
-| D3 | BF13 | Importer le modèle CSV avec une ligne invalide | Comptes valides créés ; ligne invalide signalée | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
-| D4 | BF15 | Valider puis rejeter un profil prestataire | Profil visible après validation, retiré de la recherche après rejet | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
-| D5 | BF16 | Changer la période d'analyse du tableau de bord | Indicateurs et graphiques recalculés pour la période | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
-| D6 | BF17 | Envoyer un message de contact, puis l'exporter | Message listé, export CSV et Excel lisibles | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
+| D1 | BF03 | Demander la réinitialisation, ouvrir le lien reçu, choisir un nouveau mot de passe, se connecter | Connexion avec le nouveau mot de passe ; ancien lien inutilisable | 22/12/2026, 13 h 12 | `f4bbc04` (main) | Conforme : email « Réinitialisation de votre mot de passe Jaankha » reçu avec le lien ; nouveau mot de passe accepté puis connexion réussie (200) ; ancien mot de passe refusé (401) ; second usage du lien refusé (400). |
+| D2 | BF12 | Créer une réservation, puis changer son statut | Notification reçue par l'autre partie, marquée lue après ouverture | 22/12/2026, 13 h 12 | `f4bbc04` (main) | Partiellement conforme : notification « Nouvelle demande » reçue par le prestataire à la création ; aucune notification pour l'employeur quand le prestataire accepte lui-même ; notification « Réservation en cours » reçue après un changement fait par l'administration, puis marquée lue. |
+| D3 | BF13 | Importer le modèle CSV avec une ligne invalide | Comptes valides créés ; ligne invalide signalée | 22/12/2026, 13 h 14 | `f4bbc04` (main) | Conforme : message « 2 comptes créés, 1 ligne à vérifier » et détail « Ligne 4 : email invalide » ; les deux comptes sont créés non validés et reçoivent l'email « Votre compte Jaankha est prêt » ; aucun compte pour la ligne invalide. |
+| D4 | BF15 | Valider puis rejeter un profil prestataire | Profil visible après validation, retiré de la recherche après rejet | 22/12/2026, 13 h 12 | `f4bbc04` (main) | Conforme : profil absent de la recherche tant qu'il est en attente, visible après validation, retiré après rejet. |
+| D5 | BF16 | Changer la période d'analyse du tableau de bord | Indicateurs et graphiques recalculés pour la période | 22/12/2026, 13 h 13 | `f4bbc04` (main) | Conforme : indicateurs recalculés et période affichée (Décembre 2026, T4 2026, Année 2026, puis « Depuis le début ») ; toutes les données de démonstration datant de décembre 2026, les valeurs restent identiques d'une période à l'autre. |
+| D6 | BF17 | Envoyer un message de contact, puis l'exporter | Message listé, export CSV et Excel lisibles | 22/12/2026, 13 h 12 | `f4bbc04` (main) | Conforme : message listé pour le super administrateur ; exports CSV et Excel téléchargés (200) et contenant le message. |

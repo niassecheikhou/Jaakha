@@ -24,8 +24,8 @@ projet, et les **coûts d'exploitation**, qui reviennent chaque année tant que 
 | Docker Desktop | Gratuit pour un usage personnel et éducatif | 0 |
 | Visual Studio Code | Gratuit | 0 |
 | Git et GitHub (dépôt public, Actions, registre d'images) | Offre gratuite | 0 |
-| Assistant de programmation (Claude Code, section 3.5) | Abonnement payant pendant la réalisation | [À COMPLÉTER : formule souscrite, prix mensuel et nombre de mois] |
-| **Sous-total** | | **[À COMPLÉTER : coût de l'abonnement]** |
+| Assistant de programmation (Claude Code, section 3.5) | Abonnement Claude Pro : 23,60 $ par mois pendant 2 mois (novembre et décembre 2026), soit 47,20 $ | 28 925 |
+| **Sous-total** | | **28 925** |
 
 La pile technique repose sur des logiciels libres ou gratuits : elle n'entraîne aucun coût de licence. Le seul
 poste payant de la réalisation est l'abonnement à l'assistant de programmation, utilisé du 18 novembre au
@@ -42,13 +42,13 @@ décaissé et n'entre ni dans le budget global ni dans le seuil de rentabilité.
 
 | Profil | Activités | Charge (jours) | Taux journalier (FCFA) | Valeur (FCFA) |
 |---|---|---|---|---|
-| Cheikhou Niasse, porteur du projet | Analyse, conception, pilotage de l'assistant, revue et tests, déploiement, rédaction | [À COMPLÉTER : nombre de jours réellement consacrés] | [À COMPLÉTER : taux retenu et sa source] | [À COMPLÉTER : charge × taux] |
+| Cheikhou Niasse, porteur du projet | Analyse, conception, pilotage de l'assistant, revue et tests, déploiement, rédaction | 90 | 12 000 | 1 080 000 |
 
-Repères pour compléter ce tableau : l'historique du dépôt compte 13 journées de commits entre le
+La charge retenue est de 90 jours de travail effectif, soirées et fins de semaine comprises. L'historique du dépôt compte 13 journées de commits entre le
 19 août et le 18 décembre 2026 (Tableau 12), auxquelles s'ajoutent les journées d'analyse, de lecture des
-résultats, de rédaction et de préparation de la soutenance, qui ne laissent pas de trace dans Git. Le taux
-journalier doit provenir d'une source datée (grille d'une entreprise de services numériques, offre
-d'emploi de développeur junior à Dakar).
+résultats, de rédaction et de préparation de la soutenance, qui ne laissent pas de trace dans Git. Le taux de
+12 000 FCFA par jour est une hypothèse de l'auteur pour un profil de développeur débutant ; il n'est pas tiré
+d'une grille publiée. La valeur obtenue, 1 080 000 FCFA, n'est pas décaissée.
 
 ## 5.3 Frais de mise en production
 
@@ -69,7 +69,8 @@ l'adresse **https://jaakha.up.railway.app** (chapitre 8). Le VPS reste l'**offre
 | Certificat HTTPS | Fourni | Fourni | Let's Encrypt, gratuit |
 | Source | Railway (2026) | Railway (2026) | LWS (2026), prix relevé en novembre 2026 |
 
-Offre Railway effectivement souscrite : [À COMPLÉTER : Free ou Hobby, et montant des factures déjà reçues].
+Le calcul retient l'offre Hobby : l'offre Free met les services en veille et limite les ressources, ce qui ne
+convient pas à une plateforme accessible en permanence.
 
 **Pourquoi Railway en attendant le VPS ?** Railway construit et lance les conteneurs directement à partir du
 dépôt GitHub, après la réussite de l'intégration continue. Il fournit le certificat HTTPS et un sous-domaine
@@ -101,12 +102,12 @@ payant deviendront nécessaires avec la croissance ; leur prix devra alors être
 | Poste | Nature | Montant (FCFA) |
 |---|---|---|
 | Ressources matérielles et logicielles (hors assistant) | Réalisation | 0 |
-| Assistant de programmation | Réalisation | [À COMPLÉTER : coût de l'abonnement] |
+| Assistant de programmation | Réalisation | 28 925 |
 | Ressources humaines | Réalisation (valorisée à part, Tableau 22) | 0 |
 | Mise en production, 12 mois (Railway Hobby) | Exploitation | 36 770 |
 | Imprévus (10 % de l'exploitation) | Exploitation | 3 677 |
 | **Total de la première année d'exploitation** | | **40 447** |
-| **Total général** | | **40 447 + coût de l'abonnement à l'assistant** |
+| **Total général** | | **69 372** |
 
 Le choix de technologies libres et d'une plateforme d'hébergement gérée réduit le budget à l'essentiel :
 les seules dépenses effectives sont l'hébergement et l'abonnement à l'assistant de programmation.
@@ -126,7 +127,7 @@ couvert par :
 > 40 447 FCFA ÷ 2 000 FCFA ≈ 20,2, soit **21 abonnements annuels**.
 
 Si l'on souhaite aussi amortir le coût de l'assistant de programmation, le seuil devient
-(40 447 + coût de l'abonnement) ÷ 2 000.
+69 372 ÷ 2 000 ≈ 34,7, soit 35 abonnements annuels.
 
 **Analyse de sensibilité : l'hébergement.** Trois situations sont comparées, imprévus de 10 % compris :
 
@@ -153,5 +154,7 @@ gratuite, exemption des administrateurs) figure parmi les perspectives d'évolut
 Hors abonnement à l'assistant de programmation, l'exploitation de JAANKHA coûte environ 40 000 FCFA la
 première année sur Railway, avec un seuil de rentabilité de 21 abonnements annuels. Ce seuil passe à
 26 abonnements avec le VPS cible au tarif promotionnel, et à environ 104 si ce VPS est renouvelé au tarif
-plein. La valeur du travail fourni, estimée à part, n'entre pas dans ces calculs.
+plein. En ajoutant l'abonnement à l'assistant de programmation (28 925 FCFA), le budget total atteint
+69 372 FCFA, couvert par 35 abonnements. La valeur du travail fourni, estimée à part (1 080 000 FCFA), n'entre
+pas dans ces calculs.
 La partie suivante présente la mise en œuvre de la solution.

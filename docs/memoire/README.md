@@ -28,9 +28,10 @@ automatiquement à l'ouverture du document Word (*Références > Mettre à jour 
 
 - Tout le contenu technique est tiré du code réel du dépôt (branche `main` au 22 décembre 2026, commit
   `f4bbc04`). Aucune fonctionnalité non implémentée n'est présentée comme réalisée ; les limites sont signalées.
-- `[À COMPLÉTER : ...]` signale une information que seul l'auteur peut fournir (dates des échanges avec
-  l'encadreur, planning prévu, retours de Simplon, offre Railway, coût de l'assistant, signature, fiches de
-  démonstration, test de restauration).
+- Les informations propres à l'auteur (échanges avec l'encadreur, planning prévu, coût de l'assistant, charge
+  de travail) ont été complétées le 22 décembre 2026 dans le document Word, puis reportées dans ces fichiers.
+  Les démonstrations (annexe 9) et le test de restauration (chapitre 8) ont été exécutés le même jour sur une
+  installation isolée.
 - Les diagrammes sont écrits en **Mermaid** dans les chapitres et **exportés en images PNG** dans
   [`figures/`](figures/) (figures 2, 4 à 10, 22 et 23). La figure 1 (pipeline agentique) est exportée de la même
   façon ; la figure 3 (cas d'utilisation) est dessinée en SVG, source dans [`figures/sources/`](figures/sources/).

@@ -6,7 +6,7 @@ Ce chapitre présente la préparation de l'environnement d'exécution, l'install
 des dépendances, la mise en service de la plateforme et les procédures de sauvegarde.
 
 > **État de la mise en service au 22 décembre 2026.** L'achat du serveur privé virtuel (VPS) prévu chez LWS
-> n'a pas pu être réalisé avant le dépôt du mémoire [À COMPLÉTER : raison précise]. Pour que la plateforme soit tout de même accessible, elle
+> n'a pas pu être réalisé avant le dépôt du mémoire. Pour que la plateforme soit tout de même accessible, elle
 > est **hébergée sur Railway**, à l'adresse **https://jaakha.up.railway.app**, depuis le 17 décembre 2026.
 > Le VPS reste l'hébergement cible ; sa procédure d'installation est décrite en section 8.3.3.
 
@@ -272,8 +272,14 @@ nuit par `cron` les produit :
 
 **Test de restauration.** Une sauvegarde n'a de valeur que si elle se restaure. Un test consiste à restaurer
 la dernière archive sur une pile locale vide (`docker compose up`), puis à vérifier la connexion d'un compte
-et l'affichage d'une photo. Test réalisé : [À COMPLÉTER : date, archive utilisée, durée et résultat du test
-de restauration].
+et l'affichage d'une photo. Test réalisé le 22 décembre 2026, de 13 h 15 à 13 h 16 (UTC), sur une installation
+isolée de la version `f4bbc04` avec une base PostgreSQL 17 de démonstration : sauvegarde par `pg_dump` et deux
+archives `tar`, chiffrées en AES-256 avec `gpg` (2 secondes) ; suppression de la base et des fichiers ; contrôle
+des empreintes SHA-256, déchiffrement et restauration dans une base vide, puis redémarrage de l'API
+(41 secondes au total). Résultat : comptages identiques sur six tables (4 comptes, 1 réservation,
+4 notifications, 1 message, 21 actions historisées, 2 dossiers), 6 fichiers restaurés, connexion d'un compte
+réussie, photo publique et pièce d'identité privée servies (200). Le déchiffrement avec une mauvaise phrase
+secrète est refusé. Ce test valide la procédure ; il ne porte pas sur les données hébergées sur Railway.
 
 **État actuel.** À la date du dépôt, aucune sauvegarde automatique n'est planifiée sur Railway, et la
 récupération du volume `/app/storage` depuis Railway reste à outiller : c'est une limite signalée en
@@ -285,4 +291,5 @@ Grâce à la conteneurisation et à l'automatisation, la plateforme est **en lig
 à l'adresse https://jaakha.up.railway.app, et chaque mise à jour n'y arrive qu'après un pipeline
 d'intégration continue vert. L'hébergement sur Railway est une solution transitoire, adoptée parce que le VPS
 n'a pas pu être acheté à temps ; les images publiées sur GHCR et la procédure décrite permettront d'y migrer sans
-modifier l'application. Les sauvegardes chiffrées et leur test de restauration restent à mettre en place.
+modifier l'application. La procédure de sauvegarde chiffrée a été testée avec succès ; il reste à la
+planifier sur l'hébergement en ligne.

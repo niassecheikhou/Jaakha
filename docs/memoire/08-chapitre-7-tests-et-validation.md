@@ -123,25 +123,26 @@ void providerCannotJumpFromRequestedToDone() {
 
 Chaque besoin fonctionnel et chaque règle de gestion est rattaché au moyen qui le vérifie. L'état
 « partiel » signale une vérification incomplète : test automatisé absent, ou règle appliquée sur un seul
-parcours. Les démonstrations manuelles doivent être consignées dans les fiches datées de l'annexe 9.
+parcours. Les démonstrations ont été réalisées le 22 décembre 2026 et sont consignées dans les fiches de
+l'annexe 9.
 
 *Tableau 31 : Validation par besoin et par règle de gestion*
 
 | Réf. | Fonctionnalité ou règle | Moyen de vérification | État |
 |---|---|---|---|
 | BF01, BF02 | Inscription et connexion | Test de fumée (inscription 201, lecture du dossier avec le jeton) | Validé |
-| BF03 | Réinitialisation du mot de passe | Démonstration manuelle (lien reçu par email), fiche D1 | À consigner |
+| BF03 | Réinitialisation du mot de passe | Démonstration manuelle (lien reçu par email), fiche D1 | Validé |
 | BF04 | Photo de profil | `AccountProfileControllerTest`, test de fumée (dépôt puis lecture de l'image) | Validé |
 | BF05 | Pièce d'identité recto et verso | `AccountProfileControllerTest`, `AccountProfileServiceTest`, test de fumée | Validé |
 | BF06 | Dossier (zone, compétences, tuteur) | `AccountProfileServiceTest`, `ProviderServiceTest` | Validé |
 | BF07, BF08 | Recherche et profil public | Test de fumée (recherche publique 200), `ProviderServiceTest` | Validé |
 | BF09, BF10 | Réservation et cycle de vie | `BookingStatusPolicyTest`, `BookingServiceTest` ; boutons du prestataire absents (section 6.5) | Partiel |
 | BF11 | Avis | Contrainte d'unicité en base et contrôle du statut *Terminée* dans le service ; pas de test dédié | Partiel |
-| BF12 | Notifications | Démonstration manuelle, fiche D2 | À consigner |
-| BF13, BF14, BF18, BF19 | Création, validation et archivage des comptes, administrateurs compris | `AdminServiceTest`, `SuperAdminFlowTest` ; import CSV par démonstration, fiche D3 | Validé (CSV à consigner) |
-| BF15 | Validation des profils prestataires | Démonstration manuelle, fiche D4 | À consigner |
-| BF16 | Indicateurs par période | Démonstration manuelle, fiche D5 | À consigner |
-| BF17 | Messages de contact | Démonstration manuelle (envoi et export), fiche D6 | À consigner |
+| BF12 | Notifications | Démonstration manuelle, fiche D2 | Partiel (fiche D2) |
+| BF13, BF14, BF18, BF19 | Création, validation et archivage des comptes, administrateurs compris | `AdminServiceTest`, `SuperAdminFlowTest` ; import CSV par démonstration, fiche D3 | Validé |
+| BF15 | Validation des profils prestataires | Démonstration manuelle, fiche D4 | Validé |
+| BF16 | Indicateurs par période | Démonstration manuelle, fiche D5 | Validé |
+| BF17 | Messages de contact | Démonstration manuelle (envoi et export), fiche D6 | Validé |
 | BF20 | Réservation par l'administration | `AdminServiceTest`, `AdminBookingFlowTest` | Validé |
 | BF21 | Historique des actions | `SuperAdminFlowTest`, démonstration des filtres | Validé |
 | BF22 | Déconnexion, inactivité et blocage (BNF11) | `SessionSecurityFlowTest`, démonstration du blocage (figure 21) | Validé |
@@ -190,5 +191,5 @@ couvertes, pour la plupart, par un test qui empêche leur retour.
 La combinaison de tests unitaires, de tests d'intégration et de tests de fumée, exécutés automatiquement
 avant chaque fusion, a permis de détecter et de corriger des failles de sécurité et des régressions avant
 qu'elles n'atteignent la branche principale. Au 22 décembre 2026, les 125 tests du backend passent et
-couvrent 71,6 % des lignes ; les règles RG02 et RG05, l'application web et plusieurs démonstrations manuelles
+couvrent 71,6 % des lignes ; les règles RG02 et RG05 et l'application web
 restent à mieux couvrir. Le chapitre suivant décrit le déploiement de la solution.

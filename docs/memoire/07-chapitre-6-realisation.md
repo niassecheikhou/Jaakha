@@ -367,7 +367,8 @@ reprennent les constats de l'audit et ceux de la pré-lecture du 20 décembre 20
 - L'interface du prestataire ne propose pas encore de boutons pour accepter, démarrer ou terminer une
   mission : ces actions sont disponibles via l'API et depuis l'espace d'administration. Les droits du
   prestataire prévus par la règle RG04 sont donc appliqués par le serveur, mais pas encore accessibles
-  depuis son interface.
+  depuis son interface. En outre, lorsqu'il change lui-même le statut d'une réservation par l'API, l'employeur
+  n'est pas notifié : seuls les changements faits par l'administration notifient les deux parties (fiche D2).
 - La réservation faite par l'employeur ne comporte pas encore de date, d'adresse ni de durée saisies (valeurs
   par défaut) ; seule la réservation créée par l'administration les demande.
 - Les disponibilités des prestataires ne sont pas enregistrées.
@@ -393,8 +394,8 @@ reprennent les constats de l'audit et ceux de la pré-lecture du 20 décembre 20
   de son compte (RG15 partielle).
 - Les formalités auprès de la CDP (déclaration du traitement), la politique de confidentialité et le recueil
   du consentement ne sont pas réalisés.
-- Sur l'hébergement actuel (Railway), aucune sauvegarde n'est encore planifiée ni chiffrée ; la procédure
-  du chapitre 8 et son test de restauration restent à mettre en œuvre.
+- Sur l'hébergement actuel (Railway), aucune sauvegarde n'est encore planifiée ; la procédure chiffrée du
+  chapitre 8, testée le 22 décembre 2026 sur une installation isolée, reste à automatiser.
 
 **Autres.**
 
