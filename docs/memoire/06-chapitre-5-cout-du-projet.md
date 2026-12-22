@@ -1,12 +1,18 @@
 # Chapitre 5 : Coût du projet
 
-Ce chapitre estime les ressources financières nécessaires à la conception, au développement et à la mise
-en œuvre de JAANKHA, puis présente le modèle économique prévu pour financer son exploitation. Les montants
-sont exprimés en francs CFA (FCFA).
+Ce chapitre estime les ressources nécessaires à la conception, au développement et à la mise en ligne de
+JAANKHA, puis présente le modèle économique prévu pour financer son exploitation. Les montants sont exprimés
+en francs CFA (FCFA). Les prix en devises sont convertis aux taux suivants :
+
+- euro : parité fixe, 1 € = 655,957 FCFA ;
+- dollar américain : cours de référence de la BCEAO du 18 décembre 2026, 1 USD = 612,81 FCFA (BCEAO, 2026).
+
+Les coûts sont distingués en deux catégories : les **coûts de réalisation**, engagés une fois pendant le
+projet, et les **coûts d'exploitation**, qui reviennent chaque année tant que la plateforme est en ligne.
 
 ## 5.1 Ressources matérielles et logicielles
 
-*Tableau 11 : Ressources matérielles et logicielles*
+*Tableau 21 : Ressources matérielles et logicielles*
 
 | Poste | Détail | Coût (FCFA) |
 |---|---|---|
@@ -17,66 +23,94 @@ sont exprimés en francs CFA (FCFA).
 | PostgreSQL, H2 | Logiciels libres | 0 |
 | Docker Desktop | Gratuit pour un usage personnel et éducatif | 0 |
 | Visual Studio Code | Gratuit | 0 |
-| Git et GitHub (dépôt, Actions, registre d'images) | Offre gratuite | 0 |
-| **Sous-total** | | **0** |
+| Git et GitHub (dépôt public, Actions, registre d'images) | Offre gratuite | 0 |
+| Assistant de programmation (Claude Code, section 3.5) | Abonnement Claude Pro : 23,60 $ par mois pendant 2 mois (novembre et décembre 2026), soit 47,20 $ | 28 925 |
+| **Sous-total** | | **28 925** |
 
-L'ensemble de la pile technique repose sur des logiciels libres ou gratuits : la réalisation n'a entraîné
-aucun coût de licence.
+La pile technique repose sur des logiciels libres ou gratuits : elle n'entraîne aucun coût de licence. Le seul
+poste payant de la réalisation est l'abonnement à l'assistant de programmation, utilisé du 18 novembre au
+22 décembre 2026.
 
 ## 5.2 Ressources humaines
 
-*Tableau 12 : Ressources humaines*
+Le projet a été réalisé individuellement, dans un cadre académique : la main-d'œuvre n'a pas été rémunérée
+et n'est donc pas comptée dans les dépenses. Pour donner un ordre de grandeur de la valeur produite, le
+tableau suivant **valorise** néanmoins la charge de travail. Ce montant est **indicatif** : il n'est pas
+décaissé et n'entre ni dans le budget global ni dans le seuil de rentabilité.
 
-| Profil | Activités | Coût engagé (FCFA) |
-|---|---|---|
-| Cheikhou Niass, porteur du projet | Analyse, conception, développement backend et frontend, tests, déploiement, documentation | 0 |
+*Tableau 22 : Valorisation de la charge de travail (indicative)*
 
-Le projet ayant été réalisé individuellement dans un cadre académique, la main-d'œuvre n'a pas donné lieu
-à rémunération ; elle n'est donc pas comptée dans les dépenses engagées. Le projet s'étend du 19 août 2026
-(premier commit) au 20 novembre 2026, soit environ trois mois de travail.
+| Profil | Activités | Charge (jours) | Taux journalier (FCFA) | Valeur (FCFA) |
+|---|---|---|---|---|
+| Cheikhou Niasse, porteur du projet | Analyse, conception, pilotage de l'assistant, revue et tests, déploiement, rédaction | 90 | 12 000 | 1 080 000 |
+
+La charge retenue est de 90 jours de travail effectif, soirées et fins de semaine comprises. L'historique du dépôt compte 13 journées de commits entre le
+19 août et le 18 décembre 2026 (Tableau 12), auxquelles s'ajoutent les journées d'analyse, de lecture des
+résultats, de rédaction et de préparation de la soutenance, qui ne laissent pas de trace dans Git. Le taux de
+12 000 FCFA par jour est une hypothèse de l'auteur pour un profil de développeur débutant ; il n'est pas tiré
+d'une grille publiée. La valeur obtenue, 1 080 000 FCFA, n'est pas décaissée.
 
 ## 5.3 Frais de mise en production
 
-La mise en ligne nécessite un serveur capable d'exécuter les conteneurs Docker de la solution (base
-PostgreSQL, API Java, serveur web Nginx). Le choix s'est porté sur l'offre **VPS M de l'hébergeur LWS** :
+### 5.3.1 Hébergement : offre actuelle et offre cible
 
-| Caractéristique | Offre VPS M (LWS) |
-|---|---|
-| Processeur | Intel Xeon, 4 vCore à 3,0 GHz |
-| Mémoire vive | 8 Go |
-| Stockage | 150 Go SSD NVMe |
-| Bande passante | Illimitée (débit de 250 Mbit/s) |
-| Administration | Accès root (ou infogérance) |
-| Prix promotionnel | 4,99 € HT par mois, soit 5,99 € TTC par mois |
+L'achat d'un serveur privé virtuel (VPS) était prévu, mais il n'a pas pu être réalisé à la date du dépôt. La
+plateforme est donc mise en ligne sur **Railway**, une plateforme d'hébergement de conteneurs (PaaS), à
+l'adresse **https://jaakha.up.railway.app** (chapitre 8). Le VPS reste l'**offre cible** pour la suite.
 
-Cette configuration couvre largement les besoins de JAANKHA : les trois conteneurs (PostgreSQL, API Java et
-Nginx) tiennent dans 8 Go de mémoire, et les 150 Go de stockage accueillent la base de données ainsi que les
-photos et pièces d'identité déposées.
+*Tableau 23 : Offres d'hébergement comparées*
 
-Au taux fixe de 1 € = 655,957 FCFA, le coût annuel au prix promotionnel est de 5,99 € × 12 = 71,88 €, soit
-environ **47 150 FCFA**. Le budget d'hébergement est arrêté à **60 000 FCFA**, ce qui couvre l'abonnement
-annuel ainsi que les frais de change et de paiement par carte.
+| Critère | Railway, offre Free | Railway, offre Hobby | VPS M de LWS (cible) |
+|---|---|---|---|
+| Statut pour JAANKHA | Possible pour une démonstration | Offre adaptée à la mise en ligne actuelle | Prévu, non acheté |
+| Prix | 0 $, avec un crédit d'usage limité | 5 $ par mois, dont 5 $ d'usage inclus | 4,99 € HT, soit 5,99 € TTC par mois (tarif promotionnel) |
+| Coût annuel (FCFA) | 0 | 5 × 12 × 612,81 ≈ **36 770** (si l'usage reste dans les 5 $ inclus) | 5,99 × 12 × 655,957 ≈ **47 150** |
+| Contraintes | Services mis en veille, ressources réduites | Usage au-delà de 5 $ facturé en plus | Administration système à la charge de l'équipe (mises à jour, pare-feu, sauvegardes) |
+| Certificat HTTPS | Fourni | Fourni | Let's Encrypt, gratuit |
+| Source | Railway (2026) | Railway (2026) | LWS (2026), prix relevé en novembre 2026 |
 
-| Poste | Détail | Coût (FCFA) |
+Le calcul retient l'offre Hobby : l'offre Free met les services en veille et limite les ressources, ce qui ne
+convient pas à une plateforme accessible en permanence.
+
+**Pourquoi Railway en attendant le VPS ?** Railway construit et lance les conteneurs directement à partir du
+dépôt GitHub, après la réussite de l'intégration continue. Il fournit le certificat HTTPS et un sous-domaine
+`up.railway.app` sans achat de nom de domaine. La mise en ligne a ainsi été possible sans investissement
+initial ni administration de serveur. En contrepartie, la facturation dépend de l'usage réel (mémoire,
+processeur, stockage) : le coût mensuel doit être surveillé dans le tableau de bord de Railway.
+
+### 5.3.2 Autres frais de mise en production
+
+*Tableau 24 : Frais de mise en production (12 mois)*
+
+| Poste | Choix | Coût annuel (FCFA) |
 |---|---|---|
-| Hébergement | Offre VPS M LWS, 12 mois (environ 47 150 FCFA, frais de change et de paiement inclus) | 60 000 |
-| Certificat HTTPS | Let's Encrypt, gratuit | 0 |
-| **Sous-total** | | **60 000** |
+| Hébergement | Railway, offre Hobby (5 $ par mois, usage inclus) | 36 770 |
+| Nom de domaine | Sous-domaine `jaakha.up.railway.app` fourni par Railway ; un domaine propre (par exemple en `.sn`) est une évolution | 0 |
+| Certificat HTTPS | Fourni par Railway | 0 |
+| Envoi des emails | Service SMTP gratuit, par exemple l'offre gratuite de Brevo, limitée à 300 emails par jour (Brevo, 2026) | 0 |
+| Sauvegardes hors site | Copie chiffrée de la base et des fichiers sur un support personnel externe (chapitre 8) | 0 |
+| **Sous-total** | | **36 770** |
+
+Le volume d'emails de la plateforme (bienvenue, réinitialisation du mot de passe, accusés de réception)
+reste très inférieur à 300 par jour au lancement. Un nom de domaine propre et un stockage de sauvegarde
+payant deviendront nécessaires avec la croissance ; leur prix devra alors être relevé à une date précise.
 
 ## 5.4 Budget global
 
-*Tableau 13 : Budget prévisionnel global*
+*Tableau 25 : Budget prévisionnel global*
 
-| Poste | Montant (FCFA) |
-|---|---|
-| Ressources matérielles et logicielles | 0 |
-| Ressources humaines | 0 |
-| Mise en production (hébergement VPS LWS) | 60 000 |
-| Imprévus (10 % des dépenses) | 6 000 |
-| **Total** | **66 000** |
+| Poste | Nature | Montant (FCFA) |
+|---|---|---|
+| Ressources matérielles et logicielles (hors assistant) | Réalisation | 0 |
+| Assistant de programmation | Réalisation | 28 925 |
+| Ressources humaines | Réalisation (valorisée à part, Tableau 22) | 0 |
+| Mise en production, 12 mois (Railway Hobby) | Exploitation | 36 770 |
+| Imprévus (10 % de l'exploitation) | Exploitation | 3 677 |
+| **Total de la première année d'exploitation** | | **40 447** |
+| **Total général** | | **69 372** |
 
-Le choix de technologies libres et la conteneurisation réduisent le budget à l'essentiel : le seul poste de
-dépense effectif est l'hébergement.
+Le choix de technologies libres et d'une plateforme d'hébergement gérée réduit le budget à l'essentiel :
+les seules dépenses effectives sont l'hébergement et l'abonnement à l'assistant de programmation.
 
 ## 5.5 Modèle économique et rentabilité
 
@@ -87,27 +121,29 @@ Pour financer l'exploitation de la plateforme, le modèle économique suivant es
 - **Après 6 mois :** l'accès devient **payant, par un abonnement annuel de 2 000 FCFA par utilisateur**
   (employeurs et prestataires). Les comptes administrateurs ne sont pas concernés.
 
-**Seuil de rentabilité.** Le budget de la première année, 66 000 FCFA, est couvert par :
+**Seuil de rentabilité de l'exploitation.** Le coût d'exploitation de la première année, 40 447 FCFA, est
+couvert par :
 
-> 66 000 FCFA ÷ 2 000 FCFA = **33 abonnements annuels**.
+> 40 447 FCFA ÷ 2 000 FCFA ≈ 20,2, soit **21 abonnements annuels**.
 
-Autrement dit, dès que 33 utilisateurs ont souscrit leur abonnement après la période gratuite, le coût de
-mise en production est amorti ; chaque abonnement supplémentaire constitue une marge disponible pour la
-maintenance et les évolutions de la plateforme.
+Si l'on souhaite aussi amortir le coût de l'assistant de programmation, le seuil devient
+69 372 ÷ 2 000 ≈ 34,7, soit 35 abonnements annuels.
+
+**Analyse de sensibilité : l'hébergement.** Trois situations sont comparées, imprévus de 10 % compris :
+
+| Hébergement | Coût annuel (FCFA) | Avec imprévus (FCFA) | Seuil (abonnements) |
+|---|---|---|---|
+| Railway Hobby, usage inclus | 36 770 | 40 447 | 21 |
+| VPS M de LWS, tarif promotionnel | 47 150 | 51 865 | 26 |
+| VPS M de LWS, renouvelé au tarif plein (23,99 € TTC par mois) | 188 840 | 207 724 | 104 |
+
+Ces seuils restent atteignables pour une plateforme de mise en relation à l'échelle de Dakar. Ils montrent
+toutefois que le passage au VPS doit être anticipé : si le tarif promotionnel n'est pas reconduit, le coût
+d'hébergement est multiplié par quatre. La conteneurisation permet de changer d'hébergeur sans modifier
+l'application.
 
 **Hypothèse de revenus (illustration).** Avec 100 abonnés, les revenus annuels atteignent
-100 × 2 000 = 200 000 FCFA, soit environ trois fois le budget de la première année.
-
-**Analyse de sensibilité : le renouvellement de l'hébergement.** Le prix de 4,99 € HT par mois est un tarif
-promotionnel (−75 % sur un prix de référence de 19,99 € HT par mois). Si le renouvellement se faisait au tarif
-plein, soit 23,99 € TTC par mois, le coût annuel atteindrait 287,88 €, soit environ **188 840 FCFA**, et le
-seuil de rentabilité passerait à :
-
-> 188 840 FCFA ÷ 2 000 FCFA ≈ **95 abonnements annuels**.
-
-Ce seuil reste atteignable pour une plateforme de mise en relation à l'échelle de Dakar, mais il doit être
-anticipé : constituer une base d'utilisateurs suffisante pendant la première année, ou migrer vers une
-offre d'hébergement moins coûteuse au moment du renouvellement, ce que la conteneurisation rend simple.
+100 × 2 000 = 200 000 FCFA, soit environ cinq fois le coût d'exploitation actuel.
 
 **Prérequis technique.** La version actuelle de la plateforme ne gère pas encore le paiement en ligne ni la
 période d'essai. Leur mise en œuvre (paiement mobile, blocage de l'accès à l'expiration de la période
@@ -115,7 +151,10 @@ gratuite, exemption des administrateurs) figure parmi les perspectives d'évolut
 
 ## Conclusion du chapitre
 
-Avec un budget de 66 000 FCFA, limité à l'hébergement grâce aux logiciels libres, et un seuil de rentabilité
-de 33 abonnements annuels la première année (environ 95 si l'hébergement est renouvelé au tarif plein),
-JAANKHA présente un coût de lancement très faible au regard de son potentiel.
+Hors abonnement à l'assistant de programmation, l'exploitation de JAANKHA coûte environ 40 000 FCFA la
+première année sur Railway, avec un seuil de rentabilité de 21 abonnements annuels. Ce seuil passe à
+26 abonnements avec le VPS cible au tarif promotionnel, et à environ 104 si ce VPS est renouvelé au tarif
+plein. En ajoutant l'abonnement à l'assistant de programmation (28 925 FCFA), le budget total atteint
+69 372 FCFA, couvert par 35 abonnements. La valeur du travail fourni, estimée à part (1 080 000 FCFA), n'entre
+pas dans ces calculs.
 La partie suivante présente la mise en œuvre de la solution.

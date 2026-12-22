@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1640" viewBox="0 0 1500 1640" font-family="Arial, sans-serif" fill="#1a1a1a">
+<defs><marker id="gen" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="26" markerHeight="26" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L19,10 L1,19 Z" fill="#fff" stroke="#1F3864" stroke-width="1.4"/></marker><marker id="arr" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="16" markerHeight="16" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#1F3864" stroke-width="1.6"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="215" y="20" width="1070" height="1520" fill="none" stroke="#1F3864" stroke-width="2.5"/>
+<text x="750" y="62" text-anchor="middle" font-size="30" font-weight="bold">Système JAANKHA</text>
+<ellipse cx="445" cy="125" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="120" text-anchor="middle" font-size="28">Rechercher</text>
+<text x="445" y="150" text-anchor="middle" font-size="28">un prestataire</text>
+<ellipse cx="445" cy="230" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="224" text-anchor="middle" font-size="28">Consulter un profil</text>
+<text x="445" y="256" text-anchor="middle" font-size="28">et ses avis</text>
+<ellipse cx="445" cy="325" rx="170" ry="33" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="335" text-anchor="middle" font-size="28">Créer un compte</text>
+<ellipse cx="445" cy="420" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="414" text-anchor="middle" font-size="28">Envoyer un message</text>
+<text x="445" y="446" text-anchor="middle" font-size="28">de contact</text>
+<ellipse cx="445" cy="560" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="554" text-anchor="middle" font-size="28">Réserver</text>
+<text x="445" y="586" text-anchor="middle" font-size="28">un prestataire</text>
+<ellipse cx="445" cy="665" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="660" text-anchor="middle" font-size="28">Annuler</text>
+<text x="445" y="690" text-anchor="middle" font-size="28">une réservation</text>
+<ellipse cx="445" cy="770" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="764" text-anchor="middle" font-size="28">Noter une mission</text>
+<text x="445" y="796" text-anchor="middle" font-size="28">terminée</text>
+<ellipse cx="445" cy="905" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="900" text-anchor="middle" font-size="28">Accepter, démarrer,</text>
+<text x="445" y="930" text-anchor="middle" font-size="28">terminer une mission</text>
+<ellipse cx="445" cy="1065" rx="170" ry="33" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="1075" text-anchor="middle" font-size="28">S'authentifier</text>
+<ellipse cx="445" cy="1170" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="1164" text-anchor="middle" font-size="28">Gérer son dossier :</text>
+<text x="445" y="1196" text-anchor="middle" font-size="28">photo, CNI</text>
+<ellipse cx="445" cy="1285" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="445" y="1280" text-anchor="middle" font-size="28">Consulter ses</text>
+<text x="445" y="1310" text-anchor="middle" font-size="28">notifications</text>
+<ellipse cx="1060" cy="125" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="1060" y="120" text-anchor="middle" font-size="28">Valider, invalider,</text>
+<text x="1060" y="150" text-anchor="middle" font-size="28">archiver un compte</text>
+<ellipse cx="1060" cy="230" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="1060" y="224" text-anchor="middle" font-size="28">Valider ou rejeter</text>
+<text x="1060" y="256" text-anchor="middle" font-size="28">un profil</text>
+<ellipse cx="1060" cy="335" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="1060" y="330" text-anchor="middle" font-size="28">Piloter</text>
+<text x="1060" y="360" text-anchor="middle" font-size="28">les réservations</text>
+<ellipse cx="1060" cy="440" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="1060" y="434" text-anchor="middle" font-size="28">Créer des comptes,</text>
+<text x="1060" y="466" text-anchor="middle" font-size="28">importer un CSV</text>
+<ellipse cx="1060" cy="545" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="1060" y="540" text-anchor="middle" font-size="28">Consulter</text>
+<text x="1060" y="570" text-anchor="middle" font-size="28">les indicateurs</text>
+<ellipse cx="1060" cy="650" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="1060" y="644" text-anchor="middle" font-size="28">Réserver pour</text>
+<text x="1060" y="676" text-anchor="middle" font-size="28">un employeur</text>
+<ellipse cx="1060" cy="860" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="1060" y="854" text-anchor="middle" font-size="28">Consulter, exporter</text>
+<text x="1060" y="886" text-anchor="middle" font-size="28">les messages</text>
+<ellipse cx="1060" cy="965" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="1060" y="960" text-anchor="middle" font-size="28">Gérer les comptes</text>
+<text x="1060" y="990" text-anchor="middle" font-size="28">administrateurs</text>
+<ellipse cx="1060" cy="1070" rx="170" ry="46" fill="#eef3f9" stroke="#1F3864" stroke-width="2"/>
+<text x="1060" y="1064" text-anchor="middle" font-size="28">Consulter</text>
+<text x="1060" y="1096" text-anchor="middle" font-size="28">l'historique</text>
+<g stroke="#1F3864" stroke-width="3" fill="none"><circle cx="95" cy="202" r="17" fill="#fff"/><line x1="95" y1="219" x2="95" y2="265"/><line x1="68" y1="233" x2="122" y2="233"/><line x1="95" y1="265" x2="73" y2="302"/><line x1="95" y1="265" x2="117" y2="302"/></g>
+<text x="95" y="336" text-anchor="middle" font-size="28" >Visiteur</text>
+<g stroke="#1F3864" stroke-width="3" fill="none"><circle cx="95" cy="592" r="17" fill="#fff"/><line x1="95" y1="609" x2="95" y2="655"/><line x1="68" y1="623" x2="122" y2="623"/><line x1="95" y1="655" x2="73" y2="692"/><line x1="95" y1="655" x2="117" y2="692"/></g>
+<text x="95" y="726" text-anchor="middle" font-size="28" >Employeur</text>
+<g stroke="#1F3864" stroke-width="3" fill="none"><circle cx="95" cy="842" r="17" fill="#fff"/><line x1="95" y1="859" x2="95" y2="905"/><line x1="68" y1="873" x2="122" y2="873"/><line x1="95" y1="905" x2="73" y2="942"/><line x1="95" y1="905" x2="117" y2="942"/></g>
+<text x="95" y="976" text-anchor="middle" font-size="28" >Prestataire</text>
+<g stroke="#1F3864" stroke-width="3" fill="none"><circle cx="115" cy="1192" r="17" fill="#fff"/><line x1="115" y1="1209" x2="115" y2="1255"/><line x1="88" y1="1223" x2="142" y2="1223"/><line x1="115" y1="1255" x2="93" y2="1292"/><line x1="115" y1="1255" x2="137" y2="1292"/></g>
+<text x="115" y="1326" text-anchor="middle" font-size="28" font-style="italic">Utilisateur</text>
+<text x="115" y="1357" text-anchor="middle" font-size="28" font-style="italic">connecté</text>
+<g stroke="#1F3864" stroke-width="3" fill="none"><circle cx="1395" cy="322" r="17" fill="#fff"/><line x1="1395" y1="339" x2="1395" y2="385"/><line x1="1368" y1="353" x2="1422" y2="353"/><line x1="1395" y1="385" x2="1373" y2="422"/><line x1="1395" y1="385" x2="1417" y2="422"/></g>
+<text x="1395" y="456" text-anchor="middle" font-size="28" >Adminis-</text>
+<text x="1395" y="487" text-anchor="middle" font-size="28" >trateur</text>
+<g stroke="#1F3864" stroke-width="3" fill="none"><circle cx="1395" cy="902" r="17" fill="#fff"/><line x1="1395" y1="919" x2="1395" y2="965"/><line x1="1368" y1="933" x2="1422" y2="933"/><line x1="1395" y1="965" x2="1373" y2="1002"/><line x1="1395" y1="965" x2="1417" y2="1002"/></g>
+<text x="1395" y="1036" text-anchor="middle" font-size="28" >Super</text>
+<text x="1395" y="1067" text-anchor="middle" font-size="28" >admin.</text>
+<line x1="125" y1="233" x2="275" y2="125" stroke="#1F3864" stroke-width="2"/>
+<line x1="125" y1="233" x2="275" y2="230" stroke="#1F3864" stroke-width="2"/>
+<line x1="125" y1="233" x2="275" y2="325" stroke="#1F3864" stroke-width="2"/>
+<line x1="125" y1="233" x2="275" y2="420" stroke="#1F3864" stroke-width="2"/>
+<line x1="125" y1="623" x2="275" y2="560" stroke="#1F3864" stroke-width="2"/>
+<line x1="125" y1="623" x2="275" y2="665" stroke="#1F3864" stroke-width="2"/>
+<line x1="125" y1="623" x2="275" y2="770" stroke="#1F3864" stroke-width="2"/>
+<line x1="125" y1="873" x2="275" y2="905" stroke="#1F3864" stroke-width="2"/>
+<line x1="145" y1="1223" x2="275" y2="1065" stroke="#1F3864" stroke-width="2"/>
+<line x1="145" y1="1223" x2="275" y2="1170" stroke="#1F3864" stroke-width="2"/>
+<line x1="145" y1="1223" x2="275" y2="1285" stroke="#1F3864" stroke-width="2"/>
+<line x1="1365" y1="353" x2="1230" y2="125" stroke="#1F3864" stroke-width="2"/>
+<line x1="1365" y1="353" x2="1230" y2="230" stroke="#1F3864" stroke-width="2"/>
+<line x1="1365" y1="353" x2="1230" y2="335" stroke="#1F3864" stroke-width="2"/>
+<line x1="1365" y1="353" x2="1230" y2="440" stroke="#1F3864" stroke-width="2"/>
+<line x1="1365" y1="353" x2="1230" y2="545" stroke="#1F3864" stroke-width="2"/>
+<line x1="1365" y1="353" x2="1230" y2="650" stroke="#1F3864" stroke-width="2"/>
+<line x1="1365" y1="933" x2="1230" y2="860" stroke="#1F3864" stroke-width="2"/>
+<line x1="1365" y1="933" x2="1230" y2="965" stroke="#1F3864" stroke-width="2"/>
+<line x1="1365" y1="933" x2="1230" y2="1070" stroke="#1F3864" stroke-width="2"/>
+<polyline points="66,640 14,640 14,1190 86,1190" fill="none" stroke="#1F3864" stroke-width="2.4" marker-end="url(#gen)"/>
+<polyline points="95,1000 110,1160" fill="none" stroke="#1F3864" stroke-width="2.4" marker-end="url(#gen)"/>
+<polyline points="1395,885 1395,490" fill="none" stroke="#1F3864" stroke-width="2.4" marker-end="url(#gen)"/>
+<polyline points="1440,470 1470,470 1470,1590 115,1590 115,1400" fill="none" stroke="#1F3864" stroke-width="2.4" marker-end="url(#gen)"/>
+<polyline points="615,560 680,560 680,1065 615,1065" fill="none" stroke="#1F3864" stroke-width="2" stroke-dasharray="9 7" marker-end="url(#arr)"/>
+<text x="705" y="812" font-size="26" transform="rotate(90 705 812)" text-anchor="middle">«include»</text>
+</svg>

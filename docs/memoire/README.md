@@ -21,32 +21,36 @@ Mémoire de Licence en Génie Logiciel, rédigé selon le canevas de l'établiss
 | [references.md](references.md) | Bibliographie et webographie |
 | [11-annexes.md](11-annexes.md) | Annexes |
 
-La **table des matières** et les **numéros de page** des listes de tableaux et de figures seront générés
-automatiquement lors de la mise en page finale (Word : *Références > Table des matières* et *Insérer une table des illustrations*).
+Le **sommaire** (un seul, niveaux 1 à 3, placé avant l'introduction) et les **numéros de page** sont générés
+automatiquement à l'ouverture du document Word (*Références > Mettre à jour la table*).
 
 ## Conventions de rédaction
 
-- Tout le contenu technique est tiré du code réel du dépôt (branche `main` au 20 novembre 2026).
-  Aucune fonctionnalité non implémentée n'est présentée comme réalisée ; les limites sont signalées.
-- `[Espace réservé : ...]` signale un contenu que l'auteur ajoutera lui-même dans le document final
-  (remerciements, dédicace, préambule, logo de l'école, captures d'écran).
+- Tout le contenu technique est tiré du code réel du dépôt (branche `main` au 22 décembre 2026, commit
+  `f4bbc04`). Aucune fonctionnalité non implémentée n'est présentée comme réalisée ; les limites sont signalées.
+- Les informations propres à l'auteur (échanges avec l'encadreur, planning prévu, coût de l'assistant, charge
+  de travail) ont été complétées le 22 décembre 2026 dans le document Word, puis reportées dans ces fichiers.
+  Les démonstrations (annexe 9) et le test de restauration (chapitre 8) ont été exécutés le même jour sur une
+  installation isolée.
 - Les diagrammes sont écrits en **Mermaid** dans les chapitres et **exportés en images PNG** dans
-  [`figures/`](figures/) (figures 1 à 10, 17 et 18), à insérer dans le document final comme le demande le
-  canevas (« fournir les captures »). Après toute modification d'un diagramme, réexporter l'image
-  (https://mermaid.live ou l'extension Mermaid de VS Code).
-- Les figures 11 à 16 et 19 sont des captures d'écran de l'application à réaliser par l'étudiant.
-- Numérotation : *Tableau n* et *Figure n* continues sur tout le mémoire.
+  [`figures/`](figures/) (figures 2, 4 à 10, 22 et 23). La figure 1 (pipeline agentique) est exportée de la même
+  façon ; la figure 3 (cas d'utilisation) est dessinée en SVG, source dans [`figures/sources/`](figures/sources/).
+  Après toute modification d'un diagramme, réexporter l'image.
+- Les figures 11 à 21 et 25 à 34 sont des captures d'écran (`![titre](figures/…png)`) réalisées sur une
+  installation de démonstration avec des données fictives ; la figure 24 est une capture datée du site en ligne.
+- Les citations suivent le style auteur-date ; chaque entrée de [references.md](references.md) est citée dans
+  le texte, et les sources en ligne indiquent leur date de consultation.
+- Le document Word est généré à partir de ces fichiers : `node docs/memoire/build-docx.js`. **Une modification faite
+  seulement dans Word est perdue à la génération suivante : la reporter dans le fichier Markdown.**
+- Numérotation : *Tableau n* et *Figure n* continues sur tout le mémoire (40 tableaux, 34 figures).
 
 ## Informations du projet
 
-- Auteur : Cheikhou Niass — Ecole 221 — Encadreur : M. Wane — Année académique 2025-2026.
-- Méthode de gestion : Agile. Hébergement : VPS M LWS (5,99 € TTC/mois, budget de 60 000 FCFA par an).
+- Auteur : Cheikhou Niasse — École Supérieure 221 (E221) — Encadreur : M. Birane Baila Wane — Année
+  académique 2025-2026.
+- Méthode de gestion : démarche agile inspirée de Scrum et de Kanban. Usage déclaré d'un assistant de programmation (Claude Code)
+  depuis le 18 novembre 2026.
+- Hébergement actuel : Railway, https://jaakha.up.railway.app (depuis le 17 décembre 2026). Hébergement cible :
+  VPS M LWS, non acheté à la date du dépôt.
 - Modèle économique : gratuit les 6 premiers mois, puis abonnement annuel de 2 000 FCFA par utilisateur
   (hors administrateurs).
-
-## Espaces réservés à remplir par l'auteur
-
-- Remerciements, dédicace et préambule (pages liminaires).
-- Logo de l'Ecole 221 (page de garde).
-- Captures d'écran : figures 11 à 16 (chapitre 6), figure 19 et captures de déploiement (chapitre 8),
-  annexes 1 et 5.
