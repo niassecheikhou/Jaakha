@@ -8,7 +8,7 @@ export type HomeContent = {
     titleLine2: string
     checks: string[]
     primaryCta: string
-    storyCta: string
+    providerCta: string
   }
   stats: StatItem[]
   services: {
@@ -16,7 +16,7 @@ export type HomeContent = {
     title: string
     highlight: string
     body: string
-    items: (TitledText & { icon: string })[]
+    items: (TitledText & { kicker: string })[]
   }
   vision: { eyebrow: string; title: string; body: string }
   steps: { eyebrow: string; title: string; items: string[] }
@@ -44,7 +44,7 @@ export const homeSection: SectionDefinition<HomeContent> = {
         'Avis laisses apres chaque mission',
       ],
       primaryCta: 'Trouver un prestataire',
-      storyCta: 'Notre histoire',
+      providerCta: 'Devenir prestataire',
     },
     stats: [
       { value: '80', label: 'Prestataires inscrits' },
@@ -59,22 +59,22 @@ export const homeSection: SectionDefinition<HomeContent> = {
       body: 'Une experience simple qui combine recherche, verification, reservation et avis pour faciliter les prestations du quotidien.',
       items: [
         {
-          icon: 'ID',
+          kicker: 'Identite controlee',
           title: 'Profils verifies',
           body: 'Chaque prestataire peut etre controle et valide avant d’apparaitre dans la recherche publique.',
         },
         {
-          icon: 'RDV',
+          kicker: 'Suivi en temps reel',
           title: 'Reservation claire',
           body: 'Les demandes suivent un statut simple pour savoir exactement ou en est la prestation.',
         },
         {
-          icon: 'DKR',
+          kicker: 'Pres de chez vous',
           title: 'Recherche locale',
           body: 'Filtrez par zone, tarif, disponibilite et competence pour trouver la bonne personne rapidement.',
         },
         {
-          icon: '5/5',
+          kicker: 'Note sur 5',
           title: 'Avis apres mission',
           body: 'Les notes sont rattachees aux prestations terminees pour garder des retours utiles et fiables.',
         },
@@ -134,7 +134,7 @@ export const homeSection: SectionDefinition<HomeContent> = {
         { kind: 'text', key: 'titleLine2', label: 'Titre (3e ligne)' },
         { kind: 'textList', key: 'checks', label: 'Points forts', itemLabel: 'Point fort' },
         { kind: 'text', key: 'primaryCta', label: 'Bouton principal' },
-        { kind: 'text', key: 'storyCta', label: 'Lien « Notre histoire »' },
+        { kind: 'text', key: 'providerCta', label: 'Bouton « Devenir prestataire »' },
       ],
     },
     {
@@ -159,10 +159,10 @@ export const homeSection: SectionDefinition<HomeContent> = {
         {
           kind: 'list',
           key: 'items',
-          label: 'Cartes',
-          itemLabel: 'Carte',
+          label: 'Etapes',
+          itemLabel: 'Etape',
           fields: [
-            { kind: 'text', key: 'icon', label: 'Pastille (2 a 4 caracteres)' },
+            { kind: 'text', key: 'kicker', label: 'Sur-titre (affiche apres le numero)' },
             { kind: 'text', key: 'title', label: 'Titre' },
             { kind: 'text', key: 'body', label: 'Texte', multiline: true },
           ],

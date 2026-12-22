@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { FormError } from '../../components/FormError'
 import { PasswordInput } from '../../components/PasswordInput'
 import { useToast } from '../../components/toast-context'
@@ -7,14 +8,20 @@ import { getApiError } from '../../services/api'
 import { emailPattern, emailPatternHint } from '../../utils/validation'
 import type { Gender, UserRole } from '../../types/api'
 
+/** Role preselectionne via ?role=PRESTATAIRE (ex. bouton « Devenir prestataire » de l'accueil). */
+function initialRole(value: string | null): UserRole {
+  return value === 'PRESTATAIRE' ? 'PRESTATAIRE' : 'EMPLOYEUR'
+}
+
 export function RegisterForm() {
   const { register } = useAuth()
+  const [searchParams] = useSearchParams()
   const toast = useToast()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('+22177')
   const [password, setPassword] = useState('')
-  const [role, setRole] = useState<UserRole>('EMPLOYEUR')
+  const [role, setRole] = useState<UserRole>(() => initialRole(searchParams.get('role')))
   const [gender, setGender] = useState<Gender | ''>('')
   const [error, setError] = useState({ message: '', fields: {} })
   const [successMessage, setSuccessMessage] = useState('')
