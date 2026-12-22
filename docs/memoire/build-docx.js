@@ -84,7 +84,7 @@ function pngSize(file) {
 }
 // Toutes les pages sont en A4 portrait (choix de l'auteur) : aucun diagramme n'est placé en paysage.
 // Pour passer un diagramme large en paysage, ajouter son numéro ici (ex. new Set([5, 6, 7])).
-const LANDSCAPE_FIGURES = new Set([9])
+const LANDSCAPE_FIGURES = new Set([])
 
 function figureImage(number, landscape = false, maxLandscapeHeight = 540) {
   const file = fs.readdirSync(FIG_DIR).find((name) => name.startsWith(`figure-${String(number).padStart(2, '0')}-`))
