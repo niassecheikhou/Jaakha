@@ -11,6 +11,8 @@ Le problème peut être formulé ainsi : **les employeurs et les prestataires de
 pas de moyen fiable de se trouver, de se vérifier mutuellement et de suivre leurs engagements.** Ce problème
 se décompose en quatre manques :
 
+*Tableau 4 : Manques constatés et réponses attendues de la plateforme*
+
 | Manque | Conséquence | Réponse attendue de la plateforme |
 |---|---|---|
 | Vérification d'identité | Risque de recruter une personne inconnue | Dossier avec photo et pièce d'identité recto/verso, validé par un administrateur |
@@ -22,7 +24,7 @@ se décompose en quatre manques :
 
 ### 2.2.1 Les acteurs
 
-*Tableau 2 : Acteurs du système et leurs responsabilités*
+*Tableau 5 : Acteurs du système et leurs responsabilités*
 
 | Acteur | Description | Responsabilités principales |
 |---|---|---|
@@ -52,9 +54,26 @@ ces comptes, de réserver pour un employeur et de faire avancer les réservation
 **Le super administrateur** a besoin de déléguer la gestion à des administrateurs dont il a vérifié l'identité,
 de garder une vue sur toute la plateforme, de savoir qui a fait quoi et de traiter les messages reçus.
 
+### 2.2.3 Origine des besoins
+
+Aucune enquête formelle (questionnaire ou série d'entretiens structurés) n'a été menée auprès d'employeurs ou de
+prestataires. Les besoins ci-dessous sont donc présentés comme des **hypothèses de conception**, construites à
+partir de quatre sources, et non comme le résultat d'une étude de terrain. Leur validation auprès d'utilisateurs
+réels fait partie des perspectives.
+
+*Tableau 6 : Origine des besoins*
+
+| Source | Nature | Besoins concernés |
+|---|---|---|
+| Observation de l'auteur | Recrutements de personnel domestique dans son entourage, sans vérification ni trace écrite | Vérification d'identité (BF05, RG01), encadrement des réservations (BF09, BF10), tuteur (BF06) |
+| Étude des solutions existantes | Comparaison du tableau 2 (chapitre 1) | Avis liés à une mission terminée (BF11, RG05), validation avant publication (BF15, RG02) |
+| Cadre juridique | Loi n° 2008-12, Code du travail 2026 (section 2.5 du chapitre 1) | Stockage privé des pièces d'identité (BNF03), âge minimum et conservation (RG12 à RG15) |
+| Retours de l'équipe de Simplon Solutions | Échanges sur la conception du projet | [À COMPLÉTER : préciser les retours reçus, leur date et les exigences qu'ils ont ajoutées ou modifiées] |
+| Essais de l'application | Utilisation des versions successives par l'auteur | Pièce d'identité en deux faces (BF05), photo pour tous (BF04), filtres par période (BF16) |
+
 ## 2.3 Objectifs fonctionnels
 
-*Tableau 3 : Besoins fonctionnels*
+*Tableau 7 : Besoins fonctionnels*
 
 | Réf. | Module | Fonctionnalité | Acteur(s) |
 |---|---|---|---|
@@ -86,7 +105,7 @@ administrateur se limite aux comptes qu'il a créés ; celui du super administra
 
 ## 2.4 Objectifs non fonctionnels
 
-*Tableau 4 : Besoins non fonctionnels*
+*Tableau 8 : Besoins non fonctionnels*
 
 | Réf. | Catégorie | Exigence |
 |---|---|---|
@@ -132,8 +151,24 @@ Les règles suivantes, issues de l'analyse, sont appliquées par le serveur :
 - **RG11** — Une session sans action de l'utilisateur pendant 30 minutes est fermée. Les rafraîchissements
   automatiques de l'interface ne comptent pas comme une action.
 
+Les règles suivantes découlent du cadre juridique (section 2.5 du chapitre 1). Elles ne sont pas encore toutes
+appliquées par le code : leur état est précisé pour chacune.
+
+- **RG12** — Un prestataire doit avoir au moins 16 ans, âge minimum d'admission à l'emploi fixé par le Code du
+  travail de 2026. *État : vérifié manuellement par l'administrateur sur la pièce d'identité lors de la validation ;
+  aucune date de naissance n'est enregistrée et aucun contrôle automatique n'existe.*
+- **RG13** — Le tuteur (nom complet et téléphone) est la personne de référence du prestataire ; pour un prestataire
+  mineur, il doit être son représentant légal. *État : la saisie du tuteur est obligatoire pour valider un
+  prestataire (RG01) ; sa qualité de représentant légal n'est pas vérifiée.*
+- **RG14** — Les pièces d'identité ne sont conservées que pendant la durée d'utilisation du compte et sont
+  supprimées à sa clôture. *État : non appliqué ; l'archivage d'un compte conserve ses fichiers.*
+- **RG15** — Chaque utilisateur peut consulter et rectifier ses données, et demander la suppression de son compte et
+  de ses fichiers. *État : consultation et rectification appliquées ; la suppression passe par l'archivage, qui ne
+  supprime pas les données.*
+
 ## Conclusion du chapitre
 
 L'analyse a permis d'identifier cinq acteurs humains, un acteur externe (la messagerie), vingt-deux besoins
-fonctionnels, treize exigences non fonctionnelles et onze règles de gestion. Ces éléments constituent le cahier
+fonctionnels, treize exigences non fonctionnelles et quinze règles de gestion, dont quatre issues du cadre
+juridique et encore partiellement appliquées. Ces éléments constituent le cahier
 des charges à partir duquel la solution est pilotée (chapitre 3) puis conçue (chapitre 4).

@@ -6,8 +6,11 @@ Ce chapitre modélise la solution avant sa réalisation. Il présente la modéli
 données, l'architecture du système et la justification des choix techniques.
 
 > Les diagrammes sont rédigés en Mermaid ci-dessous et **déjà exportés en images** dans le dossier
-> [`figures/`](figures/) (`figure-02-diagramme-contexte.png` à `figure-10-architecture-couches.png`) :
-> ce sont ces images qu'il faut insérer dans le document final.
+> [`figures/`](figures/) ; le diagramme de cas d'utilisation est dessiné à la main en SVG
+> (`figures/sources/`) pour respecter la notation UML de la généralisation.
+
+La notation suit le langage UML tel que le présente Roques (2018) ; les choix d'architecture
+s'appuient sur Fowler (2002) et Martin (2017).
 
 ## 4.1 Modélisation UML
 
@@ -33,46 +36,16 @@ flowchart LR
 
 ### 4.1.2 Diagramme de cas d'utilisation
 
+Le diagramme distingue cinq acteurs. Les acteurs **Employeur**, **Prestataire** et **Administrateur**
+spécialisent un acteur abstrait **Utilisateur connecté**, qui porte les cas communs (s'authentifier,
+gérer son dossier, consulter ses notifications) ; le **Super administrateur** spécialise l'Administrateur
+et en hérite donc tous les cas, en plus des siens (gestion des comptes administrateurs, historique des
+actions, messages de contact). Ces liens sont des **généralisations UML** (flèche à triangle creux).
+Le cas « Réserver un prestataire » **inclut** (« include ») l'authentification.
+
+![Diagramme de cas d'utilisation](figures/figure-03-cas-utilisation.png)
+
 *Figure 3 : Diagramme de cas d'utilisation*
-
-```mermaid
-flowchart LR
-    Visiteur([Visiteur])
-    Employeur([Employeur])
-    Prestataire([Prestataire])
-    Admin([Administrateur])
-    Super(["Super administrateur<br/>(hérite de l'administrateur)"])
-
-    subgraph JAANKHA["Système JAANKHA"]
-        UC1([Rechercher un prestataire])
-        UC2([Consulter un profil et ses avis])
-        UC3([Créer un compte])
-        UC4([Envoyer un message de contact])
-        UC5([Se connecter / réinitialiser le mot de passe])
-        UC6([Gérer son dossier :<br/>photo, CNI recto/verso])
-        UC7([Réserver un prestataire])
-        UC8([Annuler une réservation])
-        UC9([Noter une mission terminée])
-        UC10([Accepter, démarrer,<br/>terminer une mission])
-        UC11([Consulter ses notifications])
-        UC12([Valider / invalider / archiver un compte])
-        UC13([Valider / rejeter un profil prestataire])
-        UC14([Piloter les réservations])
-        UC15([Créer des comptes / importer un CSV])
-        UC16([Consulter les indicateurs par période])
-        UC17([Consulter et exporter les messages])
-        UC18([Réserver pour un employeur])
-        UC19([Gérer les comptes administrateurs])
-        UC20([Consulter l'historique des actions])
-    end
-
-    Visiteur --- UC1 & UC2 & UC3 & UC4
-    Employeur --- UC5 & UC6 & UC7 & UC8 & UC9 & UC11 & UC1
-    Prestataire ---- UC5 & UC6 & UC10 & UC11
-    Admin ---- UC5 & UC6 & UC12 & UC13 & UC14 & UC15 & UC16 & UC18
-    Super ---- UC17 & UC19 & UC20
-    UC7 -. "«include» être connecté<br/>et compte prestataire validé" .-> UC5
-```
 
 ### 4.1.3 Diagramme de classes
 
@@ -85,19 +58,15 @@ d'`AppUser` désigne le compte d'administration qui l'a créé.
 
 ```mermaid
 classDiagram
+    direction LR
     class AppUser {
         +UUID id
         +String fullName
         +String email
         +String phone
-        -String passwordHash
         +Role role
-        +boolean emailVerified
         +boolean active
         +boolean archived
-        +UUID createdBy
-        -int failedLoginAttempts
-        -Instant lockedUntil
         +Instant createdAt
     }
     class Role {
@@ -108,36 +77,20 @@ classDiagram
         SUPER_ADMIN
     }
     class AccountProfile {
-        +UUID id
-        +String ownerKey
         +String photoUrl
-        -String identityPhotoUrl
-        -String identityPhotoBackUrl
-        +String bio
+        -String identityFront
+        -String identityBack
         +String zone
         +String address
         +BigDecimal monthlyRate
-        +Integer experienceYears
         +String skills
         +String guardianFullName
         +String guardianPhone
-        +getIdentityPhoto(side)
-        +setIdentityPhoto(side, file)
-    }
-    class IdentityDocumentSide {
-        <<enumeration>>
-        FRONT
-        BACK
     }
     class ProviderProfile {
-        +UUID id
-        +UUID userId
         +String fullName
-        +String photoUrl
-        +String bio
         +String zone
         +BigDecimal monthlyRate
-        +int experienceYears
         +Set~String~ skills
         +ProviderStatus status
         +BigDecimal averageRating
@@ -150,14 +103,11 @@ classDiagram
         REJECTED
     }
     class Booking {
-        +UUID id
         +BookingStatus status
         +LocalDate serviceDate
         +LocalTime startTime
         +int durationHours
         +String address
-        +String instructions
-        +Instant createdAt
     }
     class BookingStatus {
         <<enumeration>>
@@ -168,68 +118,35 @@ classDiagram
         CANCELLED
     }
     class Review {
-        +UUID id
         +int rating
         +String comment
-        +Instant createdAt
     }
     class Notification {
-        +UUID id
-        +String type
         +String title
         +String message
         +boolean read
-        +Instant createdAt
-    }
-    class SessionToken {
-        +UUID id
-        -String token
-        +Instant expiresAt
-        +Instant lastActivityAt
     }
     class AuditLog {
-        +UUID id
-        +UUID actorId
-        +String actorName
-        +String actorRole
         +String action
-        +String targetType
-        +String targetId
         +String targetLabel
-        +String details
         +Instant createdAt
     }
-    class PasswordResetToken {
-        +UUID id
-        -String tokenHash
-        +Instant expiresAt
-        +Instant usedAt
-    }
-    class ContactMessage {
-        +UUID id
-        +String name
-        +String email
-        +String phone
-        +String company
-        +String message
-        +Instant createdAt
-    }
-
     AppUser --> Role
     AppUser "1" -- "0..1" AccountProfile : possède
-    AppUser "1" -- "0..1" ProviderProfile : publie (si PRESTATAIRE)
-    AccountProfile ..> IdentityDocumentSide
+    AppUser "1" -- "0..1" ProviderProfile : publie
+    AppUser "0..1" -- "0..*" AppUser : crée
     ProviderProfile --> ProviderStatus
-    AppUser "1" -- "0..*" Booking : réserve (employeur)
+    AppUser "1" -- "0..*" Booking : réserve
     ProviderProfile "1" -- "0..*" Booking : reçoit
     Booking --> BookingStatus
     Booking "1" -- "0..1" Review : est notée par
     AppUser "1" -- "0..*" Notification : reçoit
-    Booking "0..1" -- "0..*" Notification : concerne
-    AppUser "1" -- "0..*" SessionToken : s'authentifie avec
-    AppUser "1" -- "0..*" PasswordResetToken : réinitialise avec
     AppUser "0..1" -- "0..*" AuditLog : effectue
 ```
+
+Par souci de lisibilité, les classes purement techniques (`SessionToken`, `PasswordResetToken`,
+`ContactMessage`) ne figurent pas sur ce diagramme : elles sont décrites dans le modèle logique
+(Tableau 18).
 
 ### 4.1.4 Diagrammes de séquence
 
@@ -379,74 +296,56 @@ stateDiagram-v2
 
 ### 4.2.1 Modèle conceptuel de données (MCD)
 
+Le MCD suit le formalisme Merise : il décrit les **entités** du métier, leurs **propriétés** (sans type
+ni clé technique) et les **associations** qui les relient, avec leurs **cardinalités** minimale et
+maximale. Il reste indépendant de la base retenue : les tables techniques (jetons de session, jetons
+de réinitialisation, messages de contact) n'y apparaissent pas, car elles ne portent pas d'information
+métier ; elles sont introduites au niveau logique (Tableau 18).
+
 *Figure 9 : Modèle conceptuel de données*
 
 ```mermaid
-erDiagram
-    APP_USER ||--o| ACCOUNT_PROFILE : "possède"
-    APP_USER ||--o| PROVIDER_PROFILE : "publie"
-    PROVIDER_PROFILE ||--o{ PROVIDER_SKILL : "déclare"
-    APP_USER ||--o{ BOOKING : "réserve"
-    PROVIDER_PROFILE ||--o{ BOOKING : "reçoit"
-    BOOKING ||--o| REVIEW : "est évaluée par"
-    APP_USER ||--o{ REVIEW : "rédige"
-    APP_USER ||--o{ NOTIFICATION : "reçoit"
-    BOOKING |o--o{ NOTIFICATION : "concerne"
-    APP_USER ||--o{ SESSION_TOKEN : "ouvre"
-    APP_USER ||--o{ PASSWORD_RESET_TOKEN : "demande"
-    APP_USER |o--o{ APP_USER : "crée"
-    APP_USER |o--o{ AUDIT_LOG : "effectue"
-
-    APP_USER {
-        uuid id PK
-        string full_name
-        string email UK
-        string phone UK
-        string password_hash
-        string role
-        boolean active
-        boolean archived
-        uuid created_by FK
-        int failed_login_attempts
-        timestamp locked_until
-    }
-    AUDIT_LOG {
-        uuid id PK
-        uuid actor_id FK
-        string action
-        string target_label
-        timestamp created_at
-    }
-    ACCOUNT_PROFILE {
-        uuid id PK
-        string owner_key UK
-        string photo_url
-        string identity_photo_url
-        string identity_photo_back_url
-        string zone
-    }
-    PROVIDER_PROFILE {
-        uuid id PK
-        uuid user_id UK
-        string status
-        decimal hourly_rate
-        decimal average_rating
-    }
-    BOOKING {
-        uuid id PK
-        string status
-        date service_date
-        uuid employer_id FK
-        uuid provider_id FK
-    }
-    REVIEW {
-        uuid id PK
-        uuid booking_id UK
-        int rating
-    }
+%%{init: {'themeVariables': {'fontSize': '24px'}}}%%
+flowchart LR
+    U["<b>UTILISATEUR</b><hr/><u>identifiant</u><br/>nom complet<br/>email<br/>téléphone<br/>rôle<br/>actif, archivé<br/>date d'inscription"]
+    DO["<b>DOSSIER</b><hr/><u>identifiant</u><br/>photo<br/>pièce d'identité recto<br/>pièce d'identité verso<br/>zone, adresse<br/>présentation<br/>tuteur (nom, téléphone)"]
+    PP["<b>PROFIL PRESTATAIRE</b><hr/><u>identifiant</u><br/>tarif mensuel<br/>années d'expérience<br/>statut de validation<br/>note moyenne"]
+    C["<b>COMPÉTENCE</b><hr/><u>libellé</u>"]
+    R["<b>RÉSERVATION</b><hr/><u>identifiant</u><br/>statut<br/>date, heure, durée<br/>adresse<br/>instructions"]
+    AV["<b>AVIS</b><hr/><u>identifiant</u><br/>note (1 à 5)<br/>commentaire<br/>date"]
+    N["<b>NOTIFICATION</b><hr/><u>identifiant</u><br/>titre, message<br/>lue<br/>date"]
+    H["<b>ACTION HISTORISÉE</b><hr/><u>identifiant</u><br/>action, cible<br/>détails<br/>date"]
+    a1(["POSSÉDER"])
+    a2(["PUBLIER"])
+    a3(["DÉCLARER"])
+    a4(["RÉSERVER"])
+    a5(["RECEVOIR"])
+    a6(["ÉVALUER"])
+    a7(["NOTIFIER"])
+    a8(["CONCERNER"])
+    a9(["EFFECTUER"])
+    a10(["CRÉER"])
+    U -- "0,1" --- a1 -- "1,1" --- DO
+    U -- "0,1" --- a2 -- "1,1" --- PP
+    PP -- "1,n" --- a3 -- "0,n" --- C
+    U -- "0,n" --- a4 -- "1,1" --- R
+    PP -- "0,n" --- a5 -- "1,1" --- R
+    R -- "0,1" --- a6 -- "1,1" --- AV
+    U -- "0,n" --- a7 -- "1,1" --- N
+    R -- "0,n" --- a8 -- "0,1" --- N
+    U -- "0,n" --- a9 -- "0,1" --- H
+    U -- "0,n créateur" --- a10 -- "0,1 créé" --- U
+    classDef entity fill:#eef3f9,stroke:#1F3864,text-align:left
+    classDef assoc fill:#ffffff,stroke:#1F3864
+    class U,DO,PP,C,R,AV,N,H entity
+    class a1,a2,a3,a4,a5,a6,a7,a8,a9,a10 assoc
 ```
 
-La table `CONTACT_MESSAGE` est indépendante : elle stocke les messages envoyés depuis le formulaire public.
+Lecture des principales cardinalités : un utilisateur possède **au plus un** dossier (0,1) et chaque
+dossier appartient à **un seul** utilisateur (1,1) ; un employeur effectue **zéro ou plusieurs**
+réservations (0,n), chacune liée à un seul employeur et à un seul profil prestataire (1,1) ; une
+réservation est évaluée par **au plus un** avis (0,1). L'association réflexive CRÉER rattache un compte
+au compte d'administration qui l'a créé.
 
 ### 4.2.2 Modèle logique de données (MLD)
 
@@ -454,11 +353,11 @@ Le MLD se déduit du MCD : chaque entité devient une table, chaque association 
 traduite par une clé étrangère du côté « plusieurs », et la liste des compétences d'un prestataire devient
 une table dédiée (`provider_skill`).
 
-*Tableau 8 : Dictionnaire du modèle logique de données*
+*Tableau 18 : Dictionnaire du modèle logique de données*
 
 | Table | Colonnes principales | Remarques |
 |---|---|---|
-| `app_user` | **id**, full_name, email (unique), phone (unique), password_hash, role, email_verified, active, archived, *created_by*, failed_login_attempts, locked_until, created_at, updated_at | Comptes des quatre rôles ; `created_by` désigne l'administrateur qui a créé le compte (vide pour une inscription libre) |
+| `app_user` | **id**, full_name, email (unique), phone (unique), password_hash, role, gender, email_verified, active, archived, *created_by*, failed_login_attempts, locked_until, created_at, updated_at | Comptes des quatre rôles ; `created_by` désigne l'administrateur qui a créé le compte (vide pour une inscription libre) |
 | `session_token` | **id**, token (unique), *user_id*, expires_at, last_activity_at, created_at | Sessions ; durée de vie maximale de 720 heures par défaut, fermeture après 30 minutes sans action |
 | `password_reset_token` | **id**, *user_id*, token_hash (unique), expires_at, used_at, created_at | Le jeton est stocké haché (SHA-256), durée de vie de 30 minutes, usage unique |
 | `account_profile` | **id**, owner_key (unique, = identifiant de l'utilisateur), photo_url, identity_photo_url (recto), identity_photo_back_url (verso), bio, zone, address, monthly_rate, experience_years, skills, guardian_full_name, guardian_phone, created_at, updated_at | Dossier de l'utilisateur, géré par JPA |
@@ -468,6 +367,7 @@ une table dédiée (`provider_skill`).
 | `review` | **id**, *booking_id* (unique), rating, comment, *employer_id*, *provider_id*, created_at | Un seul avis par réservation |
 | `notification` | **id**, type, title, message, *booking_id*, *recipient_id*, read, created_at | Notifications internes |
 | `contact_message` | **id**, name, email, phone, company, message, created_at | Messages du formulaire de contact |
+| `site_content` | **section_key**, content (JSON), updated_at, *updated_by* | Textes modifiables des pages publiques, une ligne par section ; écrits par le super administrateur |
 | `audit_log` | **id**, *actor_id*, actor_name, actor_role, action, target_type, target_id, target_label, details, created_at | Historique des actions ; le nom et le rôle de l'auteur sont copiés au moment de l'action |
 
 Légende : **gras** = clé primaire (UUID), *italique* = clé étrangère logique.
@@ -482,7 +382,8 @@ Légende : **gras** = clé primaire (UUID), *italique* = clé étrangère logiqu
 
 La solution suit une architecture **client-serveur** : une application monopage (SPA) React s'exécute dans
 le navigateur et dialogue en JSON avec une API REST Spring Boot, elle-même connectée à PostgreSQL. Le
-serveur est organisé en **quatre couches**, inspirées de l'architecture hexagonale et du modèle MVC :
+serveur est organisé en **quatre couches**, inspirées de l'architecture hexagonale et des principes de séparation des responsabilités décrits par
+Martin (2017), ainsi que des patrons de couches de Fowler (2002) :
 
 - **Présentation** (`presentation`) : contrôleurs REST, gestion centralisée des erreurs, contrôle d'accès ;
 - **Application** (`application`) : services métier et objets de transfert de données (DTO) ;
@@ -519,7 +420,7 @@ flowchart TB
 
 ### 4.3.2 Contrat d'interface : l'API REST
 
-*Tableau 9 : Points d'accès de l'API REST*
+*Tableau 19 : Points d'accès de l'API REST*
 
 | Méthode et chemin | Rôle requis | Description |
 |---|---|---|
@@ -549,10 +450,12 @@ flowchart TB
 | `GET`, `POST /api/admin/bookings`, `PATCH /{id}/status` | Administration | Pilotage des réservations du périmètre, création pour un employeur |
 | `GET /api/admin/audit-logs` | Super administrateur | Historique des actions, avec filtres |
 | `GET /api/admin/contact-messages[/export]` | Super administrateur | Messages de contact et export CSV ou Excel |
+| `GET /api/site-content` | Public | Textes des pages publiques (valeurs par défaut si la section n'est pas personnalisée) |
+| `PUT`, `DELETE /api/admin/site-content/{section}` | Super administrateur | Modification d'une section, ou retour au texte par défaut |
 
 ## 4.4 Justification des choix techniques et technologiques
 
-*Tableau 10 : Choix technologiques et justifications*
+*Tableau 20 : Choix technologiques et justifications*
 
 | Domaine | Choix | Justification |
 |---|---|---|
@@ -586,6 +489,10 @@ compte administrateur, le tableau de bord de ce dernier s'affiche sans recharger
 l'API à intervalle court (5 à 30 secondes selon l'écran) avec TanStack Query. Cette solution n'ajoute aucun composant
 serveur et suffit à ces volumes ; ces requêtes automatiques portent l'en-tête `X-Background-Refresh` en l'absence
 d'action récente, pour ne pas prolonger la session.
+
+Les choix ci-dessus s'appuient sur la documentation officielle de chaque outil (Spring Boot, Spring
+Security, React, TanStack Query, PostgreSQL, Docker, Nginx…), dont la liste figure dans la webographie, et
+sur les recommandations de l'OWASP Top 10 pour les mesures de sécurité.
 
 ## Conclusion du chapitre
 

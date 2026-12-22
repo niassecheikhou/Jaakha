@@ -84,7 +84,7 @@ function pngSize(file) {
 }
 // Toutes les pages sont en A4 portrait (choix de l'auteur) : aucun diagramme n'est placé en paysage.
 // Pour passer un diagramme large en paysage, ajouter son numéro ici (ex. new Set([5, 6, 7])).
-const LANDSCAPE_FIGURES = new Set([])
+const LANDSCAPE_FIGURES = new Set([9])
 
 function figureImage(number, landscape = false, maxLandscapeHeight = 540) {
   const file = fs.readdirSync(FIG_DIR).find((name) => name.startsWith(`figure-${String(number).padStart(2, '0')}-`))
@@ -281,7 +281,7 @@ function convert(markdown, { pageBreakOnRule = false, startWithBreak = true } = 
 const read = (name) => fs.readFileSync(path.join(DIR, name), 'utf8')
 
 // ------------------------------------------------------------------ Page de garde
-// Modèle officiel de l'Ecole 221 : en-tête République / Ministère, drapeau, logo de l'école, thème encadré,
+// Modèle officiel de l'École Supérieure 221 (E221) : en-tête République / Ministère, drapeau, logo de l'école, thème encadré,
 // auteur et encadreur sur deux colonnes ; la double bordure de page est définie avec les sections (coverBorders).
 const COVER_RED = 'A31F4F'
 const COVER = {
@@ -327,7 +327,7 @@ function coverPage() {
         width: { size: 2600, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER,
         borders: { top: dashed, bottom: dashed, left: dashed, right: dashed },
         children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [
-          new TextRun({ text: 'Logo de l’Ecole 221', italics: true, color: '7F8C9A', size: 20 })] })],
+          new TextRun({ text: 'Logo de l’E221', italics: true, color: '7F8C9A', size: 20 })] })],
       })] })],
     })
   }
@@ -372,7 +372,7 @@ function coverPage() {
       children: [text('Un Peuple – Un But – Une Foi', { italics: true })] }),
     center([text('Ministère de l’Enseignement Supérieur, de la Recherche et de l’Innovation', { bold: true, size: 21 })], 0),
     center([text('Direction Générale de l’Enseignement Supérieur', { bold: true, size: 21 })], 160),
-    center([text('Ecole Supérieure 221', { bold: true, size: 24 })], 160),
+    center([text('École Supérieure 221 (E221)', { bold: true, size: 24 })], 160),
     logo,
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 200, after: 240 },
       children: [text('Mémoire de fin de cycle pour l’obtention de la Licence en Génie Logiciel', { bold: true, size: 24 })] }),
@@ -407,9 +407,8 @@ const chapters = ['01-introduction-generale.md', '02-chapitre-1-cadre-et-context
 const children = [
   ...coverPage(),
   ...liminaires(),
-  ...tocBlock('Sommaire', '1-2'),
+  ...tocBlock('Sommaire', '1-3'),
   ...chapters.flatMap((name) => convert(read(name))),
-  ...tocBlock('Table des matières', '1-3'),
   ...convert(read('references.md')),
   ...convert(read('11-annexes.md')),
 ]

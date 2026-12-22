@@ -51,7 +51,7 @@ Ce mémoire est organisé en trois parties, qui suivent les phases du cycle de d
 - **Partie 1 — Cadres organisationnel et méthodologique.** Le chapitre 1 présente le cadre du projet et son
   contexte. Le chapitre 2 analyse le besoin et formule les spécifications fonctionnelles et non
   fonctionnelles (phase d'analyse).
-- **Partie 2 — Cadres conceptuel et analytique.** Le chapitre 3 décrit la gestion du projet et le choix
+- **Partie 2 — Cadres conceptuels et analytiques.** Le chapitre 3 décrit la gestion du projet et le choix
   méthodologique. Le chapitre 4 présente la conception fonctionnelle et technique : modélisation UML,
   modèle de données et architecture (phase de conception). Le chapitre 5 estime le coût du projet.
 - **Partie 3 — Mise en œuvre.** Le chapitre 6 détaille la réalisation (phase de développement), le chapitre 7

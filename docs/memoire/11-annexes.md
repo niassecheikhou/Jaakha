@@ -9,6 +9,10 @@
 | Annexe 3 | Pipeline d'intégration continue (`ci.yml`) |
 | Annexe 4 | Configuration du serveur web Nginx |
 | Annexe 5 | Modèle de fichier d'import CSV des comptes |
+| Annexe 6 | Déclaration d'usage de l'intelligence artificielle |
+| Annexe 7 | Journal d'usage de l'assistant de programmation |
+| Annexe 8 | Rapport d'exécution des tests et de couverture |
+| Annexe 9 | Fiches de démonstration manuelle |
 
 ---
 
@@ -84,7 +88,8 @@ Extrait du fichier `docker-compose.yml` (service web) :
 
 ## Annexe 3 : Pipeline d'intégration continue
 
-Extrait du fichier `.github/workflows/ci.yml` (job final, contrôle obligatoire avant fusion) :
+Extrait du fichier `.github/workflows/ci.yml` (job final, contrôle obligatoire avant fusion), dans sa version
+du 19 novembre 2026 (demande de fusion n° 3) :
 
 ```yaml
   ci-ok:
@@ -110,10 +115,16 @@ Extrait du fichier `.github/workflows/ci.yml` (job final, contrôle obligatoire 
 Extrait du fichier `web/nginx.conf.template` :
 
 ```nginx
+    # Resolution DNS dynamique du backend : sans elle, Nginx ne resout son nom qu'au demarrage
+    # et garde l'IP indefiniment. Or sur Railway l'IP privee du backend change a chaque redeploiement
+    # (erreur 504). NGINX_LOCAL_RESOLVERS est rempli par l'image a partir de /etc/resolv.conf.
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+    set $backend_upstream ${BACKEND_URL};
+
     # API et photos publiques relayees vers le backend (meme origine : pas de CORS).
     # Les pieces d'identite ne passent jamais par /uploads : elles sont servies par des routes /api protegees.
     location /api/ {
-        proxy_pass ${BACKEND_URL};
+        proxy_pass $backend_upstream;
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -135,9 +146,113 @@ Colonnes attendues : nom complet, email, téléphone, mot de passe par défaut, 
 mot de passe, rôle) et les erreurs sont signalées ligne par ligne. Les comptes créés reçoivent un email
 contenant un lien pour choisir leur mot de passe.
 
-*Tableau 21 : Contenu du modèle d'import CSV*
+> **Limite signalée (section 6.5).** La colonne « mot de passe par défaut » fait circuler des mots de passe
+> en clair dans un fichier, et la longueur minimale acceptée est de 6 caractères. L'évolution prévue
+> supprime cette colonne : chaque compte importé recevra uniquement un lien d'activation par email.
+
+*Tableau 37 : Contenu du modèle d'import CSV*
 
 | nom complet | email | telephone | mot de passe par defaut | role |
 |---|---|---|---|---|
 | Aminata Diop | aminata.diop@example.com | +221771234567 | Jaankha@2026 | prestataire |
 | Mamadou Ndiaye | mamadou.ndiaye@example.com | +221781234567 | Jaankha@2026 | employeur |
+
+---
+
+## Annexe 6 : Déclaration d'usage de l'intelligence artificielle
+
+Je soussigné, Cheikhou Niasse, étudiant en Licence Génie Logiciel à l'École Supérieure 221 (E221), déclare
+avoir utilisé un outil d'intelligence artificielle générative pour la réalisation du projet JAANKHA et de ce
+mémoire, dans les conditions suivantes :
+
+- **Outil :** Claude Code (modèles Claude de la société Anthropic), utilisé dans l'éditeur Visual Studio
+  Code et en ligne de commande, du **18 novembre au 22 décembre 2026**. Avant le 18 novembre 2026
+  (premiers commits d'août et de septembre 2026), le code a été écrit sans cet outil.
+- **Usages :** génération et modification de code (backend, interface web, configuration Docker et CI/CD),
+  écriture de tests, audit de sécurité, aide au diagnostic d'incidents, rédaction et mise en forme du
+  mémoire à partir du code réel, production des diagrammes.
+- **Organisation :** trois agents spécialisés (développeur, déployeur, rédacteur du mémoire) encadrés par
+  des règles de projet écrites (`CLAUDE.md`), décrits en section 3.5.
+- **Ma part :** expression des besoins et des règles de gestion, choix fonctionnels et techniques,
+  formulation des demandes, relecture du code et des textes produits, exécution et lecture des tests,
+  essais de l'application, décision de chaque fusion sur la branche principale et de chaque mise en ligne.
+- **Traçabilité :** les commits produits avec l'assistant portent la mention « Co-Authored-By: Claude »
+  (64 des 73 commits de la branche principale au 22 décembre 2026) ; le journal de l'annexe 7 en retrace les
+  étapes.
+- **Données :** aucun secret (mot de passe, clé, fichier `.env`) ni aucune donnée personnelle réelle n'a été
+  transmis à l'outil ; les règles du projet lui interdisent de lire les fichiers de secrets.
+
+Je m'engage à pouvoir expliquer et justifier, lors de la soutenance, l'ensemble du code et des choix
+présentés dans ce mémoire.
+
+Fait à [À COMPLÉTER : lieu], le [À COMPLÉTER : date]
+
+Signature : [À COMPLÉTER : signature de l'étudiant]
+
+---
+
+## Annexe 7 : Journal d'usage de l'assistant de programmation
+
+Le journal est reconstitué à partir de l'historique Git et des demandes de fusion du dépôt public
+`niassecheikhou/Jaakha`. Chaque ligne correspond à une demande de fusion ; toutes ont été fusionnées par
+l'étudiant après un pipeline d'intégration continue vert.
+
+*Tableau 38 : Journal d'usage de l'assistant de programmation*
+
+| Date de fusion | Demande de fusion | Demande de l'étudiant | Production de l'assistant | Contrôle de l'étudiant |
+|---|---|---|---|---|
+| 19/08 – 17/09/2026 | (avant l'outil) | — | Aucune : premiers commits écrits sans assistant | — |
+| 18/11/2026 | (commit `36f76cd`) | Mettre en place les agents et les règles du projet | Fichiers d'agents et `CLAUDE.md` | Relecture et adaptation des règles |
+| 19/11/2026 | n° 1 et n° 2 | Consolider le backend et l'interface web | Code, tests, corrections de l'audit | Tests, essais locaux, fusion |
+| 19/11/2026 | n° 3 | Pipeline complet obligatoire avant fusion | Workflow `ci.yml`, tests de fumée | Règle de protection de `main` activée sur GitHub, fusion |
+| 19/11/2026 | n° 4 et n° 5 | Photo de profil pour tous, pièce d'identité recto et verso | Code et tests | Essais des dépôts de fichiers, fusion |
+| 20/11/2026 | n° 6 et n° 7 | Menu d'actions de l'administration, filtre par période | Code et tests | Essais de l'interface, fusion |
+| 26/11/2026 | n° 8 et n° 9 | Première version du mémoire | Chapitres rédigés à partir du code | Relecture, corrections |
+| 26/11/2026 | n° 10 | Rôle super administrateur | Code, tests, migration du compte initial | Parcours testés, fusion |
+| 30/11/2026 | n° 11 et n° 12 | Sécurité des sessions, validation des emails | Blocage, inactivité, règle d'email, tests | Essais du blocage (figure 21), fusion |
+| 17/12/2026 | n° 14 et n° 15 | Mise en ligne sur Railway, correction de l'erreur 504 | Fichiers `railway.json`, résolveur Nginx | Configuration de Railway par l'étudiant, vérification en ligne |
+| 17/12/2026 | n° 16 | Statistiques des prestataires | Code | Essais, fusion |
+| 21/12/2026 | n° 17 | Bannière d'en-tête selon la charte graphique | Code de l'interface | Comparaison avec la maquette, fusion |
+| 21/12/2026 | n° 18 | Contenu du site modifiable par le super administrateur, en respectant SOLID | API, règles, éditeur, 27 tests | Demandes de corrections successives (Tableau 17), fusion |
+| 22/12/2026 | n° 19 | Animations de la page d'accueil | Code de l'interface | Essais visuels, fusion |
+| 22/12/2026 | — | Corrections du mémoire après la pré-lecture | Chapitres, figures, exécution des tests avec couverture, vérifications du site | Relecture, compléments marqués « À COMPLÉTER » |
+
+---
+
+## Annexe 8 : Rapport d'exécution des tests et de couverture
+
+*Tableau 39 : Rapport d'exécution de la suite de tests du backend*
+
+| Élément | Valeur |
+|---|---|
+| Date et heure | 22 décembre 2026, de 10 h 37 à 10 h 38 (UTC) |
+| Version testée | Branche `main`, commit `f4bbc04` (version en ligne) |
+| Commande | `./mvnw -B org.jacoco:jacoco-maven-plugin:0.8.13:prepare-agent test org.jacoco:jacoco-maven-plugin:0.8.13:report` |
+| Base utilisée | H2 en mémoire (aucune donnée réelle) |
+| Résultat | 125 tests exécutés, 125 réussis, 0 échec, 0 erreur, 0 ignoré |
+| Couverture des lignes | 71,6 % (1 213 sur 1 693) |
+| Couverture des branches | 58,4 % (299 sur 512) |
+| Couverture des instructions, méthodes, classes | 68,1 %, 70,5 %, 83,1 % |
+| Avertissements | Connexion au serveur SMTP refusée pendant les tests : attendu, aucun serveur de messagerie n'étant lancé |
+
+Détail par package (couverture des lignes) : sécurité 100 %, énumérations 100 %, contenu du site 99 %,
+modèle du domaine 91 %, objets de transfert 85 %, persistance 74 %, application 69 %, présentation 65 %,
+stockage des fichiers 29 %. Le détail par classe de test figure au Tableau 28.
+
+---
+
+## Annexe 9 : Fiches de démonstration manuelle
+
+Les fonctionnalités vérifiées par démonstration (Tableau 31) sont consignées sur le modèle suivant, une
+fiche par démonstration, sur le site en ligne ou sur une installation locale.
+
+*Tableau 40 : Fiches de démonstration manuelle*
+
+| Fiche | Besoin | Scénario | Résultat attendu | Date | Version | Résultat obtenu |
+|---|---|---|---|---|---|---|
+| D1 | BF03 | Demander la réinitialisation, ouvrir le lien reçu, choisir un nouveau mot de passe, se connecter | Connexion avec le nouveau mot de passe ; ancien lien inutilisable | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
+| D2 | BF12 | Créer une réservation, puis changer son statut | Notification reçue par l'autre partie, marquée lue après ouverture | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
+| D3 | BF13 | Importer le modèle CSV avec une ligne invalide | Comptes valides créés ; ligne invalide signalée | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
+| D4 | BF15 | Valider puis rejeter un profil prestataire | Profil visible après validation, retiré de la recherche après rejet | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
+| D5 | BF16 | Changer la période d'analyse du tableau de bord | Indicateurs et graphiques recalculés pour la période | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |
+| D6 | BF17 | Envoyer un message de contact, puis l'exporter | Message listé, export CSV et Excel lisibles | [À COMPLÉTER] | [À COMPLÉTER] | [À COMPLÉTER] |

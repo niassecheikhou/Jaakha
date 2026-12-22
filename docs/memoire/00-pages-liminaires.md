@@ -4,7 +4,7 @@
 
 ## Page de garde
 
-> Mise en page : une page seule, centrée, sur le modèle officiel de l'Ecole 221 (double bordure bordeaux, comme toutes les pages du mémoire).
+> Mise en page : une page seule, centrée, sur le modèle officiel de l'École Supérieure 221 (E221) (double bordure bordeaux, comme toutes les pages du mémoire).
 > La page de garde du document Word est construite par `build-docx.js` à partir de ces informations.
 
 **REPUBLIQUE DU SENEGAL**
@@ -17,9 +17,9 @@
 
 **Direction Générale de l'Enseignement Supérieur**
 
-**Ecole Supérieure 221**
+**École Supérieure 221 (E221)**
 
-![Logo de l'Ecole 221](assets/logo-ecole-221.png)
+![Logo de l'E221](assets/logo-ecole-221.png)
 
 **Mémoire de fin de cycle pour l'obtention de la Licence en Génie Logiciel**
 
@@ -42,7 +42,7 @@ Avant toute chose, je rends grâce à Allah, Le Tout-Puissant, pour m'avoir acco
 
 J'adresse mes sincères remerciements à mon encadreur, Monsieur Wane, pour sa disponibilité, ses orientations, ses conseils avisés et son accompagnement tout au long de l'élaboration de ce mémoire. Son encadrement et ses observations ont contribué à l'amélioration de la qualité de ce travail.
 
-Je tiens également à exprimer ma reconnaissance à l'ensemble du corps enseignant et du personnel administratif de l'École 221, pour la qualité de l'enseignement dispensé, leur engagement et les connaissances transmises tout au long de ma formation.
+Je tiens également à exprimer ma reconnaissance à l'ensemble du corps enseignant et du personnel administratif de l'École Supérieure 221 (E221), pour la qualité de l'enseignement dispensé, leur engagement et les connaissances transmises tout au long de ma formation.
 
 Mes remerciements les plus sincères vont également à Monsieur Baye Niass, pour ses encouragements, son soutien moral et ses précieux conseils, qui ont constitué une véritable source de motivation tout au long de mon parcours.
 
@@ -72,7 +72,7 @@ Enfin, j’adresse une dédicace particulière à Monsieur Diafar Gueye, chef de
 
 > Maximum une page.
 
-L'Ecole Supérieure 221 (Ecole 221) est un établissement d'enseignement supérieur sénégalais placé sous la
+L'École Supérieure 221 (E221) est un établissement d'enseignement supérieur sénégalais placé sous la
 tutelle du Ministère de l'Enseignement Supérieur, de la Recherche et de l'Innovation. Elle forme aux métiers
 du numérique à travers plusieurs spécialisations, parmi lesquelles le Génie Logiciel, les Réseaux et Systèmes
 et la filière Concepteur et Développeur de Solutions Digitales. Sa mission est de préparer des diplômés
@@ -93,8 +93,10 @@ entreprise : il répond à un besoin observé par l'auteur dans son environnemen
 parallèlement à une activité professionnelle.
 
 Au-delà de l'exigence académique, ce travail a constitué une mise en situation professionnelle complète :
-conduire seul un projet de bout en bout, faire des choix techniques argumentés, livrer un logiciel testé et
-déployable, puis en rendre compte par écrit. Il marque ainsi l'aboutissement de notre formation et une
+conduire un projet de bout en bout, faire des choix techniques argumentés, livrer un logiciel testé et
+mis en ligne, puis en rendre compte par écrit. À partir du 18 novembre 2026, ce travail a été mené avec
+l'appui d'un assistant de programmation fondé sur l'intelligence artificielle ; cet usage, ses limites et la
+part qui revient à l'étudiant sont déclarés dans le mémoire (section 3.5 et annexes 6 et 7). Il marque ainsi l'aboutissement de notre formation et une
 étape importante dans notre préparation au monde professionnel.
 
 ---
@@ -106,26 +108,45 @@ déployable, puis en rendre compte par écrit. Il marque ainsi l'aboutissement d
 | N° | Titre | Chapitre |
 |---|---|---|
 | Tableau 1 | Fiche d'identité du projet JAANKHA | 1 |
-| Tableau 2 | Acteurs du système et leurs responsabilités | 2 |
-| Tableau 3 | Besoins fonctionnels | 2 |
-| Tableau 4 | Besoins non fonctionnels | 2 |
-| Tableau 5 | Comparaison des méthodes de gestion de projet | 3 |
-| Tableau 6 | Jalons du projet issus de l'historique Git | 3 |
-| Tableau 7 | Outils de gestion et de collaboration | 3 |
-| Tableau 8 | Dictionnaire du modèle logique de données | 4 |
-| Tableau 9 | Points d'accès de l'API REST | 4 |
-| Tableau 10 | Choix technologiques et justifications | 4 |
-| Tableau 11 | Ressources matérielles et logicielles | 5 |
-| Tableau 12 | Ressources humaines | 5 |
-| Tableau 13 | Budget prévisionnel global | 5 |
-| Tableau 14 | Environnement de développement | 6 |
-| Tableau 15 | Mesures de sécurité implémentées | 6 |
-| Tableau 16 | Tests automatisés du backend | 7 |
-| Tableau 17 | Vérifications des tests de fumée | 7 |
-| Tableau 18 | Anomalies détectées et corrections apportées | 7 |
-| Tableau 19 | Variables d'environnement de la solution | 8 |
-| Tableau 20 | Procédure de sauvegarde et de restauration | 8 |
-| Tableau 21 | Contenu du modèle d'import CSV | Annexe 5 |
+| Tableau 2 | Comparaison des solutions existantes | 1 |
+| Tableau 3 | Données sensibles et règles de collecte, d'accès et de conservation | 1 |
+| Tableau 4 | Manques constatés et réponses attendues de la plateforme | 2 |
+| Tableau 5 | Acteurs du système et leurs responsabilités | 2 |
+| Tableau 6 | Origine des besoins | 2 |
+| Tableau 7 | Besoins fonctionnels | 2 |
+| Tableau 8 | Besoins non fonctionnels | 2 |
+| Tableau 9 | Comparaison des méthodes de gestion de projet | 3 |
+| Tableau 10 | Répartition des rôles entre l'étudiant et l'assistant | 3 |
+| Tableau 11 | Échanges avec l'encadreur | 3 |
+| Tableau 12 | Planning prévu et réalisé | 3 |
+| Tableau 13 | Jalons du projet issus de l'historique Git | 3 |
+| Tableau 14 | Risques du projet et mesures adoptées | 3 |
+| Tableau 15 | Outils de gestion et de collaboration | 3 |
+| Tableau 16 | Agents du pipeline agentique | 3 |
+| Tableau 17 | Trace du cycle de la demande de fusion n° 18 | 3 |
+| Tableau 18 | Dictionnaire du modèle logique de données | 4 |
+| Tableau 19 | Points d'accès de l'API REST | 4 |
+| Tableau 20 | Choix technologiques et justifications | 4 |
+| Tableau 21 | Ressources matérielles et logicielles | 5 |
+| Tableau 22 | Valorisation de la charge de travail (indicative) | 5 |
+| Tableau 23 | Offres d'hébergement comparées | 5 |
+| Tableau 24 | Frais de mise en production (12 mois) | 5 |
+| Tableau 25 | Budget prévisionnel global | 5 |
+| Tableau 26 | Environnement de développement | 6 |
+| Tableau 27 | Mesures de sécurité implémentées | 6 |
+| Tableau 28 | Tests automatisés du backend | 7 |
+| Tableau 29 | Couverture du code backend par les tests (JaCoCo, 22 décembre 2026) | 7 |
+| Tableau 30 | Vérifications des tests de fumée | 7 |
+| Tableau 31 | Validation par besoin et par règle de gestion | 7 |
+| Tableau 32 | Anomalies détectées et corrections apportées | 7 |
+| Tableau 33 | Variables d'environnement de la solution | 8 |
+| Tableau 34 | Vérifications de la mise en service (22 décembre 2026, 10 h 35 UTC) | 8 |
+| Tableau 35 | Exécutions du workflow Deploy après fusion sur main | 8 |
+| Tableau 36 | Procédure de sauvegarde et de restauration | 8 |
+| Tableau 37 | Contenu du modèle d'import CSV | Annexe 5 |
+| Tableau 38 | Journal d'usage de l'assistant de programmation | Annexe 7 |
+| Tableau 39 | Rapport d'exécution de la suite de tests du backend | Annexe 8 |
+| Tableau 40 | Fiches de démonstration manuelle | Annexe 9 |
 
 ---
 
@@ -133,7 +154,7 @@ déployable, puis en rendre compte par écrit. Il marque ainsi l'aboutissement d
 
 | N° | Titre | Chapitre |
 |---|---|---|
-| Figure 1 | Chronologie du projet | 3 |
+| Figure 1 | Pipeline agentique, cycle d'une fonctionnalité de la demande au site en ligne | 3 |
 | Figure 2 | Diagramme de contexte | 4 |
 | Figure 3 | Diagramme de cas d'utilisation | 4 |
 | Figure 4 | Diagramme de classes | 4 |
@@ -141,7 +162,7 @@ déployable, puis en rendre compte par écrit. Il marque ainsi l'aboutissement d
 | Figure 6 | Diagramme de séquence — dépôt de la pièce d'identité (recto et verso) | 4 |
 | Figure 7 | Diagramme de séquence — réservation et changement de statut | 4 |
 | Figure 8 | Diagramme d'états d'une réservation | 4 |
-| Figure 9 | Modèle conceptuel de données (MCD) | 4 |
+| Figure 9 | Modèle conceptuel de données | 4 |
 | Figure 10 | Architecture logicielle en couches | 4 |
 | Figure 11 | Page d'accueil | 6 |
 | Figure 12 | Formulaire d'inscription | 6 |
@@ -155,8 +176,8 @@ déployable, puis en rendre compte par écrit. Il marque ainsi l'aboutissement d
 | Figure 20 | Historique des actions | 6 |
 | Figure 21 | Blocage du compte après trois mots de passe incorrects | 6 |
 | Figure 22 | Pipeline d'intégration continue | 7 |
-| Figure 23 | Architecture de déploiement conteneurisée | 8 |
-| Figure 24 | Exécution du pipeline sur GitHub Actions | 8 |
+| Figure 23 | Architecture de déploiement sur Railway | 8 |
+| Figure 24 | Page d'accueil en ligne sur https://jaakha.up.railway.app (capture du 22 décembre 2026, 10 h 42 UTC) | 8 |
 | Figure 25 | Page de connexion | Annexe 1 |
 | Figure 26 | Demande de réinitialisation du mot de passe | Annexe 1 |
 | Figure 27 | Détail d'un prestataire et avis | Annexe 1 |
@@ -177,6 +198,7 @@ déployable, puis en rendre compte par écrit. Il marque ainsi l'aboutissement d
 | API | Application Programming Interface (interface de programmation) |
 | BCrypt | Algorithme de hachage de mots de passe à coût adaptatif |
 | CD | Continuous Delivery / Deployment (livraison ou déploiement continu) |
+| CDP | Commission de protection des Données Personnelles (Sénégal) |
 | CI | Continuous Integration (intégration continue) |
 | CNI | Carte Nationale d'Identité |
 | CORS | Cross-Origin Resource Sharing |
@@ -184,22 +206,29 @@ déployable, puis en rendre compte par écrit. Il marque ainsi l'aboutissement d
 | DTO | Data Transfer Object (objet de transfert de données) |
 | FCFA | Franc de la Communauté Financière Africaine |
 | GHCR | GitHub Container Registry |
+| H2 | Base de données relationnelle écrite en Java, utilisée en local et pour les tests |
 | HTTP(S) | HyperText Transfer Protocol (Secure) |
+| IA | Intelligence artificielle |
+| JaCoCo | Java Code Coverage (outil de mesure de la couverture du code par les tests) |
 | JDBC | Java Database Connectivity |
 | JPA | Jakarta Persistence API |
 | JSON | JavaScript Object Notation |
 | MCD | Modèle Conceptuel de Données |
 | MLD | Modèle Logique de Données |
 | MVC | Modèle-Vue-Contrôleur |
+| PaaS | Platform as a Service (plateforme d'hébergement d'applications) |
 | PR | Pull Request (demande de fusion) |
 | REST | Representational State Transfer |
+| SHA-256 | Secure Hash Algorithm, empreinte de 256 bits |
 | SMTP | Simple Mail Transfer Protocol |
 | SPA | Single Page Application (application monopage) |
 | SQL | Structured Query Language |
+| SSH | Secure Shell (connexion chiffrée à un serveur distant) |
+| TLS | Transport Layer Security (chiffrement des échanges HTTPS) |
 | UML | Unified Modeling Language |
 | URL | Uniform Resource Locator |
 | UUID | Universally Unique Identifier |
-
+| VPS | Virtual Private Server (serveur privé virtuel) |
 ---
 
 ## Résumé
@@ -224,8 +253,13 @@ La confiance est construite par des mécanismes concrets : vérification des dos
 pièces d'identité, cycle de vie contrôlé des réservations, avis réservés aux missions terminées, et contrôle
 des rôles à chaque requête. Un super administrateur crée et supervise les administrateurs, qui ne gèrent chacun
 que leurs propres comptes, et un historique trace les actions ; les sessions inactives sont fermées et les
-comptes bloqués après trois mots de passe incorrects. La solution est validée par 89 tests automatisés et des tests de fumée exécutés
-sur la pile complète à chaque demande de fusion.
+comptes bloqués après trois mots de passe incorrects. La solution est validée par 125 tests automatisés (71,6 % des lignes
+du backend couvertes) et des tests de fumée exécutés sur la pile complète à chaque demande de fusion. Elle est en
+ligne sur Railway (https://jaakha.up.railway.app) depuis le 17 décembre 2026, en attendant l'achat d'un serveur
+privé virtuel. Le développement a été mené, à partir du 18 novembre 2026, avec un assistant de programmation
+fondé sur l'intelligence artificielle, dont l'usage est déclaré et tracé. Plusieurs limites restent à lever,
+notamment dans le parcours de réservation (validation de l'employeur, actions du prestataire) et la mise en
+conformité avec la loi sénégalaise sur les données personnelles.
 
 **Mots clés :** mise en relation, services domestiques, confiance numérique, vérification d'identité,
 application web.
@@ -252,7 +286,11 @@ of the national identity card, guardian details for providers), private storage 
 controlled booking life cycle, reviews restricted to completed missions, and role checks on every request.
 A super administrator creates and supervises administrators, each of whom manages only their own accounts, and
 an activity log records user actions; idle sessions are closed and accounts are locked after three wrong
-passwords. The solution is validated by 89 automated tests and by smoke tests run against the full stack on every pull
-request.
+passwords. The solution is validated by 125 automated tests (71.6% of backend lines covered) and by smoke tests run
+against the full stack on every pull request. It has been online on Railway (https://jaakha.up.railway.app) since
+17 December 2026, pending the purchase of a virtual private server. From 18 November 2026, development was carried
+out with an AI-based coding assistant, whose use is declared and traced. Several limitations remain, notably in
+the booking flow (employer validation, provider actions) and in compliance with Senegal's personal data
+protection law.
 
 **Keywords:** matchmaking platform, domestic services, digital trust, identity verification, web application.

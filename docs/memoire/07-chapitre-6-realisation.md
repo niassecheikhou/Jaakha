@@ -9,7 +9,7 @@ l'implémentation des fonctionnalités, l'organisation du code et la gestion des
 
 ## 6.1 Mise en place de l'environnement de développement
 
-*Tableau 14 : Environnement de développement*
+*Tableau 26 : Environnement de développement*
 
 | Élément | Outil et version |
 |---|---|
@@ -38,6 +38,12 @@ Jaakha/
 ├── .github/            Pipeline CI/CD et tests de fumée
 └── docker-compose.yml  Orchestration : PostgreSQL, backend, web
 ```
+
+**JAANKHA ou Jaakha ?** Le produit présenté aux utilisateurs s'écrit **JAANKHA** (et « Jaankha » dans le
+titre des pages). Le dépôt, le package Java (`sn.jaakha.backend`), les images Docker (`jaakha-backend`,
+`jaakha-web`) et l'adresse de mise en ligne (`jaakha.up.railway.app`) utilisent la graphie technique
+**Jaakha**, choisie au début du projet et conservée pour ne pas casser les noms déjà publiés. Les deux
+désignent la même application.
 
 Les commandes de travail sont :
 
@@ -187,6 +193,27 @@ déposer sa pièce d'identité recto et verso et renseigner son adresse et sa lo
 toutes les 5 secondes : dès que le super administrateur valide le compte, le tableau de bord s'affiche sans
 recharger la page. Un administrateur invalidé perd ses droits immédiatement, même avec une session ouverte.
 
+**Contenu modifiable du site.** Depuis le 21 décembre 2026 (demande de fusion n° 18), le super administrateur
+modifie les textes des pages publiques sans intervention sur le code. Cinq sections sont prévues : page
+d'accueil, page « À propos », page « Nos services », page « Contact », en-tête et pied de page. Dans le
+tableau de bord, un sous-menu repliable donne une entrée par page et des onglets par bloc de la page. Chaque
+section est enregistrée en JSON dans la table `site_content` ; une section non personnalisée affiche le texte
+par défaut, et un bouton permet d'y revenir. Avant l'enregistrement, le serveur applique des règles
+indépendantes, chacune dans sa propre classe (principe de responsabilité unique) :
+
+- `SafeLinkRule` refuse les liens dangereux (`javascript:`, `data:`) et n'accepte que les liens internes,
+  `http(s)`, `mailto:` et `tel:` ;
+- `SizeLimitRule` limite une section à 100 000 caractères ;
+- `StructureLimitsRule` limite la profondeur (6 niveaux), la taille des listes (30 éléments) et la longueur
+  d'un texte (3 000 caractères).
+
+Une nouvelle règle s'ajoute sans modifier le service (principe ouvert/fermé). Chaque modification est
+inscrite dans l'historique des actions.
+
+**Sexe de l'utilisateur.** Le formulaire d'inscription demande le sexe (`FEMME` ou `HOMME`), facultatif pour
+les comptes créés par l'administration. Il sert à afficher un avatar adapté lorsqu'un prestataire n'a pas
+encore de photo et apparaît dans le dossier consulté par l'administration.
+
 **Réservation par l'administration.** Un administrateur peut réserver un prestataire pour un employeur de son
 périmètre dont le compte est validé, en précisant la date, l'heure, la durée, l'adresse et des instructions. Il peut
 valider la réservation dès sa création (statut *Acceptée*).
@@ -297,7 +324,7 @@ pour une session absente ou expirée, 403 pour un rôle insuffisant, 409 pour un
 transition interdite, modification concurrente), 429 pour un compte bloqué après trop de tentatives. L'interface affiche ces messages dans les formulaires et
 sous forme de notifications.
 
-*Tableau 15 : Mesures de sécurité implémentées*
+*Tableau 27 : Mesures de sécurité implémentées*
 
 | Menace | Mesure |
 |---|---|
@@ -320,26 +347,58 @@ sous forme de notifications.
 | Secrets dans le code | Configuration par variables d'environnement ; aucun mot de passe administrateur par défaut |
 | Exécution des conteneurs | Utilisateurs non-root dans les images backend et web |
 
-**Audit de sécurité.** Un audit complet du code a été mené pendant le projet. Il a conduit à corriger quatre
+**Audit de sécurité.** Un audit complet du code a été mené pendant le projet. Il a été réalisé par l'assistant
+de programmation (section 3.5), à la demande de l'étudiant, qui a relu chaque constat, décidé des corrections
+et vérifié leurs tests avant de fusionner. Il a conduit à corriger quatre
 failles critiques : dépôt de fichiers possible sans authentification, absence de règles de transition des
 réservations, adresse de photo modifiable par le client (qui permettait de contourner le contrôle du dossier)
 et mot de passe administrateur par défaut écrit dans le code. Ces corrections sont détaillées au chapitre 7.
 
 ## 6.5 Limites de la réalisation
 
-Par honnêteté vis-à-vis du jury, les limites suivantes, identifiées lors de l'audit, sont signalées :
+Par honnêteté vis-à-vis du jury, les limites connues à la date du dépôt sont signalées ci-dessous. Elles
+reprennent les constats de l'audit et ceux de la pré-lecture du 20 décembre 2026.
 
-- la réservation faite par l'employeur ne comporte pas encore de date, d'adresse ni de durée saisies (valeurs par
-  défaut) ; seule la réservation créée par l'administration les demande ;
-- les disponibilités des prestataires ne sont pas enregistrées ;
-- l'interface du prestataire ne propose pas encore de boutons pour accepter, démarrer ou terminer une
-  mission : ces actions sont disponibles via l'API et depuis l'espace d'administration ;
-- un employeur non validé peut encore réserver lui-même (ce n'est pas possible pour une réservation créée par
-  l'administration) ;
-- les comptes créés par inscription libre ne sont rattachés à aucun administrateur : seul le super administrateur
-  les gère ;
-- le blocage porte sur le compte et non sur l'adresse IP, et le message de connexion indique si un compte existe ;
-- l'historique est consultable mais n'est ni purgé ni archivé automatiquement ;
-- l'application mobile Expo n'en est qu'au stade de squelette.
+**Parcours de réservation.**
+
+- Un employeur **non validé** peut encore réserver lui-même : le service de réservation vérifie le rôle et la
+  validation du prestataire, mais pas celle de l'employeur. L'exigence d'un employeur validé n'est donc
+  appliquée qu'aux réservations créées par l'administration (RG09).
+- L'interface du prestataire ne propose pas encore de boutons pour accepter, démarrer ou terminer une
+  mission : ces actions sont disponibles via l'API et depuis l'espace d'administration. Les droits du
+  prestataire prévus par la règle RG04 sont donc appliqués par le serveur, mais pas encore accessibles
+  depuis son interface.
+- La réservation faite par l'employeur ne comporte pas encore de date, d'adresse ni de durée saisies (valeurs
+  par défaut) ; seule la réservation créée par l'administration les demande.
+- Les disponibilités des prestataires ne sont pas enregistrées.
+
+**Comptes et mots de passe.**
+
+- La longueur minimale du mot de passe est de **6 caractères** (inscription, création par l'administration,
+  réinitialisation, import CSV). Les recommandations actuelles demandent au moins 8 caractères.
+- Le modèle d'import CSV contient une **colonne de mot de passe** : le fichier circule donc avec des mots de
+  passe en clair (annexe 5). Un envoi de lien d'activation par email serait préférable.
+- Le message d'échec de connexion indique si un compte correspond à l'identifiant saisi, ce qui permet de
+  deviner l'existence d'un compte ; le blocage porte sur le compte et non sur l'adresse IP.
+- Les comptes créés par inscription libre ne sont rattachés à aucun administrateur : seul le super
+  administrateur les gère.
+
+**Données personnelles (section 2.5).**
+
+- La date de naissance n'est pas enregistrée : l'âge minimal de 16 ans (RG12) est vérifié manuellement sur
+  la pièce d'identité lors de la validation.
+- Aucune durée de conservation n'est appliquée (RG14) : l'archivage d'un compte conserve ses fichiers, dont
+  la pièce d'identité, et l'historique n'est ni purgé ni archivé automatiquement.
+- L'utilisateur peut consulter et rectifier son dossier, mais ne peut pas demander lui-même la suppression
+  de son compte (RG15 partielle).
+- Les formalités auprès de la CDP (déclaration du traitement), la politique de confidentialité et le recueil
+  du consentement ne sont pas réalisés.
+- Sur l'hébergement actuel (Railway), aucune sauvegarde n'est encore planifiée ni chiffrée ; la procédure
+  du chapitre 8 et son test de restauration restent à mettre en œuvre.
+
+**Autres.**
+
+- L'application web n'a pas de tests automatisés propres, au-delà de l'analyse statique (chapitre 7).
+- L'application mobile Expo n'en est qu'au stade de squelette.
 
 Ces points constituent les premières perspectives d'évolution (conclusion générale).
